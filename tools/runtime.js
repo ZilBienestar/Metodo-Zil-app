@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -176,6 +176,56 @@
     }
     lastView = view;
   }
+
+  // ---------- notas de voz: grabar, guardar en Supabase Storage, escuchar y borrar ----------
+  var audioCache = {}, player = null;
+  function storageFetch(method, path, body, type) {
+    return freshSession().then(function () {
+      var h = { apikey: CFG.key, Authorization: 'Bearer ' + session.access_token };
+      if (type) h['Content-Type'] = type;
+      return fetch(CFG.url + path, { method: method, headers: h, body: body });
+    }).then(function (r) { if (!r.ok) { var e = new Error('storage ' + r.status); e.status = r.status; throw e; } return r; });
+  }
+  window.zilAudio = {
+    upload: function (blob, ext) {
+      var path = session.user.id + '/' + Date.now() + '.' + ext;
+      return storageFetch('POST', '/storage/v1/object/audios/' + path, blob, blob.type || 'audio/webm').then(function () { audioCache[path] = URL.createObjectURL(blob); return path; });
+    },
+    play: function (path, onEnd) {
+      window.zilAudio.stop();
+      var get = audioCache[path] ? Promise.resolve(audioCache[path]) : storageFetch('GET', '/storage/v1/object/authenticated/audios/' + path).then(function (r) { return r.blob(); }).then(function (b) { audioCache[path] = URL.createObjectURL(b); return audioCache[path]; });
+      return get.then(function (url) { player = new Audio(url); player.onended = function () { player = null; onEnd && onEnd(); }; return player.play(); });
+    },
+    stop: function () { if (player) { player.pause(); player = null; } },
+    remove: function (path) { delete audioCache[path]; return storageFetch('DELETE', '/storage/v1/object/audios/' + path); }
+  };
+  window.zilRec = {
+    rec: null, timer: null,
+    start: function (cb) {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { cb.onError('Tu celular no permite grabar audio aquí.'); return; }
+      var self = this;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var type = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+        var rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+        var chunks = [], t0 = Date.now();
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(self.timer); self.rec = null;
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var mime = rec.mimeType || type || 'audio/webm';
+          var blob = new Blob(chunks, { type: mime });
+          var dur = Math.min(60, Math.round((Date.now() - t0) / 1000));
+          if (!blob.size || dur < 1) { cb.onError('La grabación quedó vacía. Intenta otra vez.'); return; }
+          cb.onDone(blob, mime.indexOf('mp4') >= 0 ? 'm4a' : 'webm', dur);
+        };
+        self.rec = rec;
+        rec.start();
+        cb.onStart();
+        self.timer = setInterval(function () { var sec = Math.floor((Date.now() - t0) / 1000); cb.onTick(sec); if (sec >= 60) self.stop(); }, 500);
+      }, function () { cb.onError('Necesitamos permiso para usar el micrófono. Revísalo en los ajustes de tu celular.'); });
+    },
+    stop: function () { if (this.rec && this.rec.state !== 'inactive') this.rec.stop(); }
+  };
 
   // ---------- Mi perfil: ver y cambiar datos con un código al correo ----------
   function openProfile() {

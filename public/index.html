@@ -31,7 +31,7 @@ input,textarea{font-size:16px!important}
 button{-webkit-tap-highlight-color:transparent}
 .zil-login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:'Outfit',system-ui,sans-serif;color:#33241B}
 .zil-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-.zil-z{width:72px;height:72px;border-radius:50%;background:#C9973B;color:#fff;font-weight:700;font-size:32px;display:flex;align-items:center;justify-content:center;align-self:center;margin-bottom:6px}
+.zil-z{width:72px;height:72px;border-radius:50%;background:#111111;color:#fff;font-weight:700;font-size:32px;display:flex;align-items:center;justify-content:center;align-self:center;margin-bottom:6px}
 .zil-card h1{margin:0;text-align:center;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .zil-card h1 span{color:#A34A30}
 .zil-sub{margin:0 0 14px;text-align:center;color:#6E5A4B;font-size:16px}
@@ -509,38 +509,6 @@ button{-webkit-tap-highlight-color:transparent}
           </div>
         </div>
 
-        <div style="border-radius: 26px; background: #F1E2C8; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; align-items: center">
-            <span style="display: flex; align-items: center; gap: 10px">
-              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg>
-              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px">Vaciar tu mente</span>
-            </span>
-            <span style="font-size: 12px; font-weight: 600; color: #7A4A2E; background: #FBF6EE; border-radius: 999px; padding: 4px 10px">Opcional</span>
-          </div>
-          <label for="vaciar8" style="font-size: 15px; color: #5B4739; line-height: 1.4">{{ prompt }}</label>
-          <textarea id="vaciar8" value="{{ draft }}" onChange="{{ onDraft }}" placeholder="Escribe aquí, sin presión… o graba una nota de voz." style="min-height: 92px; resize: none; border: 0; border-radius: 16px; background: #FFFDF9; padding: 12px 14px; font-size: 15px; color: #33241B; line-height: 1.45; box-sizing: border-box; width: 100%"></textarea>
-          <button type="button" onClick="{{ toggleRec }}" style="{{ recStyle }}">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
-            <span>{{ recLabel }}</span>
-          </button>
-          <div style="display: flex; justify-content: space-between; gap: 10px">
-            <button type="button" onClick="{{ nextPrompt }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0">Otra pregunta</button>
-            <button type="button" onClick="{{ saveNote }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar</button>
-          </div>
-          <sc-for list="{{ notes }}" as="n" hint-placeholder-count="0">
-            <div style="border-radius: 14px; background: #FFFDF9; padding: 10px 12px; display: flex; gap: 10px; align-items: center">
-              <sc-if value="{{ n.voice }}">
-                <span style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; background: #9C4A2F; display: flex; align-items: center; justify-content: center">
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 4l13 8-13 8z"></path></svg>
-                </span>
-              </sc-if>
-              <span style="display: flex; flex-direction: column; gap: 2px">
-                <span style="font-size: 12px; font-weight: 600; color: #9C4A2F">Hoy · guardado</span>
-                <span style="font-size: 14px; color: #33241B; line-height: 1.4">{{ n.t }}</span>
-              </span>
-            </div>
-          </sc-for>
-        </div>
       </div>
     </sc-if>
 
@@ -984,6 +952,59 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; font-weight: 600; color: #F3C46B">Guardado. Qué bonito día.</span>
           </sc-if>
         </div>
+
+        <div style="border-radius: 26px; background: #F1E2C8; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="display: flex; align-items: center; gap: 10px">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px">Vaciar tu mente</span>
+            </span>
+            <span style="font-size: 12px; font-weight: 600; color: #7A4A2E; background: #FBF6EE; border-radius: 999px; padding: 4px 10px">Opcional</span>
+          </div>
+          <label for="vaciar8" style="font-size: 15px; color: #5B4739; line-height: 1.4">{{ prompt }}</label>
+          <textarea id="vaciar8" value="{{ draft }}" onChange="{{ onDraft }}" placeholder="Escribe aquí, sin presión… o graba una nota de voz." style="min-height: 92px; resize: none; border: 0; border-radius: 16px; background: #FFFDF9; padding: 12px 14px; font-size: 15px; color: #33241B; line-height: 1.45; box-sizing: border-box; width: 100%"></textarea>
+          <button type="button" onClick="{{ toggleRec }}" style="{{ recStyle }}">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span>{{ recLabel }}</span>
+          </button>
+          <sc-if value="{{ recErr }}" hint-placeholder-val="{{ false }}">
+            <span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C; background: #F2D9CE; border-radius: 12px; padding: 8px 12px">{{ recErr }}</span>
+          </sc-if>
+          <div style="display: flex; justify-content: space-between; gap: 10px">
+            <button type="button" onClick="{{ nextPrompt }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0">Otra pregunta</button>
+            <button type="button" onClick="{{ saveNote }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar</button>
+          </div>
+          <sc-if value="{{ hasNotes }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Puedes borrar una nota si te salió mal. Cuando toques el candado, queda guardada para siempre y ya no se puede borrar.</span>
+          </sc-if>
+          <sc-for list="{{ notes }}" as="n" hint-placeholder-count="0">
+            <div style="border-radius: 14px; background: #FFFDF9; padding: 8px 8px 8px 12px; display: flex; gap: 10px; align-items: center">
+              <sc-if value="{{ n.voice }}">
+                <button type="button" onClick="{{ n.play }}" aria-label="{{ n.playAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: #9C4A2F; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{ n.isPlaying }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></sc-if>
+                  <sc-if value="{{ n.notPlaying }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 4l13 8-13 8z"/></svg></sc-if>
+                </button>
+              </sc-if>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 12px; font-weight: 600; color: #9C4A2F">{{ n.fecha }}</span>
+                <span style="font-size: 14px; color: #33241B; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere">{{ n.t }}</span>
+              </span>
+              <sc-if value="{{ n.open }}">
+                <button type="button" onClick="{{ n.lock }}" aria-label="{{ n.lockAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2"/></svg>
+                </button>
+                <button type="button" onClick="{{ n.del }}" aria-label="{{ n.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                </button>
+              </sc-if>
+              <sc-if value="{{ n.locked }}">
+                <span aria-label="Guardada para siempre" role="img" style="width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; background: #F1E2C8; display: flex; align-items: center; justify-content: center">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#9C4A2F" stroke="#9C4A2F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none"/></svg>
+                </span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
       </div>
     </sc-if>
 
@@ -1065,7 +1086,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -1237,6 +1258,56 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     }
     lastView = view;
   }
+
+  // ---------- notas de voz: grabar, guardar en Supabase Storage, escuchar y borrar ----------
+  var audioCache = {}, player = null;
+  function storageFetch(method, path, body, type) {
+    return freshSession().then(function () {
+      var h = { apikey: CFG.key, Authorization: 'Bearer ' + session.access_token };
+      if (type) h['Content-Type'] = type;
+      return fetch(CFG.url + path, { method: method, headers: h, body: body });
+    }).then(function (r) { if (!r.ok) { var e = new Error('storage ' + r.status); e.status = r.status; throw e; } return r; });
+  }
+  window.zilAudio = {
+    upload: function (blob, ext) {
+      var path = session.user.id + '/' + Date.now() + '.' + ext;
+      return storageFetch('POST', '/storage/v1/object/audios/' + path, blob, blob.type || 'audio/webm').then(function () { audioCache[path] = URL.createObjectURL(blob); return path; });
+    },
+    play: function (path, onEnd) {
+      window.zilAudio.stop();
+      var get = audioCache[path] ? Promise.resolve(audioCache[path]) : storageFetch('GET', '/storage/v1/object/authenticated/audios/' + path).then(function (r) { return r.blob(); }).then(function (b) { audioCache[path] = URL.createObjectURL(b); return audioCache[path]; });
+      return get.then(function (url) { player = new Audio(url); player.onended = function () { player = null; onEnd && onEnd(); }; return player.play(); });
+    },
+    stop: function () { if (player) { player.pause(); player = null; } },
+    remove: function (path) { delete audioCache[path]; return storageFetch('DELETE', '/storage/v1/object/audios/' + path); }
+  };
+  window.zilRec = {
+    rec: null, timer: null,
+    start: function (cb) {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { cb.onError('Tu celular no permite grabar audio aquí.'); return; }
+      var self = this;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var type = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+        var rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+        var chunks = [], t0 = Date.now();
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(self.timer); self.rec = null;
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var mime = rec.mimeType || type || 'audio/webm';
+          var blob = new Blob(chunks, { type: mime });
+          var dur = Math.min(60, Math.round((Date.now() - t0) / 1000));
+          if (!blob.size || dur < 1) { cb.onError('La grabación quedó vacía. Intenta otra vez.'); return; }
+          cb.onDone(blob, mime.indexOf('mp4') >= 0 ? 'm4a' : 'webm', dur);
+        };
+        self.rec = rec;
+        rec.start();
+        cb.onStart();
+        self.timer = setInterval(function () { var sec = Math.floor((Date.now() - t0) / 1000); cb.onTick(sec); if (sec >= 60) self.stop(); }, 500);
+      }, function () { cb.onError('Necesitamos permiso para usar el micrófono. Revísalo en los ajustes de tu celular.'); });
+    },
+    stop: function () { if (this.rec && this.rec.state !== 'inactive') this.rec.stop(); }
+  };
 
   // ---------- Mi perfil: ver y cambiar datos con un código al correo ----------
   function openProfile() {
@@ -1609,6 +1680,8 @@ class Component extends DCLogic {
     const rueda = RN.map((p) => { const v = s.scores[p[0]]; const setS = (n) => { const sc = Object.assign({}, me.state.scores); sc[p[0]] = Math.max(1, Math.min(10, n)); set({ scores: sc }); };
       return { name: p[1], score: v, minus: () => setS(v - 1), plus: () => setS(v + 1), minusAria: 'Bajar ' + p[1], plusAria: 'Subir ' + p[1], bar: 'height: 10px; border-radius: 999px; width: ' + (v * 10) + '%; background: ' + p[2] + ';' }; });
     const avg = (RN.reduce((a, p) => a + s.scores[p[0]], 0) / RN.length).toFixed(1);
+    const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    const fechaHoy = () => { const d = new Date(); const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return d.getDate() + ' ' + M[d.getMonth()] + ' · ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const PROMPTS = ['¿Qué quieres soltar hoy?', '¿Qué quieres recordar de este día?', '¿Qué te hizo sentir bien hoy?', '¿Qué te está quitando paz?'];
 
     // ---------- cuenta ----------
@@ -1779,12 +1852,44 @@ class Component extends DCLogic {
       prevWeek: () => set({ weekOff: -1 }), nextWeek: () => set({ weekOff: 0, moodSel: null }), prevStyle: arrow(s.weekOff === 0), nextStyle: arrow(s.weekOff !== 0),
       rueda, avg, prompt: PROMPTS[s.promptIx], nextPrompt: () => set({ promptIx: (me.state.promptIx + 1) % PROMPTS.length }),
       draft: s.draft, onDraft: (e) => set({ draft: e.target.value }),
-      saveNote: () => { const d = me.state.draft.trim(); if (d) set({ notes: [{ t: d, voice: false }].concat(me.state.notes), draft: '' }); },
-      toggleRec: () => { if (me.state.rec) set({ rec: false, notes: [{ t: 'Nota de voz · 0:42', voice: true }].concat(me.state.notes) }); else set({ rec: true }); },
-      recLabel: s.rec ? 'Grabando… toca para parar (máx. 1 min)' : 'Grabar nota de voz (1 min)',
+      saveNote: () => { const d = me.state.draft.trim(); if (d) set({ notes: [{ id: 'n' + Date.now(), t: d, voice: false, fecha: fechaHoy(), locked: false }].concat(me.state.notes), draft: '' }); },
+      toggleRec: () => {
+        if (me.state.recBusy) return;
+        if (me.state.rec) { window.zilRec && window.zilRec.stop(); return; }
+        if (!window.zilRec) { set({ recErr: 'Tu celular no permite grabar aquí.' }); return; }
+        set({ recErr: '' });
+        window.zilRec.start({
+          onStart: () => set({ rec: true, recSec: 0 }),
+          onTick: (sec) => set({ recSec: sec }),
+          onDone: (blob, ext, dur) => {
+            set({ rec: false, recBusy: true });
+            window.zilAudio.upload(blob, ext).then((path) => {
+              set({ recBusy: false, notes: [{ id: 'a' + Date.now(), voice: true, path: path, t: 'Nota de voz · ' + mmss(dur), fecha: fechaHoy(), locked: false }].concat(me.state.notes) });
+            }, () => set({ recBusy: false, recErr: 'No pudimos guardar tu audio. Revisa tu internet e intenta otra vez.' }));
+          },
+          onError: (m) => set({ rec: false, recErr: m })
+        });
+      },
+      recErr: s.recErr || '',
+      recLabel: s.recBusy ? 'Guardando tu audio…' : s.rec ? 'Grabando ' + mmss(s.recSec || 0) + ' · toca para parar (máx. 1:00)' : 'Grabar nota de voz (1 min)',
       recStyle: 'border: 0; border-radius: 16px; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 700; '
         + (s.rec ? 'background: #B5543A; color: #FFFFFF;' : 'background: #FFFDF9; color: #9C4A2F;'),
-      notes: s.notes,
+      hasNotes: (s.notes || []).length > 0,
+      notes: (s.notes || []).map((n, i) => { const key = n.id || ('i' + i); const playing = s.playing === key; return { t: n.t, voice: !!n.voice, fecha: n.fecha || 'Guardado', locked: !!n.locked, open: !n.locked,
+        isPlaying: playing, notPlaying: !playing, playAria: playing ? 'Pausar nota de voz' : 'Escuchar nota de voz',
+        lockAria: 'Guardar para siempre: ' + n.t, delAria: 'Borrar: ' + n.t,
+        play: () => {
+          if (!window.zilAudio || !n.path) return;
+          if (me.state.playing === key) { window.zilAudio.stop(); set({ playing: null }); return; }
+          set({ playing: key });
+          window.zilAudio.play(n.path, () => { if (me.state.playing === key) set({ playing: null }); }).catch(() => set({ playing: null, recErr: 'No pudimos reproducir el audio.' }));
+        },
+        lock: () => { if (!window.confirm('¿Guardar esta nota para siempre? Después ya no la vas a poder borrar.')) return; set({ notes: me.state.notes.map((x, j) => j === i ? Object.assign({}, x, { locked: true }) : x) }); },
+        del: () => {
+          if (!window.confirm('¿Borrar esta nota?')) return;
+          if (n.voice && n.path && window.zilAudio) window.zilAudio.remove(n.path).catch(() => {});
+          set({ notes: me.state.notes.filter((x, j) => j !== i) });
+        } }; }),
       tiles, doneDays, days,
       letter: s.letter, onLetter: (e) => { if (!me.state.letterSealed) set({ letter: e.target.value }); }, sealLetter: () => { if (me.state.letter.trim()) set({ letterSealed: true }); }, letterSealed: s.letterSealed,
       letterAdds: (s.letterAdds || []), addOpen: !!s.addOpen, addClosed: !s.addOpen, addDraft: s.addDraft || '',
