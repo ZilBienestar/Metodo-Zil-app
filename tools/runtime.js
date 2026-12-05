@@ -4,11 +4,11 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
-    mood: null, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
+    moodLog: {}, hbSt: {}, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
     qAns: { doy: {}, descubro: {} }, letter: '', letterSealed: false, blessed: ['', '', ''],
     scores: { orden: 5, habitos: 5, metas: 5, emociones: 5, conciencia: 5 },
     lists: { weekTop: [], detos: [], notas: [], super: [], 'hb-lun': [], 'hb-mar': [], 'hb-mie': [], 'hb-jue': [], 'hb-vie': [], 'hb-sab': [], 'hb-dom': [] }
@@ -149,7 +149,9 @@
     var local = email.split('@')[0] || '';
     var tag = local.indexOf('+') >= 0 ? local.split('+').pop() : local;
     tag = tag.replace(/[._-]+/g, ' ').trim();
-    return { email: email, name: tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : 'ZIL' };
+    var meta = (session && session.user && session.user.user_metadata) || {};
+    var name = (meta.nombre || '').trim() || (tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : 'ZIL');
+    return { email: email, name: name, edad: meta.edad || '' };
   }
 
   function render() {
@@ -157,7 +159,7 @@
     if (!comp) return;
     var vals = comp.renderVals();
     var w = who();
-    vals.zilName = w.name; vals.zilEmail = w.email; vals.zilLogout = logout;
+    vals.zilName = w.name; vals.zilEmail = w.email; vals.zilLogout = logout; vals.zilProfile = openProfile;
     var view = comp.state.tab + '/' + comp.state.sub;
     var focus = null, ae = document.activeElement;
     if (ae && app.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) focus = { path: pathOf(ae, app), s: ae.selectionStart, e: ae.selectionEnd };
@@ -173,6 +175,89 @@
       }
     }
     lastView = view;
+  }
+
+  // ---------- Mi perfil: ver y cambiar datos con un código al correo ----------
+  function openProfile() {
+    var old = document.querySelector('.zp'); if (old) old.remove();
+    document.body.appendChild(document.getElementById('perfil-tpl').content.cloneNode(true));
+    var $ = function (id) { return document.getElementById(id); };
+    var root = document.querySelector('.zp');
+    var pendingChange = null;
+    function msg(t, ok) { var m = $('zp-msg'); m.textContent = t || ''; m.hidden = !t; m.className = 'zp-msg ' + (ok ? 'ok' : 'err'); if (t) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    function show(which) { $('zp-view').hidden = which !== 'view'; $('zp-form').hidden = which !== 'form'; $('zp-code').hidden = which !== 'code'; }
+    function fillView() {
+      var w = who();
+      $('zp-v-nombre').textContent = w.name;
+      $('zp-v-edad').textContent = w.edad ? w.edad + ' años' : '—';
+      $('zp-v-email').textContent = w.email;
+    }
+    function close() { root.remove(); schedule(); }
+    function sendCode() {
+      return freshSession().then(function () { return api('/auth/v1/reauthenticate', { auth: true }); });
+    }
+    fillView(); show('view');
+    $('zp-back').addEventListener('click', close);
+    $('zp-edit').addEventListener('click', function () {
+      var w = who();
+      $('zp-nombre').value = w.name; $('zp-edad').value = w.edad; $('zp-email').value = w.email;
+      $('zp-pass').value = ''; $('zp-pass2').value = '';
+      msg(''); show('form'); $('zp-nombre').focus();
+    });
+    $('zp-cancel').addEventListener('click', function () { msg(''); show('view'); });
+    $('zp-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var w = who();
+      var nombre = $('zp-nombre').value.trim();
+      var edadTxt = $('zp-edad').value.trim();
+      var email = $('zp-email').value.trim();
+      var p1 = $('zp-pass').value, p2 = $('zp-pass2').value;
+      if (!nombre) { msg('Escribe tu nombre.'); return; }
+      var edad = edadTxt ? parseInt(edadTxt, 10) : '';
+      if (edadTxt && (!(edad >= 1 && edad <= 120))) { msg('Escribe una edad válida.'); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('Revisa tu correo, parece que le falta algo.'); return; }
+      if (p1 || p2) {
+        if (p1.length < 6) { msg('La nueva contraseña debe tener al menos 6 caracteres.'); return; }
+        if (p1 !== p2) { msg('Las dos contraseñas no son iguales.'); return; }
+      }
+      var change = { data: { nombre: nombre, edad: edad } };
+      if (email.toLowerCase() !== (w.email || '').toLowerCase()) change.email = email;
+      if (p1) change.password = p1;
+      var btn = $('zp-send'); btn.disabled = true; btn.textContent = 'Enviando…';
+      sendCode().then(function () {
+        pendingChange = change;
+        $('zp-code-email').textContent = w.email; $('zp-otp').value = '';
+        msg(''); show('code'); $('zp-otp').focus();
+      }, function (err) {
+        msg(err.status === 429 ? 'Ya pediste varios códigos. Espera unos minutos e intenta otra vez.' : 'No pudimos mandar el código. Revisa tu internet e intenta otra vez.');
+      }).then(function () { btn.disabled = false; btn.textContent = 'Enviar código'; });
+    });
+    $('zp-resend').addEventListener('click', function () {
+      var b = $('zp-resend'); b.disabled = true;
+      sendCode().then(function () { msg('Te mandamos un código nuevo.', true); }, function (err) {
+        msg(err.status === 429 ? 'Espera unos minutos antes de pedir otro código.' : 'No pudimos mandar el código. Intenta otra vez.');
+      }).then(function () { b.disabled = false; });
+    });
+    $('zp-code').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = $('zp-otp').value.replace(/\s+/g, '');
+      if (!code) { msg('Escribe el código que te llegó al correo.'); return; }
+      var body = Object.assign({ nonce: code }, pendingChange);
+      var btn = $('zp-confirm'); btn.disabled = true; btn.textContent = 'Guardando…';
+      freshSession().then(function () { return api('/auth/v1/user', { method: 'PUT', auth: true, body: body }); }).then(function (user) {
+        if (user && user.id) { session.user = user; lsSet(SESSION_KEY, JSON.stringify(session)); }
+        fillView(); show('view');
+        msg(body.email ? '¡Listo! Te mandamos un correo para confirmar tu nuevo correo. Hasta que lo confirmes, sigues entrando con el de antes.' : '¡Listo! Tus cambios se guardaron.', true);
+        pendingChange = null; schedule();
+      }, function (err) {
+        var t = (err.message || '').toLowerCase();
+        msg(t.indexOf('nonce') >= 0 || t.indexOf('otp') >= 0 || t.indexOf('expired') >= 0 || err.status === 401
+          ? 'El código no es correcto o ya venció. Revísalo o pide uno nuevo.'
+          : t.indexOf('already') >= 0 ? 'Ese correo ya lo usa otra cuenta.'
+          : t.indexOf('password') >= 0 ? 'Esa contraseña no se puede usar. Prueba con otra diferente.'
+          : 'No pudimos guardar los cambios. Intenta otra vez.');
+      }).then(function () { btn.disabled = false; btn.textContent = 'Confirmar'; });
+    });
   }
 
   // ---------- pantalla de inicio de sesión ----------

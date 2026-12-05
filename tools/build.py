@@ -34,6 +34,62 @@ logout_btn = '<button type="button" style="border: 0; background: #FFFFFF; paddi
 assert logout_btn in markup, 'no encontré Cerrar sesión'
 markup = markup.replace(logout_btn, logout_btn.replace('<button type="button" ', '<button type="button" onClick="{{ zilLogout }}" '))
 
+perfil_btn = '''<button type="button" style="border: 0; border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 16px; font-weight: 600; color: #33241B">
+            <span>Mi perfil</span>'''
+assert perfil_btn in markup, 'no encontré Mi perfil'
+markup = markup.replace(perfil_btn, perfil_btn.replace('<button type="button" ', '<button type="button" onClick="{{ zilProfile }}" ', 1))
+
+PERFIL = '''<template id="perfil-tpl">
+<div class="zp" role="dialog" aria-modal="true" aria-labelledby="zp-title">
+  <div class="zp-in">
+    <div class="zp-top">
+      <button type="button" id="zp-back" class="zp-round" aria-label="Volver"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="zp-backtxt">Volver</span>
+    </div>
+    <h1 id="zp-title">Mi <span>perfil</span></h1>
+    <p id="zp-msg" class="zp-msg" role="status" hidden></p>
+
+    <div id="zp-view">
+      <div class="zp-card">
+        <div class="zp-row"><span>Nombre</span><b id="zp-v-nombre"></b></div>
+        <div class="zp-row"><span>Edad</span><b id="zp-v-edad"></b></div>
+        <div class="zp-row"><span>Correo</span><b id="zp-v-email"></b></div>
+        <div class="zp-row"><span>Contraseña</span><b>••••••••</b></div>
+      </div>
+      <button type="button" id="zp-edit" class="zp-main">Editar mi información</button>
+      <p class="zp-help">Por tu seguridad, para cambiar algo te mandamos un código a tu correo.</p>
+    </div>
+
+    <form id="zp-form" class="zp-card zp-form" hidden novalidate>
+      <label for="zp-nombre">Nombre</label>
+      <input id="zp-nombre" type="text" autocomplete="name">
+      <label for="zp-edad">Edad</label>
+      <input id="zp-edad" type="number" inputmode="numeric" min="1" max="120">
+      <label for="zp-email">Correo</label>
+      <input id="zp-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+      <label for="zp-pass">Nueva contraseña <small>(déjala vacía si no la cambias)</small></label>
+      <input id="zp-pass" type="password" autocomplete="new-password">
+      <label for="zp-pass2">Repite la nueva contraseña</label>
+      <input id="zp-pass2" type="password" autocomplete="new-password">
+      <div class="zp-btns">
+        <button type="button" id="zp-cancel" class="zp-ghost">Cancelar</button>
+        <button type="submit" id="zp-send" class="zp-main">Enviar código</button>
+      </div>
+    </form>
+
+    <form id="zp-code" class="zp-card zp-form" hidden novalidate>
+      <p class="zp-codehelp">Te mandamos un código a <b id="zp-code-email"></b>. Escríbelo aquí para guardar los cambios.</p>
+      <label for="zp-otp">Código</label>
+      <input id="zp-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+      <div class="zp-btns">
+        <button type="button" id="zp-resend" class="zp-ghost">Reenviar código</button>
+        <button type="submit" id="zp-confirm" class="zp-main">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+</template>'''
+
 LOGIN = '''<template id="login-tpl">
 <div class="zil-login">
   <form id="login-form" class="zil-card" novalidate>
@@ -88,6 +144,32 @@ button{{-webkit-tap-highlight-color:transparent}}
 .zil-err{{margin:6px 0 0;background:#F2D9CE;color:#7A2E1C;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}}
 .zil-note{{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}}
 .zil-loading{{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}}
+.zp [hidden]{{display:none!important}}
+.zp{{position:fixed;inset:0;background:#F7F0E6;z-index:8;overflow-y:auto;font-family:'Outfit',system-ui,sans-serif;color:#33241B}}
+.zp-in{{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-sizing:border-box}}
+.zp-top{{display:flex;align-items:center;gap:8px}}
+.zp-round{{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(51,36,27,.08);cursor:pointer}}
+.zp-backtxt{{font-size:14px;font-weight:600;color:#6E5A4B}}
+.zp h1{{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:32px}}
+.zp h1 span{{color:#C9973B}}
+.zp-card{{background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(51,36,27,.06);overflow:hidden}}
+.zp-row{{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 16px;min-height:56px;border-bottom:1px solid #EFE4D4}}
+.zp-row:last-child{{border-bottom:0}}
+.zp-row span{{color:#6E5A4B;font-size:15px}}
+.zp-row b{{font-size:16px;font-weight:600;text-align:right;overflow-wrap:anywhere}}
+.zp-form{{padding:16px;display:flex;flex-direction:column;gap:6px}}
+.zp-form label{{font-size:14px;font-weight:600;color:#5B4739;margin-top:6px}}
+.zp-form small{{font-weight:500;color:#8A7563}}
+.zp-form input{{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:48px;padding:0 14px;color:#33241B;font-family:inherit;box-sizing:border-box;width:100%}}
+.zp-form input:focus{{outline:none;border-color:#C9973B}}
+.zp-btns{{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}}
+.zp-main{{flex:1 1 auto;border:0;border-radius:999px;background:#9C4A2F;color:#fff;font-family:inherit;font-weight:700;font-size:16px;min-height:50px;padding:0 20px;cursor:pointer}}
+.zp-ghost{{flex:1 1 auto;border:2px solid #9C4A2F;border-radius:999px;background:transparent;color:#9C4A2F;font-family:inherit;font-weight:700;font-size:16px;min-height:50px;padding:0 18px;cursor:pointer}}
+.zp-main:disabled,.zp-ghost:disabled{{opacity:.6}}
+.zp-help,.zp-codehelp{{margin:0;color:#6E5A4B;font-size:14px;line-height:1.45}}
+.zp-msg{{margin:0;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}}
+.zp-msg.ok{{background:#E3E1CC;color:#3E4224}}
+.zp-msg.err{{background:#F2D9CE;color:#7A2E1C}}
 #zil-status{{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:#33241B;color:#F7F0E6;font:600 13px 'Outfit',system-ui,sans-serif;padding:8px 14px;border-radius:999px;z-index:9;max-width:90vw;text-align:center}}
 </style>
 </head>
@@ -95,6 +177,7 @@ button{{-webkit-tap-highlight-color:transparent}}
 <div id="app"></div>
 <p id="zil-status" role="status" hidden></p>
 {LOGIN}
+{PERFIL}
 <template id="tpl">
 {markup}
 </template>

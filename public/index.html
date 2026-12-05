@@ -43,6 +43,32 @@ button{-webkit-tap-highlight-color:transparent}
 .zil-err{margin:6px 0 0;background:#F2D9CE;color:#7A2E1C;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
 .zil-note{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}
 .zil-loading{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}
+.zp [hidden]{display:none!important}
+.zp{position:fixed;inset:0;background:#F7F0E6;z-index:8;overflow-y:auto;font-family:'Outfit',system-ui,sans-serif;color:#33241B}
+.zp-in{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.zp-top{display:flex;align-items:center;gap:8px}
+.zp-round{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(51,36,27,.08);cursor:pointer}
+.zp-backtxt{font-size:14px;font-weight:600;color:#6E5A4B}
+.zp h1{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:32px}
+.zp h1 span{color:#C9973B}
+.zp-card{background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(51,36,27,.06);overflow:hidden}
+.zp-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 16px;min-height:56px;border-bottom:1px solid #EFE4D4}
+.zp-row:last-child{border-bottom:0}
+.zp-row span{color:#6E5A4B;font-size:15px}
+.zp-row b{font-size:16px;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.zp-form{padding:16px;display:flex;flex-direction:column;gap:6px}
+.zp-form label{font-size:14px;font-weight:600;color:#5B4739;margin-top:6px}
+.zp-form small{font-weight:500;color:#8A7563}
+.zp-form input{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:48px;padding:0 14px;color:#33241B;font-family:inherit;box-sizing:border-box;width:100%}
+.zp-form input:focus{outline:none;border-color:#C9973B}
+.zp-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.zp-main{flex:1 1 auto;border:0;border-radius:999px;background:#9C4A2F;color:#fff;font-family:inherit;font-weight:700;font-size:16px;min-height:50px;padding:0 20px;cursor:pointer}
+.zp-ghost{flex:1 1 auto;border:2px solid #9C4A2F;border-radius:999px;background:transparent;color:#9C4A2F;font-family:inherit;font-weight:700;font-size:16px;min-height:50px;padding:0 18px;cursor:pointer}
+.zp-main:disabled,.zp-ghost:disabled{opacity:.6}
+.zp-help,.zp-codehelp{margin:0;color:#6E5A4B;font-size:14px;line-height:1.45}
+.zp-msg{margin:0;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}
+.zp-msg.ok{background:#E3E1CC;color:#3E4224}
+.zp-msg.err{background:#F2D9CE;color:#7A2E1C}
 #zil-status{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:#33241B;color:#F7F0E6;font:600 13px 'Outfit',system-ui,sans-serif;padding:8px 14px;border-radius:999px;z-index:9;max-width:90vw;text-align:center}
 </style>
 </head>
@@ -63,6 +89,56 @@ button{-webkit-tap-highlight-color:transparent}
     <button id="login-btn" type="submit">Entrar</button>
     <p class="zil-note">¿No tienes cuenta? Pídesela a tu coach.</p>
   </form>
+</div>
+</template>
+<template id="perfil-tpl">
+<div class="zp" role="dialog" aria-modal="true" aria-labelledby="zp-title">
+  <div class="zp-in">
+    <div class="zp-top">
+      <button type="button" id="zp-back" class="zp-round" aria-label="Volver"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="zp-backtxt">Volver</span>
+    </div>
+    <h1 id="zp-title">Mi <span>perfil</span></h1>
+    <p id="zp-msg" class="zp-msg" role="status" hidden></p>
+
+    <div id="zp-view">
+      <div class="zp-card">
+        <div class="zp-row"><span>Nombre</span><b id="zp-v-nombre"></b></div>
+        <div class="zp-row"><span>Edad</span><b id="zp-v-edad"></b></div>
+        <div class="zp-row"><span>Correo</span><b id="zp-v-email"></b></div>
+        <div class="zp-row"><span>Contraseña</span><b>••••••••</b></div>
+      </div>
+      <button type="button" id="zp-edit" class="zp-main">Editar mi información</button>
+      <p class="zp-help">Por tu seguridad, para cambiar algo te mandamos un código a tu correo.</p>
+    </div>
+
+    <form id="zp-form" class="zp-card zp-form" hidden novalidate>
+      <label for="zp-nombre">Nombre</label>
+      <input id="zp-nombre" type="text" autocomplete="name">
+      <label for="zp-edad">Edad</label>
+      <input id="zp-edad" type="number" inputmode="numeric" min="1" max="120">
+      <label for="zp-email">Correo</label>
+      <input id="zp-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+      <label for="zp-pass">Nueva contraseña <small>(déjala vacía si no la cambias)</small></label>
+      <input id="zp-pass" type="password" autocomplete="new-password">
+      <label for="zp-pass2">Repite la nueva contraseña</label>
+      <input id="zp-pass2" type="password" autocomplete="new-password">
+      <div class="zp-btns">
+        <button type="button" id="zp-cancel" class="zp-ghost">Cancelar</button>
+        <button type="submit" id="zp-send" class="zp-main">Enviar código</button>
+      </div>
+    </form>
+
+    <form id="zp-code" class="zp-card zp-form" hidden novalidate>
+      <p class="zp-codehelp">Te mandamos un código a <b id="zp-code-email"></b>. Escríbelo aquí para guardar los cambios.</p>
+      <label for="zp-otp">Código</label>
+      <input id="zp-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+      <div class="zp-btns">
+        <button type="button" id="zp-resend" class="zp-ghost">Reenviar código</button>
+        <button type="submit" id="zp-confirm" class="zp-main">Confirmar</button>
+      </div>
+    </form>
+  </div>
 </div>
 </template>
 <template id="tpl">
@@ -688,6 +764,13 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Todo <span style="color: #A34A30">en un lugar</span></h1>
         <p style="margin: -4px 0 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Todas las partes de tu app. Toca una para abrirla.</p>
+        <div style="position: relative; max-width: 260px">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%)"><path d="M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M20 20l-5.6-5.6"/></svg>
+          <input type="search" aria-label="Buscar en la app" value="{{ buscar }}" onChange="{{ onBuscar }}" placeholder="Buscar…" style="width: 100%; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 40px; padding: 0 14px 0 34px; font-size: 16px; color: #33241B">
+        </div>
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+          <div style="border: 2px dashed #D9C7B0; border-radius: 20px; padding: 20px; text-align: center; color: #6E5A4B; font-size: 15px">No encontramos nada con esa palabra. Prueba con otra.</div>
+        </sc-if>
         <sc-for list="{{ allGroups }}" as="g" hint-placeholder-count="4">
           <h2 style="margin: 10px 0 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 21px; font-weight: 400">{{ g.h }}</h2>
           <sc-for list="{{ g.items }}" as="k" hint-placeholder-count="3">
@@ -749,8 +832,8 @@ button{-webkit-tap-highlight-color:transparent}
           </span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-          <sc-for list="{{ progTiles }}" as="p" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ progTiles }}" as="p" hint-placeholder-count="4">
             <div style="{{ p.card }}">
               <span style="font-size: 14px; font-weight: 700">{{ p.l }}</span>
               <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1">{{ p.pct }}</span>
@@ -922,7 +1005,7 @@ button{-webkit-tap-highlight-color:transparent}
           </span>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <button type="button" style="border: 0; border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 16px; font-weight: 600; color: #33241B">
+          <button type="button" onClick="{{ zilProfile }}" style="border: 0; border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 16px; font-weight: 600; color: #33241B">
             <span>Mi perfil</span>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
           </button>
@@ -965,11 +1048,11 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
-    mood: null, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
+    moodLog: {}, hbSt: {}, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
     qAns: { doy: {}, descubro: {} }, letter: '', letterSealed: false, blessed: ['', '', ''],
     scores: { orden: 5, habitos: 5, metas: 5, emociones: 5, conciencia: 5 },
     lists: { weekTop: [], detos: [], notas: [], super: [], 'hb-lun': [], 'hb-mar': [], 'hb-mie': [], 'hb-jue': [], 'hb-vie': [], 'hb-sab': [], 'hb-dom': [] }
@@ -1110,7 +1193,9 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var local = email.split('@')[0] || '';
     var tag = local.indexOf('+') >= 0 ? local.split('+').pop() : local;
     tag = tag.replace(/[._-]+/g, ' ').trim();
-    return { email: email, name: tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : 'ZIL' };
+    var meta = (session && session.user && session.user.user_metadata) || {};
+    var name = (meta.nombre || '').trim() || (tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : 'ZIL');
+    return { email: email, name: name, edad: meta.edad || '' };
   }
 
   function render() {
@@ -1118,7 +1203,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (!comp) return;
     var vals = comp.renderVals();
     var w = who();
-    vals.zilName = w.name; vals.zilEmail = w.email; vals.zilLogout = logout;
+    vals.zilName = w.name; vals.zilEmail = w.email; vals.zilLogout = logout; vals.zilProfile = openProfile;
     var view = comp.state.tab + '/' + comp.state.sub;
     var focus = null, ae = document.activeElement;
     if (ae && app.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) focus = { path: pathOf(ae, app), s: ae.selectionStart, e: ae.selectionEnd };
@@ -1134,6 +1219,89 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       }
     }
     lastView = view;
+  }
+
+  // ---------- Mi perfil: ver y cambiar datos con un código al correo ----------
+  function openProfile() {
+    var old = document.querySelector('.zp'); if (old) old.remove();
+    document.body.appendChild(document.getElementById('perfil-tpl').content.cloneNode(true));
+    var $ = function (id) { return document.getElementById(id); };
+    var root = document.querySelector('.zp');
+    var pendingChange = null;
+    function msg(t, ok) { var m = $('zp-msg'); m.textContent = t || ''; m.hidden = !t; m.className = 'zp-msg ' + (ok ? 'ok' : 'err'); if (t) m.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    function show(which) { $('zp-view').hidden = which !== 'view'; $('zp-form').hidden = which !== 'form'; $('zp-code').hidden = which !== 'code'; }
+    function fillView() {
+      var w = who();
+      $('zp-v-nombre').textContent = w.name;
+      $('zp-v-edad').textContent = w.edad ? w.edad + ' años' : '—';
+      $('zp-v-email').textContent = w.email;
+    }
+    function close() { root.remove(); schedule(); }
+    function sendCode() {
+      return freshSession().then(function () { return api('/auth/v1/reauthenticate', { auth: true }); });
+    }
+    fillView(); show('view');
+    $('zp-back').addEventListener('click', close);
+    $('zp-edit').addEventListener('click', function () {
+      var w = who();
+      $('zp-nombre').value = w.name; $('zp-edad').value = w.edad; $('zp-email').value = w.email;
+      $('zp-pass').value = ''; $('zp-pass2').value = '';
+      msg(''); show('form'); $('zp-nombre').focus();
+    });
+    $('zp-cancel').addEventListener('click', function () { msg(''); show('view'); });
+    $('zp-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var w = who();
+      var nombre = $('zp-nombre').value.trim();
+      var edadTxt = $('zp-edad').value.trim();
+      var email = $('zp-email').value.trim();
+      var p1 = $('zp-pass').value, p2 = $('zp-pass2').value;
+      if (!nombre) { msg('Escribe tu nombre.'); return; }
+      var edad = edadTxt ? parseInt(edadTxt, 10) : '';
+      if (edadTxt && (!(edad >= 1 && edad <= 120))) { msg('Escribe una edad válida.'); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('Revisa tu correo, parece que le falta algo.'); return; }
+      if (p1 || p2) {
+        if (p1.length < 6) { msg('La nueva contraseña debe tener al menos 6 caracteres.'); return; }
+        if (p1 !== p2) { msg('Las dos contraseñas no son iguales.'); return; }
+      }
+      var change = { data: { nombre: nombre, edad: edad } };
+      if (email.toLowerCase() !== (w.email || '').toLowerCase()) change.email = email;
+      if (p1) change.password = p1;
+      var btn = $('zp-send'); btn.disabled = true; btn.textContent = 'Enviando…';
+      sendCode().then(function () {
+        pendingChange = change;
+        $('zp-code-email').textContent = w.email; $('zp-otp').value = '';
+        msg(''); show('code'); $('zp-otp').focus();
+      }, function (err) {
+        msg(err.status === 429 ? 'Ya pediste varios códigos. Espera unos minutos e intenta otra vez.' : 'No pudimos mandar el código. Revisa tu internet e intenta otra vez.');
+      }).then(function () { btn.disabled = false; btn.textContent = 'Enviar código'; });
+    });
+    $('zp-resend').addEventListener('click', function () {
+      var b = $('zp-resend'); b.disabled = true;
+      sendCode().then(function () { msg('Te mandamos un código nuevo.', true); }, function (err) {
+        msg(err.status === 429 ? 'Espera unos minutos antes de pedir otro código.' : 'No pudimos mandar el código. Intenta otra vez.');
+      }).then(function () { b.disabled = false; });
+    });
+    $('zp-code').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = $('zp-otp').value.replace(/\s+/g, '');
+      if (!code) { msg('Escribe el código que te llegó al correo.'); return; }
+      var body = Object.assign({ nonce: code }, pendingChange);
+      var btn = $('zp-confirm'); btn.disabled = true; btn.textContent = 'Guardando…';
+      freshSession().then(function () { return api('/auth/v1/user', { method: 'PUT', auth: true, body: body }); }).then(function (user) {
+        if (user && user.id) { session.user = user; lsSet(SESSION_KEY, JSON.stringify(session)); }
+        fillView(); show('view');
+        msg(body.email ? '¡Listo! Te mandamos un correo para confirmar tu nuevo correo. Hasta que lo confirmes, sigues entrando con el de antes.' : '¡Listo! Tus cambios se guardaron.', true);
+        pendingChange = null; schedule();
+      }, function (err) {
+        var t = (err.message || '').toLowerCase();
+        msg(t.indexOf('nonce') >= 0 || t.indexOf('otp') >= 0 || t.indexOf('expired') >= 0 || err.status === 401
+          ? 'El código no es correcto o ya venció. Revísalo o pide uno nuevo.'
+          : t.indexOf('already') >= 0 ? 'Ese correo ya lo usa otra cuenta.'
+          : t.indexOf('password') >= 0 ? 'Esa contraseña no se puede usar. Prueba con otra diferente.'
+          : 'No pudimos guardar los cambios. Intenta otra vez.');
+      }).then(function () { btn.disabled = false; btn.textContent = 'Confirmar'; });
+    });
   }
 
   // ---------- pantalla de inicio de sesión ----------
@@ -1312,6 +1480,13 @@ class Component extends DCLogic {
     const PREV = DAYS.map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7));
     const WD = [['lun', 'Lunes', 'L'], ['mar', 'Martes', 'M'], ['mie', 'Miércoles', 'X'], ['jue', 'Jueves', 'J'], ['vie', 'Viernes', 'V'], ['sab', 'Sábado', 'S'], ['dom', 'Domingo', 'D']].map((w, i) => w.concat([DAYS[i].getDate()]));
     const OD = s.ordDay || WD[TI][0];
+    const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const WK = dk(DAYS[0]); const TODAY = dk(NOW);
+    const ODK = dk(DAYS[Math.max(0, WD.findIndex((w) => w[0] === OD))]);
+    const MK = NOW.getFullYear() + '-' + (NOW.getMonth() + 1) + '-';
+    const hbSt = s.hbSt || {}; const moodLog = s.moodLog || {};
+    const MOODT = moodLog[TODAY];
+    const VAL = { 1: 1, 2: 0.5, 3: 0 };
     const setIn = (k) => (e) => { const v = Object.assign({}, me.state.inputs); v[k] = e.target.value; set({ inputs: v }); };
     const addTo = (lk, ik, max, extra) => () => { const st = me.state; const t = (st.inputs[ik] || '').trim(); const cur = st.lists[lk] || []; if (!t || (max && cur.length >= max)) return;
       const L = Object.assign({}, st.lists); L[lk] = cur.concat([Object.assign({ t: t }, extra || { d: false })]); const I = Object.assign({}, st.inputs); I[ik] = ''; set({ lists: L, inputs: I }); };
@@ -1324,11 +1499,11 @@ class Component extends DCLogic {
     const ordChips = WD.map((w) => ({ l: w[2], n: w[3], full: w[1] + ' ' + w[3], pick: () => set({ ordDay: w[0] }),
       style: 'border: 0; border-radius: 14px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; ' + (OD === w[0] ? 'background: #4A3226; color: #FBF6EE;' : 'background: #FFFFFF; color: #33241B;') }));
     const ordW = WD.find((w) => w[0] === OD) || WD[TI];
-    const ordTopList = s.lists['p-' + OD] || [];
+    const ordTopList = s.lists['p-' + ODK] || [];
     const slots = [];
     for (let i = 0; i < 48; i++) {
       const h = Math.floor(i / 2); const mm = i % 2 ? '30' : '00'; const h12 = h % 12 === 0 ? 12 : h % 12; const ap = h < 12 ? 'am' : 'pm';
-      const key = OD + '-' + i; const sl = s.slots[key] || { t: '', d: false }; const has = !!sl.t;
+      const key = ODK + '-' + i; const sl = s.slots[key] || { t: '', d: false }; const has = !!sl.t;
       slots.push({ l: h12 + ':' + mm + ' ' + ap, v: sl.t, has: has, d: !!sl.d, aria: ordW[1] + ' a las ' + h12 + ':' + mm + ' ' + ap,
         doneAria: (sl.d ? 'Desmarcar ' : 'Marcar como hecho: ') + sl.t, delAria: 'Eliminar ' + sl.t,
         on: (e) => { const S = Object.assign({}, me.state.slots); const cur = S[key] || { t: '', d: false }; S[key] = { t: e.target.value, d: cur.d }; set({ slots: S }); },
@@ -1342,9 +1517,9 @@ class Component extends DCLogic {
     const chipFor = (st) => 'flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; ' + (st ? 'border: 0; background: ' + ST[st].c + ';' : 'border: 2px solid #D9C7B0; background: #FFFFFF;');
     const habDays = WD.map((w) => {
       const lk = 'hb-' + w[0];
-      const items = (s.lists[lk] || []).map((q, i) => ({ t: q.t, done: q.s === 1, half: q.s === 2, no: q.s === 3, chip: chipFor(q.s), state: q.s ? ST[q.s].l : 'Sin marcar',
-        aria: q.t + ', ' + (q.s ? ST[q.s].l : 'sin marcar') + '. Toca para cambiar',
-        cycle: () => { const L = Object.assign({}, me.state.lists); L[lk] = (L[lk] || []).map((x, j) => j === i ? { t: x.t, s: ((x.s || 0) + 1) % 4 } : x); set({ lists: L }); } }));
+      const items = (s.lists[lk] || []).map((q, i) => { const sk = WK + ':' + lk + ':' + i; const st = hbSt[sk] || 0; return { t: q.t, done: st === 1, half: st === 2, no: st === 3, chip: chipFor(st), state: st ? ST[st].l : 'Sin marcar',
+        aria: q.t + ', ' + (st ? ST[st].l : 'sin marcar') + '. Toca para cambiar',
+        cycle: () => { const H = Object.assign({}, me.state.hbSt); H[sk] = ((H[sk] || 0) + 1) % 4; set({ hbSt: H }); } }; });
       return { name: w[1] + ' ' + w[3], items: items, input: s.inputs['in-' + lk] || '', onInput: setIn('in-' + lk), add: addTo(lk, 'in-' + lk, 0, { s: 0 }),
         aria: 'Agregar un hábito el ' + w[1], addLabel: 'Agregar hábito el ' + w[1] };
     });
@@ -1363,9 +1538,9 @@ class Component extends DCLogic {
     const DIM = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 0).getDate();
     const monthCells = [];
     for (let i = 0; i < off; i++) monthCells.push({ n: '', label: 'vacío', go: () => {}, style: 'border: 0; background: transparent; min-height: 40px; pointer-events: none' });
-    for (let n = 1; n <= DIM; n++) { const ci = s.dayColors[n]; const has = ci !== undefined;
+    for (let n = 1; n <= DIM; n++) { const ci = s.dayColors[MK + n]; const has = ci !== undefined;
       monthCells.push({ n: n, label: n + ' de ' + MESES[NOW.getMonth()] + (has ? ', ' + COLS[ci][1] : ''),
-        go: () => { const dc = Object.assign({}, me.state.dayColors); const p = me.state.paint; if (p === -1 || dc[n] === p) delete dc[n]; else dc[n] = p; set({ dayColors: dc }); },
+        go: () => { const dc = Object.assign({}, me.state.dayColors); const p = me.state.paint; const k = MK + n; if (p === -1 || dc[k] === p) delete dc[k]; else dc[k] = p; set({ dayColors: dc }); },
         style: 'aspect-ratio: 1; min-height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700; '
           + (has ? 'border: 0; background: ' + COLS[ci][0] + '; color: ' + (ci === 1 ? '#33241B' : '#FFFFFF') + ';' : 'border: 0; background: #F7F0E6; color: #33241B;')
           + (n === NOW.getDate() ? ' box-shadow: inset 0 0 0 2px #33241B;' : '') }); }
@@ -1378,7 +1553,7 @@ class Component extends DCLogic {
     ];
     let doneToday = 0;
     const tblGroups = GROUPS.map((g) => ({ h: g.h, rows: g.rows.map((r) => ({ t: r[1], cells: WD.map((w, i) => {
-      const key = r[0] + '-' + i; const st = s.tbl[key] || 0;
+      const key = WK + ':' + r[0] + '-' + i; const st = s.tbl[key] || 0;
       if (r[0][0] === 'd' && i === TODAY_COL && st === 1) doneToday++;
       return { done: st === 1, half: st === 2, no: st === 3, aria: r[1] + ', ' + w[1] + ': ' + (st ? ST[st].l : 'sin marcar'),
         cycle: () => { const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
@@ -1395,12 +1570,10 @@ class Component extends DCLogic {
       ['Bien', 'M8.5 14.5c1.5 1 5.5 1 7 0', 'Contenta, en calma', '#8C8A3E'],
       ['Muy bien', 'M8 14c1.5 2.5 6.5 2.5 8 0', 'Feliz, agradecida', '#6B7043']
     ];
-    const moods = MOODS.map((m, i) => ({ label: m[0], mouth: m[1], pick: () => set({ mood: i, weekOff: 0 }),
+    const moods = MOODS.map((m, i) => ({ label: m[0], mouth: m[1], pick: () => { const M = Object.assign({}, me.state.moodLog); M[TODAY] = i; set({ moodLog: M, weekOff: 0 }); },
       style: 'border: 0; border-radius: 18px; padding: 10px 0 8px; min-height: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; '
-        + (s.mood === i ? 'background: #F3C46B; color: #33241B;' : 'background: #5C4033; color: #F4E7D6;') }));
-    const LOG = { '0': [3, 1, 4, 2, 3, 4, 3].map((v, i) => i < TI ? v : null), '-1': [2, 2, 3, 1, 3, 4, 3] };
-    const log = (LOG[String(s.weekOff)] || []).slice();
-    if (s.weekOff === 0 && s.mood !== null) log[TI] = s.mood;
+        + (MOODT === i ? 'background: #F3C46B; color: #33241B;' : 'background: #5C4033; color: #F4E7D6;') }));
+    const log = (s.weekOff === 0 ? DAYS : PREV).map((d) => { const v = moodLog[dk(d)]; return v === undefined ? null : v; });
     const pts = []; const moodPts = [];
     log.forEach((m, i) => { if (m === null || m === undefined) return; const x = 15 + i * 45; const y = 110 - m * 25; pts.push(x + ',' + y);
       moodPts.push({ mouth: MOODS[m][1], style: 'position: absolute; left: ' + (x / 300 * 100) + '%; top: ' + (y / 120 * 100) + '%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: ' + MOODS[m][3] + '; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #FFFFFF' + (s.weekOff === 0 && i === TI ? ', 0 0 0 6px #F3C46B' : '') }); });
@@ -1507,18 +1680,25 @@ class Component extends DCLogic {
         { title: 'Tienda', sub: 'Reto, programa y sesiones', path: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', chip: chipOf('#9C4A2F'), go: () => set({ sub: 'tienda' }) },
         { title: 'Ajustes', sub: 'Notificaciones, recordatorios y más', path: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1', chip: chipOf('#C9973B'), go: () => set({ tab: 'ajustes', sub: null }) }] }
     ];
-    const tblDone = (k) => WD.some((w, i) => (s.tbl[k + '-' + i] || 0) === 1);
-    let hbDone = 0, hbAll = 0; WD.forEach((w) => (s.lists['hb-' + w[0]] || []).forEach((h) => { hbAll++; if (h.s === 1) hbDone++; }));
+    const tblDone = (k) => WD.some((w, i) => (s.tbl[WK + ':' + k + '-' + i] || 0) === 1);
+    let hbDone = 0, hbAll = 0; WD.forEach((w) => (s.lists['hb-' + w[0]] || []).forEach((h, i) => { hbAll++; hbDone += VAL[hbSt[WK + ':hb-' + w[0] + ':' + i]] || 0; }));
     const qCount = Object.keys(s.qAns.doy).length + Object.keys(s.qAns.descubro).length;
     const exDone = Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length;
-    const wk = LOG['0'].slice(); if (s.mood !== null) wk[TI] = s.mood;
+    const wk = DAYS.map((d) => moodLog[dk(d)]);
     const cnt = {}; wk.forEach((m) => { if (m !== null && m !== undefined) cnt[m] = (cnt[m] || 0) + 1; });
     const topMood = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || b - a)[0];
-    const todayHab = s.lists['hb-' + WD[TI][0]] || [];
-    const dayTot = 3 + todayHab.length;
-    let dayDoneMetas = 0; ['d1', 'd2', 'd3'].forEach((k) => { if ((s.tbl[k + '-' + TI] || 0) === 1) dayDoneMetas++; });
-    const dayDone = dayDoneMetas + todayHab.filter((h) => h.s === 1).length;
-    let wkDone = 0, wkTot = 0; ['m1', 's1', 's2', 's3', 's4', 'd1', 'd2', 'd3'].forEach((k) => { for (let i = 0; i <= TI; i++) { wkTot++; if ((s.tbl[k + '-' + i] || 0) === 1) wkDone++; } });
+    const todayHab = (s.lists['hb-' + WD[TI][0]] || []).map((h, i) => hbSt[WK + ':hb-' + WD[TI][0] + ':' + i] || 0);
+    const todayColor = s.dayColors[MK + NOW.getDate()];
+    const dayTot = 3 + todayHab.length + (todayColor !== undefined && todayColor !== 3 ? 1 : 0);
+    let dayDoneMetas = 0; ['d1', 'd2', 'd3'].forEach((k) => { dayDoneMetas += VAL[s.tbl[WK + ':' + k + '-' + TI]] || 0; });
+    const dayDone = dayDoneMetas + todayHab.reduce((a, v) => a + (VAL[v] || 0), 0) + (todayColor !== undefined && todayColor !== 3 ? [1, 0.5, 0][todayColor] : 0);
+    let wkDone = 0, wkTot = 0; ['m1', 's1', 's2', 's3', 's4', 'd1', 'd2', 'd3'].forEach((k) => { for (let i = 0; i <= TI; i++) { wkTot++; wkDone += VAL[s.tbl[WK + ':' + k + '-' + i]] || 0; } });
+    DAYS.forEach((d, i) => { if (i > TI || d.getMonth() !== NOW.getMonth()) return; const c = s.dayColors[MK + d.getDate()]; if (c === undefined || c === 3) return; wkTot++; wkDone += [1, 0.5, 0][c]; });
+    let monthGreen = 0; for (let n = 1; n <= NOW.getDate(); n++) if (s.dayColors[MK + n] === 0) monthGreen++;
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const qBus = norm(s.buscar).trim();
+    const shownGroups = !qBus ? allGroups : allGroups.map((g) => ({ h: g.h, items: g.items.filter((k) => norm(k.title + ' ' + k.sub + ' ' + g.h).indexOf(qBus) >= 0) })).filter((g) => g.items.length);
     const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '' }) }))
       .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} })));
     const sub = s.sub;
@@ -1528,7 +1708,7 @@ class Component extends DCLogic {
       onInicio: s.tab === 'inicio' && !sub, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
       onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub,
-      onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups, onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
+      onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
       notas: mkChecks('notas'), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: addTo('notas', 'in-nota'),
       goPerfil: go('perfil'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
@@ -1538,15 +1718,16 @@ class Component extends DCLogic {
       retoDash: (276.46 * doneDays / 21).toFixed(1) + ' 277', retoPct: Math.round(doneDays / 21 * 100) + '%', retoAria: doneDays + ' de 21 días cumplidos',
       progMouth: topMood !== undefined ? MOODS[topMood][1] : 'M8.5 15.5h7',
       gauges: [
-        ['Hoy', dayDone, dayTot, '#A87A24', dayDone + ' de ' + dayTot + ' · metas del día y hábitos de hoy'],
-        ['Esta semana', wkDone, wkTot, '#6B7043', wkDone + ' de ' + wkTot + ' · casillas de Metas']
+        ['Hoy', dayDone, dayTot, '#A87A24', r1(dayDone) + ' de ' + dayTot + ' · metas del día, hábitos y tu día en el calendario'],
+        ['Esta semana', wkDone, wkTot, '#6B7043', r1(wkDone) + ' de ' + wkTot + ' · casillas y días pintados en Metas']
       ].map((g) => { const pc = Math.round(g[1] / Math.max(g[2], 1) * 100); return { l: g[0], v: pc + '%', sub: g[4], aria: g[0] + ': ' + pc + '% completado', dash: (150.8 * pc / 100).toFixed(1) + ' 151',
         card: 'border-radius: 22px; background: ' + g[3] + '; color: #FFFFFF; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 6px' }; }),
       progTiles: [
         ['Hábitos', hbDone, hbAll || 1, '#B5543A'],
         ['Preguntas', qCount, 42, '#7A5236'],
-        ['Ejercicios', exDone, 21, '#6B7043']
-      ].map((p) => { const pc = Math.round(Math.min(1, p[1] / p[2]) * 100); return { l: p[0], pct: pc + '%', v: p[1] + ' de ' + (p[0] === 'Hábitos' ? hbAll : p[2]),
+        ['Ejercicios', exDone, 21, '#6B7043'],
+        ['Días verdes del mes', monthGreen, NOW.getDate(), '#A87A24']
+      ].map((p) => { const pc = Math.round(Math.min(1, p[1] / p[2]) * 100); return { l: p[0], pct: pc + '%', v: r1(p[1]) + ' de ' + (p[0] === 'Hábitos' ? hbAll : p[2]),
         card: 'border-radius: 20px; background: ' + p[3] + '; color: #FFFFFF; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px',
         bar: 'height: 12px; border-radius: 999px; background: #FFFFFF; width: ' + Math.max(pc, 6) + '%;' }; }),
       goTodos: go('todos'), goFavoritos: go('favoritos'),
@@ -1561,11 +1742,11 @@ class Component extends DCLogic {
       qHasSaved: !!qSavedTxt, qSaved: qSavedTxt, qOpen: !qSavedTxt,
       qCardStyle: 'border-radius: 26px; color: #FBF6EE; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: ' + (qSavedTxt ? '#9C4A2F' : '#6B7043') + ';',
       qLabelStyle: 'font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ' + (qSavedTxt ? '#F4DCC8' : '#E3E1CC') + ';',
-      ordChips, ordDayName: ordW[1] + ' ' + ordW[3], ordTop: mkChecks('p-' + OD), ordTopOpen: ordTopList.length < 3,
-      inOrdTop: s.inputs['in-ordtop'] || '', onOrdTop: setIn('in-ordtop'), addOrdTop: addTo('p-' + OD, 'in-ordtop', 3), slots,
-      legend3, legend4, weekTop: mkChecks('weekTop'), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop', 'in-weekTop'), habDays,
+      ordChips, ordDayName: ordW[1] + ' ' + ordW[3], ordTop: mkChecks('p-' + ODK), ordTopOpen: ordTopList.length < 3,
+      inOrdTop: s.inputs['in-ordtop'] || '', onOrdTop: setIn('in-ordtop'), addOrdTop: addTo('p-' + ODK, 'in-ordtop', 3), slots,
+      legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       palette, monthHead, monthCells, tblHead, tblGroups, doneToday,
-      moods, hasMood: s.mood !== null, moodWords: s.mood !== null ? MOODS[s.mood][2] : '',
+      moods, hasMood: MOODT !== undefined, moodWords: MOODT !== undefined ? MOODS[MOODT][2] : '',
       weekLabel: s.weekOff === 0 ? rng(DAYS[0], DAYS[6]) : rng(PREV[0], PREV[6]), moodLine: pts.join(' '), moodPts, chartDays, chartAria,
       prevWeek: () => set({ weekOff: -1 }), nextWeek: () => set({ weekOff: 0 }), prevStyle: arrow(s.weekOff === 0), nextStyle: arrow(s.weekOff !== 0),
       rueda, avg, prompt: PROMPTS[s.promptIx], nextPrompt: () => set({ promptIx: (me.state.promptIx + 1) % PROMPTS.length }),
