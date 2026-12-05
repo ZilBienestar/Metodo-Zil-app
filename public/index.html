@@ -438,7 +438,8 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onEmociones }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 24px">
         <div style="border-radius: 28px; background: #4A3226; color: #FBF6EE; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px">
-          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 400">¿Cómo te sientes <span style="color: #F3C46B">hoy</span>?</h1>
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 400">{{ moodQ1 }} <span style="color: #F3C46B">{{ moodQ2 }}</span>?</h1>
+          <span style="margin-top: -6px; font-size: 13px; color: #E8D6BF">Para marcar otro día, tócalo abajo en la gráfica.</span>
           <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
             <sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
               <button type="button" onClick="{{ m.pick }}" aria-label="{{ m.label }}" style="{{ m.style }}">
@@ -473,9 +474,9 @@ button{-webkit-tap-highlight-color:transparent}
               </span>
             </sc-for>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center">
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center">
             <sc-for list="{{ chartDays }}" as="d" hint-placeholder-count="7">
-              <span style="{{ d.style }}">{{ d.l }}</span>
+              <button type="button" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" style="{{ d.style }}">{{ d.l }}</button>
             </sc-for>
           </div>
           <div style="border-radius: 16px; background: #FBF0D6; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
@@ -1085,7 +1086,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -1523,6 +1524,9 @@ class Component extends DCLogic {
     const MK = NOW.getFullYear() + '-' + (NOW.getMonth() + 1) + '-';
     const hbSt = s.hbSt || {}; const moodLog = s.moodLog || {};
     const MOODT = moodLog[TODAY];
+    const SELK = s.moodSel && s.moodSel <= TODAY ? s.moodSel : TODAY;
+    const SELD = new Date(+SELK.slice(0, 4), +SELK.slice(5, 7) - 1, +SELK.slice(8, 10));
+    const MSEL = moodLog[SELK];
     const VAL = { 1: 1, 2: 0.5, 3: 0 };
     const setIn = (k) => (e) => { const v = Object.assign({}, me.state.inputs); v[k] = e.target.value; set({ inputs: v }); };
     const addTo = (lk, ik, max, extra) => () => { const st = me.state; const t = (st.inputs[ik] || '').trim(); const cur = st.lists[lk] || []; if (!t || (max && cur.length >= max)) return;
@@ -1607,14 +1611,17 @@ class Component extends DCLogic {
       ['Bien', 'M8.5 14.5c1.5 1 5.5 1 7 0', 'Contenta, en calma', '#8C8A3E'],
       ['Muy bien', 'M8 14c1.5 2.5 6.5 2.5 8 0', 'Feliz, agradecida', '#6B7043']
     ];
-    const moods = MOODS.map((m, i) => ({ label: m[0], mouth: m[1], pick: () => { const M = Object.assign({}, me.state.moodLog); M[TODAY] = i; set({ moodLog: M, weekOff: 0 }); },
+    const moods = MOODS.map((m, i) => ({ label: m[0], mouth: m[1], pick: () => { const M = Object.assign({}, me.state.moodLog); M[SELK] = i; set({ moodLog: M }); },
       style: 'border: 0; border-radius: 18px; padding: 10px 0 8px; min-height: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; '
-        + (MOODT === i ? 'background: #F3C46B; color: #33241B;' : 'background: #5C4033; color: #F4E7D6;') }));
+        + (MSEL === i ? 'background: #F3C46B; color: #33241B;' : 'background: #5C4033; color: #F4E7D6;') }));
     const log = (s.weekOff === 0 ? DAYS : PREV).map((d) => { const v = moodLog[dk(d)]; return v === undefined ? null : v; });
     const pts = []; const moodPts = [];
     log.forEach((m, i) => { if (m === null || m === undefined) return; const x = 15 + i * 45; const y = 110 - m * 25; pts.push(x + ',' + y);
-      moodPts.push({ mouth: MOODS[m][1], style: 'position: absolute; left: ' + (x / 300 * 100) + '%; top: ' + (y / 120 * 100) + '%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: ' + MOODS[m][3] + '; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #FFFFFF' + (s.weekOff === 0 && i === TI ? ', 0 0 0 6px #F3C46B' : '') }); });
-    const chartDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((l, i) => ({ l: l, style: 'font-size: 13px; ' + (s.weekOff === 0 && i === TI ? 'font-weight: 700; color: #33241B;' : 'font-weight: 500; color: #8A7563;') }));
+      moodPts.push({ mouth: MOODS[m][1], style: 'position: absolute; left: ' + (x / 300 * 100) + '%; top: ' + (y / 120 * 100) + '%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: ' + MOODS[m][3] + '; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #FFFFFF' + (dk((s.weekOff === 0 ? DAYS : PREV)[i]) === SELK ? ', 0 0 0 6px #F3C46B' : '') }); });
+    const chartDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((l, i) => { const d = (s.weekOff === 0 ? DAYS : PREV)[i]; const k = dk(d); const fut = k > TODAY; const sel = k === SELK;
+      return { l: l, aria: fut ? DNAMES[i] + ' ' + d.getDate() + ', todavía no llega' : 'Marcar cómo te sentiste el ' + DNAMES[i].toLowerCase() + ' ' + d.getDate(),
+        pick: () => { if (!fut) set({ moodSel: k === TODAY ? null : k }); },
+        style: 'border: 0; border-radius: 12px; min-height: 40px; padding: 0; font-family: inherit; font-size: 13px; ' + (sel ? 'background: #4A3226; color: #FBF6EE; font-weight: 700;' : fut ? 'background: transparent; color: #C9B9A6; font-weight: 500; cursor: default;' : 'background: #F7F0E6; color: #33241B; font-weight: 600;') }; });
     const chartAria = 'Gráfica de cómo te sentiste: ' + log.map((m, i) => (m === null || m === undefined) ? null : chartDays[i].l + ' ' + MOODS[m][0]).filter(Boolean).join(', ');
     const arrow = (on) => 'width: 40px; height: 40px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: #F7F0E6; ' + (on ? '' : 'opacity: 0.35; cursor: default;');
 
@@ -1783,9 +1790,10 @@ class Component extends DCLogic {
       inOrdTop: s.inputs['in-ordtop'] || '', onOrdTop: setIn('in-ordtop'), addOrdTop: addTo('p-' + ODK, 'in-ordtop', 3), slots,
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       palette, monthHead, monthCells, tblHead, tblGroups, doneToday,
-      moods, hasMood: MOODT !== undefined, moodWords: MOODT !== undefined ? MOODS[MOODT][2] : '',
+      moods, hasMood: MSEL !== undefined, moodWords: MSEL !== undefined ? MOODS[MSEL][2] : '',
+      moodQ1: SELK === TODAY ? '¿Cómo te sientes' : '¿Cómo te sentiste el', moodQ2: SELK === TODAY ? 'hoy' : DNAMES[(SELD.getDay() + 6) % 7].toLowerCase() + ' ' + SELD.getDate(),
       weekLabel: s.weekOff === 0 ? rng(DAYS[0], DAYS[6]) : rng(PREV[0], PREV[6]), moodLine: pts.join(' '), moodPts, chartDays, chartAria,
-      prevWeek: () => set({ weekOff: -1 }), nextWeek: () => set({ weekOff: 0 }), prevStyle: arrow(s.weekOff === 0), nextStyle: arrow(s.weekOff !== 0),
+      prevWeek: () => set({ weekOff: -1 }), nextWeek: () => set({ weekOff: 0, moodSel: null }), prevStyle: arrow(s.weekOff === 0), nextStyle: arrow(s.weekOff !== 0),
       rueda, avg, prompt: PROMPTS[s.promptIx], nextPrompt: () => set({ promptIx: (me.state.promptIx + 1) % PROMPTS.length }),
       draft: s.draft, onDraft: (e) => set({ draft: e.target.value }),
       saveNote: () => { const d = me.state.draft.trim(); if (d) set({ notes: [{ t: d, voice: false }].concat(me.state.notes), draft: '' }); },
