@@ -132,7 +132,7 @@ input,textarea{{font-size:16px!important}}
 button{{-webkit-tap-highlight-color:transparent}}
 .zil-login{{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:'Outfit',system-ui,sans-serif;color:#33241B}}
 .zil-card{{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}}
-.zil-z{{width:72px;height:72px;border-radius:50%;background:#111111;color:#fff;font-weight:700;font-size:32px;display:flex;align-items:center;justify-content:center;align-self:center;margin-bottom:6px}}
+.zil-z{{width:72px;height:72px;border-radius:50%;background:#6B7043;color:#fff;font-weight:700;font-size:32px;display:flex;align-items:center;justify-content:center;align-self:center;margin-bottom:6px}}
 .zil-card h1{{margin:0;text-align:center;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}}
 .zil-card h1 span{{color:#A34A30}}
 .zil-sub{{margin:0 0 14px;text-align:center;color:#6E5A4B;font-size:16px}}
