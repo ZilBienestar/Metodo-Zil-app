@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Dancing+Script:wght@500;600&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Dancing+Script:wght@500;600&amp;family=Patrick+Hand&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 a{color:#9C4A2F}a:hover{color:#7A3520}
@@ -513,9 +513,7 @@ textarea,input{font-family:inherit}
           </div>
         </sc-if>
 
-        <div style="position: relative; border-radius: 20px; padding: 26px 14px 30px; background-color: #CDB48C; background-image: radial-gradient(ellipse at 50% 40%, rgba(236,220,190,0.9), transparent 70%), radial-gradient(ellipse at 0% 100%, rgba(90,60,30,0.35), transparent 45%), radial-gradient(ellipse at 100% 0%, rgba(90,60,30,0.3), transparent 45%); overflow: hidden">
-          <span aria-hidden="true" style="position: absolute; top: 4px; right: 56px; width: 92px; height: 26px; background: rgba(238,224,192,0.82); transform: rotate(8deg); box-shadow: 0 1px 2px rgba(60,40,20,0.15); z-index: 2"></span>
-          <span aria-hidden="true" style="position: absolute; bottom: 10px; left: -10px; width: 100px; height: 26px; background: rgba(238,224,192,0.82); transform: rotate(38deg); box-shadow: 0 1px 2px rgba(60,40,20,0.15); z-index: 2"></span>
+        <div style="position: relative; border-radius: 20px; padding: 18px 10px 22px; background-color: #E9E4DA; overflow: hidden">
 
           <div style="position: relative; filter: drop-shadow(0 4px 8px rgba(70,45,20,0.35))">
             <div style="{{ paperStyle }}">
@@ -524,84 +522,26 @@ textarea,input{font-family:inherit}
                 <rect width="100%" height="100%" filter="url(#granoPapel)"/>
               </svg>
               <div style="position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 58px 30px 56px">
-                <label for="carta8" style="text-align: center; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; line-height: 1; color: #5A4636; letter-spacing: 0.01em">Querida yo</label>
-                <svg aria-hidden="true" viewBox="0 0 220 24" style="width: 190px; height: 22px; align-self: center">
-                  <g fill="none" stroke="#3A2E26" stroke-width="1.6" stroke-linecap="round">
-                    <path d="M8 12H84M136 12H212"/>
-                    <path d="M84 12c6-8 16-8 18-2 2 6-6 8-8 3M136 12c-6-8-16-8-18-2-2 6 6 8 8 3"/>
-                    <path d="M84 12c6 8 16 8 18 2M136 12c-6 8-16 8-18 2"/>
-                  </g>
-                  <path d="M110 4l6 8-6 8-6-8z" fill="#3A2E26"/>
-                  <circle cx="4" cy="12" r="2.4" fill="#3A2E26"/><circle cx="216" cy="12" r="2.4" fill="#3A2E26"/>
-                </svg>
-                <span style="text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px; color: #7A5A40">{{ letterDate }}</span>
+                <label for="carta8" style="text-align: center; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 40px; line-height: 1.05; color: #2E2418">Querida yo</label>
+                
+                <span style="text-align: right; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 18px; color: #5A4632">{{ letterDate }}</span>
                 <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
-                  <textarea id="carta8" value="{{ letter }}" onChange="{{ onLetter }}" placeholder="Hoy empiezo este reto porque…" style="margin-top: 6px; min-height: 260px; resize: none; border: 0; outline-offset: 4px; background-color: transparent; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(110,75,45,0.16) 31px, rgba(110,75,45,0.16) 32px); padding: 2px; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 21px; line-height: 32px; color: #3F2B1C; box-sizing: border-box; width: 100%"></textarea>
+                  <textarea id="carta8" value="{{ letter }}" onChange="{{ onLetter }}" placeholder="Hoy empiezo este reto porque…" style="margin-top: 6px; min-height: 260px; resize: none; border: 0; outline: none; background-color: transparent; padding: 2px; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 23px; line-height: 34px; color: #2E2418; box-sizing: border-box; width: 100%"></textarea>
                 </sc-if>
                 <sc-if value="{{ letterSealed }}" hint-placeholder-val="{{ false }}">
-                  <p style="margin: 6px 0 0; min-height: 200px; white-space: pre-wrap; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 21px; line-height: 32px; color: #3F2B1C">{{ letter }}</p>
+                  <p style="margin: 6px 0 0; min-height: 200px; white-space: pre-wrap; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 23px; line-height: 34px; color: #2E2418">{{ letter }}</p>
                   <sc-for list="{{ letterAdds }}" as="a" hint-placeholder-count="0">
                     <div style="border-top: 1px dashed rgba(110,75,45,0.4); padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
-                      <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 14px; font-weight: 500; color: #8A6040">P. D. · {{ a.fecha }}</span>
-                      <p style="margin: 0; white-space: pre-wrap; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 20px; line-height: 30px; color: #3F2B1C">{{ a.t }}</p>
+                      <span style="font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 17px; color: #6A4A30">P. D. · {{ a.fecha }}</span>
+                      <p style="margin: 0; white-space: pre-wrap; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 22px; line-height: 32px; color: #2E2418">{{ a.t }}</p>
                     </div>
                   </sc-for>
                 </sc-if>
-                <span style="align-self: flex-end; font-family: 'Dancing Script', cursive; font-size: 28px; color: #5A4636; margin-top: 6px">Con amor, yo</span>
+                <span style="align-self: flex-end; font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 26px; color: #2E2418; margin-top: 6px">Con amor, yo</span>
               </div>
             </div>
           </div>
 
-          <svg aria-hidden="true" viewBox="0 0 100 80" style="position: absolute; top: 6px; left: 4px; width: 78px; height: 62px; transform: rotate(-16deg); z-index: 3">
-            <g stroke="#FFF8EC" stroke-width="6" stroke-linejoin="round" fill="#FFF8EC">
-              <path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/>
-              <path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/>
-            </g>
-            <g fill="#2B2622">
-              <path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/>
-              <path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/>
-            </g>
-            <g fill="none" stroke="#EFE6D2" stroke-width="1.3" stroke-linecap="round">
-              <path d="M53 37C62 27 74 16 86 10M55 39C66 34 78 28 90 22M57 40C68 40 80 36 88 31M53 44C60 52 66 60 69 70M54 43C63 48 70 54 74 61"/>
-              <path d="M47 37C38 27 26 16 14 10M45 39C34 34 22 28 10 22M43 40C32 40 20 36 12 31M47 44C40 52 34 60 31 70M46 43C37 48 30 54 26 61"/>
-            </g>
-            <g fill="#EFE6D2"><circle cx="88" cy="14" r="2.2"/><circle cx="92" cy="24" r="1.8"/><circle cx="12" cy="14" r="2.2"/><circle cx="8" cy="24" r="1.8"/><circle cx="70" cy="68" r="1.8"/><circle cx="30" cy="68" r="1.8"/></g>
-            <ellipse cx="50" cy="44" rx="2.6" ry="15" fill="#2B2622"/>
-            <path d="M50 30C48 22 44 16 40 13M50 30C52 22 56 16 60 13" fill="none" stroke="#2B2622" stroke-width="1.3" stroke-linecap="round"/>
-          </svg>
-          <svg aria-hidden="true" viewBox="0 0 100 80" style="position: absolute; top: 64px; left: 14px; width: 38px; height: 30px; transform: rotate(-30deg); z-index: 3">
-            <g stroke="#FFF8EC" stroke-width="7" stroke-linejoin="round" fill="#FFF8EC"><path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/><path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/></g>
-            <g fill="#2B2622"><path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/><path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/></g>
-            <g fill="none" stroke="#EFE6D2" stroke-width="2" stroke-linecap="round"><path d="M54 38C66 32 78 24 88 16M46 38C34 32 22 24 12 16M53 44C60 52 66 60 69 68M47 44C40 52 34 60 31 68"/></g>
-            <ellipse cx="50" cy="44" rx="3" ry="15" fill="#2B2622"/>
-          </svg>
-          <svg aria-hidden="true" viewBox="0 0 100 80" style="position: absolute; bottom: 30px; right: 18px; width: 70px; height: 56px; transform: rotate(14deg); z-index: 3">
-            <g stroke="#FFF8EC" stroke-width="6" stroke-linejoin="round" fill="#FFF8EC"><path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/><path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/></g>
-            <g fill="#57514A"><path d="M50 38C58 20 72 4 88 6C98 8 96 26 86 34C76 42 62 42 50 40Z"/><path d="M50 41C60 44 74 50 76 62C78 72 66 76 58 68C54 62 52 52 50 44Z"/><path d="M50 38C42 20 28 4 12 6C2 8 4 26 14 34C24 42 38 42 50 40Z"/><path d="M50 41C40 44 26 50 24 62C22 72 34 76 42 68C46 62 48 52 50 44Z"/></g>
-            <g fill="none" stroke="#E6DCC6" stroke-width="1.4" stroke-linecap="round"><path d="M53 37C62 27 74 16 86 10M55 39C66 34 78 28 90 22M53 44C60 52 66 60 69 70M47 37C38 27 26 16 14 10M45 39C34 34 22 28 10 22M47 44C40 52 34 60 31 70"/></g>
-            <ellipse cx="50" cy="44" rx="2.6" ry="15" fill="#2B2622"/>
-          </svg>
-          <svg aria-hidden="true" viewBox="0 0 80 80" style="position: absolute; top: 8px; right: 10px; width: 66px; height: 66px; z-index: 3">
-            <defs><radialGradient id="petalo" cx="50%" cy="85%" r="80%"><stop offset="0" stop-color="#A8545A"/><stop offset="0.55" stop-color="#CF8A8C"/><stop offset="1" stop-color="#EBB8B4"/></radialGradient></defs>
-            <g transform="translate(40 40)">
-              <path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="url(#petalo)"/>
-              <path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="url(#petalo)" transform="rotate(72)"/>
-              <path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="url(#petalo)" transform="rotate(144)"/>
-              <path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="url(#petalo)" transform="rotate(216)"/>
-              <path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="url(#petalo)" transform="rotate(288)"/>
-              <circle r="8" fill="#4A2622"/>
-              <g fill="#D9B46A"><circle cx="-3" cy="-3" r="1.4"/><circle cx="3" cy="-2" r="1.4"/><circle cx="0" cy="3" r="1.4"/><circle cx="-4" cy="2" r="1.2"/><circle cx="4" cy="3" r="1.2"/></g>
-            </g>
-          </svg>
-          <svg aria-hidden="true" viewBox="0 0 70 140" style="position: absolute; bottom: 24px; left: 2px; width: 54px; height: 108px; z-index: 3">
-            <path d="M30 138C32 100 34 60 40 8" fill="none" stroke="#9A5A38" stroke-width="2.2" stroke-linecap="round"/>
-            <g fill="#BE7A52">
-              <path d="M33 120C20 118 8 108 6 96C18 98 30 108 33 120Z"/><path d="M34 100C46 96 58 84 60 72C48 76 36 86 34 100Z"/>
-              <path d="M35 84C22 80 12 68 12 56C24 60 34 72 35 84Z"/><path d="M37 64C48 58 58 46 58 34C46 40 38 52 37 64Z"/>
-              <path d="M38 46C27 42 20 30 22 20C32 26 38 36 38 46Z"/><path d="M40 10C44 4 50 0 54 0C52 6 46 10 40 10Z"/>
-            </g>
-            <g fill="none" stroke="#8A4A2A" stroke-width="0.9"><path d="M33 120C24 114 14 104 8 97M34 100C44 92 54 82 59 73M35 84C26 76 18 66 13 57M37 64C46 56 54 46 57 35M38 46C30 38 25 30 23 21"/></g>
-          </svg>
         </div>
 
         <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
@@ -1219,7 +1159,7 @@ class Component extends DCLogic {
     for (let y = 3; y <= 97; y += 3) edge.push((100 - rnd() * 3).toFixed(2) + '% ' + y + '%');
     for (let x = 100; x >= 0; x -= 3) edge.push(x + '% ' + (100 - rnd() * 1.8).toFixed(2) + '%');
     for (let y = 97; y >= 3; y -= 3) edge.push((rnd() * 3).toFixed(2) + '% ' + y + '%');
-    const paperStyle = 'position: relative; overflow: hidden; clip-path: polygon(' + edge.join(', ') + '); background-color: #E4C795; background-image: radial-gradient(ellipse at 50% 42%, rgba(255,247,226,0.95) 0%, rgba(248,232,198,0.7) 38%, transparent 72%), radial-gradient(ellipse at 0% 0%, rgba(120,72,30,0.45), transparent 32%), radial-gradient(ellipse at 100% 100%, rgba(120,72,30,0.45), transparent 32%), radial-gradient(ellipse at 100% 0%, rgba(120,72,30,0.32), transparent 28%), radial-gradient(ellipse at 0% 100%, rgba(120,72,30,0.32), transparent 28%), radial-gradient(circle at 78% 62%, rgba(150,95,45,0.12), transparent 18%), radial-gradient(circle at 22% 30%, rgba(150,95,45,0.10), transparent 16%), linear-gradient(180deg, #EAD2A4, #DDB985);';
+    const paperStyle = 'position: relative; overflow: hidden; clip-path: polygon(' + edge.join(', ') + '); background-color: #DCCDAE; background-image: linear-gradient(to right, rgba(55,30,10,0.62), rgba(110,70,30,0.22) 4%, transparent 9%, transparent 91%, rgba(110,70,30,0.22) 96%, rgba(55,30,10,0.62)), linear-gradient(to bottom, rgba(55,30,10,0.62), rgba(110,70,30,0.22) 3%, transparent 7%, transparent 93%, rgba(110,70,30,0.22) 97%, rgba(55,30,10,0.62)), radial-gradient(ellipse at 50% 45%, rgba(244,236,218,0.95) 0%, rgba(232,220,194,0.75) 45%, transparent 80%), radial-gradient(circle at 80% 70%, rgba(150,110,60,0.18), transparent 14%), radial-gradient(circle at 20% 28%, rgba(150,110,60,0.14), transparent 12%), radial-gradient(circle at 65% 18%, rgba(150,110,60,0.10), transparent 10%), linear-gradient(180deg, #D8C8A6, #CDBA94); box-shadow: inset 0 0 6px 4px rgba(45,25,8,0.75), inset 0 0 26px 12px rgba(90,55,20,0.55), inset 0 0 60px 20px rgba(140,95,45,0.25);';
     const doneDays = Object.keys(s.days).filter((k) => s.days[k]).length;
     const days = [];
     for (let n = 1; n <= 21; n++) { const on = !!s.days[n]; days.push({ n: n, label: 'Día ' + n + (on ? ', cumplido' : ''),
