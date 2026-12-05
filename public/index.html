@@ -44,6 +44,27 @@ button{-webkit-tap-highlight-color:transparent}
 .zil-note{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}
 .zil-loading{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}
 .zp [hidden]{display:none!important}
+.env-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:96px 0 8px}
+.env{position:relative;width:min(320px,84vw);aspect-ratio:3/2;border:0;background:none;padding:0;cursor:pointer;perspective:900px}
+.env:focus-visible{outline:3px solid #C9973B;outline-offset:6px;border-radius:12px}
+.env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#C59A62,#A97A44);box-shadow:0 14px 28px rgba(70,45,20,.32)}
+.env-paper{position:absolute;left:7%;right:7%;top:6%;height:84%;z-index:1;border-radius:4px;background:radial-gradient(ellipse at 50% 40%,#FBF0D8,#EED6A8 70%,#DDBA82);display:flex;justify-content:center;padding-top:14px;box-sizing:border-box}
+.env-paper-t{font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:#5A4636}
+.env-front{position:absolute;inset:0;z-index:2;border-radius:10px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(170deg,#DDBC88,#C9A26C 60%,#B98E58)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#D3AE77,#BD9158);transform-origin:top center;border-radius:10px 10px 0 0}
+.env-seal{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C25A4A,#8E2E26);box-shadow:inset 0 0 0 4px rgba(255,255,255,.12),0 3px 8px rgba(74,42,24,.35);display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:30px;color:#F4DCC8}
+.env-to{position:absolute;left:0;right:0;bottom:10%;z-index:4;text-align:center;font-family:'Dancing Script',cursive;font-size:22px;color:#4E321C}
+.env-flower{position:absolute;right:-10px;bottom:-12px;width:56px;height:56px;z-index:5}
+.env-hint{font-size:15px;font-weight:600;color:#6E5A4B;text-align:center;max-width:300px;line-height:1.4}
+@keyframes zFlap{0%{transform:rotateX(0);z-index:3}49%{z-index:3}50%{z-index:0}100%{transform:rotateX(180deg);z-index:0}}
+@keyframes zPaper{from{transform:translateY(0)}to{transform:translateY(-62%)}}
+@keyframes zFade{from{opacity:1}to{opacity:0}}
+@keyframes zIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.env.opening .env-flap{animation:zFlap .55s ease forwards}
+.env.opening .env-seal{animation:zFade .2s ease forwards}
+.env.opening .env-paper{animation:zPaper .65s ease .45s forwards}
+.letter-in{animation:zIn .5s ease}
+@media (prefers-reduced-motion: reduce){.env.opening .env-flap,.env.opening .env-paper,.env.opening .env-seal,.letter-in{animation:none}}
 .zp{position:fixed;inset:0;background:#F7F0E6;z-index:8;overflow-y:auto;font-family:'Outfit',system-ui,sans-serif;color:#33241B}
 .zp-in{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
 .zp-top{display:flex;align-items:center;gap:8px}
@@ -614,6 +635,22 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onQuerida }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 24px">
         <p style="margin: 0 4px; font-size: 15px; color: #6E5A4B; line-height: 1.45">Una carta de tu pasado para la mujer que serás. La vuelves a leer el día 21.</p>
+        <sc-if value="{{ envShow }}" hint-placeholder-val="{{ true }}">
+          <div class="env-wrap">
+            <button type="button" class="{{ envClass }}" onClick="{{ openEnv }}" aria-label="{{ envAria }}">
+              <span class="env-back"></span>
+              <span class="env-paper"><span class="env-paper-t">Querida yo</span></span>
+              <span class="env-front"></span>
+              <span class="env-flap"></span>
+              <span class="env-seal">Z</span>
+              <span class="env-to">Para mi yo del futuro</span>
+              <svg class="env-flower" aria-hidden="true" viewBox="0 0 80 80"><g transform="translate(40 40)"><path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="#D48C8E"/><path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="#E1A3A3" transform="rotate(72)"/><path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="#D48C8E" transform="rotate(144)"/><path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="#E1A3A3" transform="rotate(216)"/><path d="M0 0C-12-8-14-30 0-36C14-30 12-8 0 0Z" fill="#D48C8E" transform="rotate(288)"/><circle r="8" fill="#4A2622"/></g></svg>
+            </button>
+            <span class="env-hint">{{ envStatus }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ envDone }}" hint-placeholder-val="{{ false }}">
+        <div class="letter-in" style="display: flex; flex-direction: column; gap: 14px">
         <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
           <div style="border-radius: 14px; background: #F3C46B; color: #33241B; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 1px"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
@@ -743,6 +780,8 @@ button{-webkit-tap-highlight-color:transparent}
               </div>
             </div>
           </sc-if>
+        </sc-if>
+        </div>
         </sc-if>
       </div>
     </sc-if>
@@ -1086,7 +1125,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -1469,7 +1508,7 @@ class Component extends DCLogic {
       { id: 'conciencia', name: 'Conciencia', color: '#C0632A', tint: '#F4DCC8' }
     ];
     const ST = [null, { c: '#6B7043', l: 'Completado' }, { c: '#C9973B', l: 'A medias' }, { c: '#B5543A', l: 'No completado' }];
-    const go = (sub) => () => set({ sub: sub });
+    const go = (sub) => () => set({ sub: sub, envOpen: false, envOpening: false });
 
     const circles = P.map((p) => ({ name: p.name, path: PATH[p.id], pick: go(p.id),
       ring: 'width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + p.tint + '; color: ' + p.color + ';' }));
@@ -1490,7 +1529,7 @@ class Component extends DCLogic {
     const TODAY_Q = 5;
     const isFav = (k) => !!s.favs[k];
     const togFav = (k) => () => { const F = Object.assign({}, me.state.favs); if (F[k]) delete F[k]; else F[k] = true; set({ favs: F }); };
-    const qCards = ['doy', 'descubro'].map((k) => ({ title: QS[k].title, go: () => set({ sub: k, qDraft: '' }),
+    const qCards = ['doy', 'descubro'].map((k) => ({ title: QS[k].title, go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }),
       fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#FFFFFF' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + QS[k].title }));
     const qk = (s.sub === 'doy' || s.sub === 'descubro') ? s.sub : 'doy';
     const Q = QS[qk];
@@ -1705,7 +1744,7 @@ class Component extends DCLogic {
       fav: togFav(k), starFill: f ? '#FFFFFF' : 'none', favLabel: (f ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + dn,
       thumb: 'width: 100%; aspect-ratio: 4 / 3; background: linear-gradient(150deg, ' + TH[i % TH.length] + ', #33241B); display: flex; align-items: center; justify-content: center' }; };
     const favVids = VIDS.map((v, i) => i).filter((i) => s.favs['ex:' + i]);
-    const favWins = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ l: WIN[k], go: () => set({ sub: k, qDraft: '' }) }));
+    const favWins = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ l: WIN[k], go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }));
     const SUN = 'M3 20h18M5 20a7 7 0 0 1 14 0M12 4v3M5.6 7.6l2 2M18.4 7.6l-2 2';
     const PLAY = 'M8 5l11 7-11 7z';
     const WLOOK = { orden: ['#6B7043', PATH.orden], habitos: ['#B5543A', PATH.habitos], metas: ['#A87A24', PATH.metas], emociones: ['#7A5236', PATH.emociones], conciencia: ['#C0632A', PATH.conciencia],
@@ -1713,7 +1752,7 @@ class Component extends DCLogic {
       super: ['#7A5236', 'M3 4h2l2.5 11h10L20 7H6.5M9 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0'], bendecido: ['#6B7043', 'M12 3v3M5 6l2 2M19 6l-2 2M4 13h2M18 13h2M8 17a4 4 0 0 1 8 0M3 20h18'],
       notas: ['#6B7043', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'], progreso: ['#C9973B', 'M4 20V10M10 20V4M16 20v-7M22 20H2'], tienda: ['#C0632A', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], ejercicios: ['#B5543A', PLAY], todos: ['#B5543A', PLAY] };
     const chipOf = (c) => 'flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; background: ' + c + '; display: flex; align-items: center; justify-content: center';
-    const it = (k, sub) => ({ title: WIN[k].replace(' (Orden)', ''), sub: sub, path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '' }) });
+    const it = (k, sub) => ({ title: WIN[k].replace(' (Orden)', ''), sub: sub, path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) });
     const allGroups = [
       { h: 'Los 5 pilares', items: [it('orden', 'Orden · tu día y tus prioridades'), it('habitos', 'Hábitos · tu semana'), it('metas', 'Metas · tu mes'), it('emociones', 'Emociones · cómo te sientes y vaciar tu mente'), it('conciencia', 'Conciencia · tu rueda del bienestar')] },
       { h: 'Preguntas diarias', items: [it('doy', '21 preguntas · 3 min'), it('descubro', '21 preguntas · 3 min')] },
@@ -1743,12 +1782,16 @@ class Component extends DCLogic {
     const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const qBus = norm(s.buscar).trim();
     const shownGroups = !qBus ? allGroups : allGroups.map((g) => ({ h: g.h, items: g.items.filter((k) => norm(k.title + ' ' + k.sub + ' ' + g.h).indexOf(qBus) >= 0) })).filter((g) => g.items.length);
-    const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '' }) }))
+    const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }))
       .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} })));
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
     return {
-      isSub: !!sub, back: () => set({ sub: null }),
+      isSub: !!sub, back: () => set({ sub: null, envOpen: false, envOpening: false }),
+      envShow: !s.envOpen, envDone: !!s.envOpen, envClass: 'env' + (s.envOpening ? ' opening' : ''),
+      envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',
+      envStatus: s.envOpening ? 'Abriendo…' : s.letterSealed ? 'Tu carta está sellada. Toca el sobre para leerla o agregarle algo.' : 'Toca el sobre para escribir tu carta',
+      openEnv: () => { if (me.state.envOpening) return; const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; set({ envOpening: true }); setTimeout(() => set({ envOpen: true, envOpening: false }), quick ? 200 : 1250); },
       onInicio: s.tab === 'inicio' && !sub, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
       onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub,

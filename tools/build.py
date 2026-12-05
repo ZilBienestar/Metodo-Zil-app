@@ -145,6 +145,27 @@ button{{-webkit-tap-highlight-color:transparent}}
 .zil-note{{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}}
 .zil-loading{{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}}
 .zp [hidden]{{display:none!important}}
+.env-wrap{{display:flex;flex-direction:column;align-items:center;gap:18px;padding:96px 0 8px}}
+.env{{position:relative;width:min(320px,84vw);aspect-ratio:3/2;border:0;background:none;padding:0;cursor:pointer;perspective:900px}}
+.env:focus-visible{{outline:3px solid #C9973B;outline-offset:6px;border-radius:12px}}
+.env-back{{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#C59A62,#A97A44);box-shadow:0 14px 28px rgba(70,45,20,.32)}}
+.env-paper{{position:absolute;left:7%;right:7%;top:6%;height:84%;z-index:1;border-radius:4px;background:radial-gradient(ellipse at 50% 40%,#FBF0D8,#EED6A8 70%,#DDBA82);display:flex;justify-content:center;padding-top:14px;box-sizing:border-box}}
+.env-paper-t{{font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:#5A4636}}
+.env-front{{position:absolute;inset:0;z-index:2;border-radius:10px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(170deg,#DDBC88,#C9A26C 60%,#B98E58)}}
+.env-flap{{position:absolute;left:0;right:0;top:0;height:60%;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#D3AE77,#BD9158);transform-origin:top center;border-radius:10px 10px 0 0}}
+.env-seal{{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C25A4A,#8E2E26);box-shadow:inset 0 0 0 4px rgba(255,255,255,.12),0 3px 8px rgba(74,42,24,.35);display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:30px;color:#F4DCC8}}
+.env-to{{position:absolute;left:0;right:0;bottom:10%;z-index:4;text-align:center;font-family:'Dancing Script',cursive;font-size:22px;color:#4E321C}}
+.env-flower{{position:absolute;right:-10px;bottom:-12px;width:56px;height:56px;z-index:5}}
+.env-hint{{font-size:15px;font-weight:600;color:#6E5A4B;text-align:center;max-width:300px;line-height:1.4}}
+@keyframes zFlap{{0%{{transform:rotateX(0);z-index:3}}49%{{z-index:3}}50%{{z-index:0}}100%{{transform:rotateX(180deg);z-index:0}}}}
+@keyframes zPaper{{from{{transform:translateY(0)}}to{{transform:translateY(-62%)}}}}
+@keyframes zFade{{from{{opacity:1}}to{{opacity:0}}}}
+@keyframes zIn{{from{{opacity:0;transform:translateY(16px)}}to{{opacity:1;transform:none}}}}
+.env.opening .env-flap{{animation:zFlap .55s ease forwards}}
+.env.opening .env-seal{{animation:zFade .2s ease forwards}}
+.env.opening .env-paper{{animation:zPaper .65s ease .45s forwards}}
+.letter-in{{animation:zIn .5s ease}}
+@media (prefers-reduced-motion: reduce){{.env.opening .env-flap,.env.opening .env-paper,.env.opening .env-seal,.letter-in{{animation:none}}}}
 .zp{{position:fixed;inset:0;background:#F7F0E6;z-index:8;overflow-y:auto;font-family:'Outfit',system-ui,sans-serif;color:#33241B}}
 .zp-in{{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-sizing:border-box}}
 .zp-top{{display:flex;align-items:center;gap:8px}}
