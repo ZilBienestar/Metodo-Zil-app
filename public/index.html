@@ -549,7 +549,7 @@ button{-webkit-tap-highlight-color:transparent}
                 <sc-for list="{{ calHours }}" as="o" hint-placeholder-count="24"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
               </select>
               <select onChange="{{ calFormM }}" aria-label="Minutos" style="flex: 0 0 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
-                <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="60"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
               </select>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -1911,7 +1911,7 @@ class Component extends DCLogic {
       calFormH: (e) => set({ calForm: Object.assign({}, me.state.calForm, { h: +e.target.value }) }),
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calHours: Array.from({ length: 24 }, (_, h) => ({ v: h, l: hLab(h, 0), sel: cf && cf.h === h ? 'selected' : false })),
-      calMins: [0, 15, 30, 45].map((m) => ({ v: m, l: ':' + String(m).padStart(2, '0'), sel: cf && (cf.m || 0) === m ? 'selected' : false })),
+      calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => ({ v: m, l: ':' + String(m).padStart(2, '0'), sel: cf && (cf.m || 0) === m ? 'selected' : false })),
       calCancel: () => set({ calForm: null }),
       calSave: () => { const f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
         const all = Object.assign({}, me.state.ev || {}); const list = (all[f.date] || []).filter((e) => e.id !== f.id);
