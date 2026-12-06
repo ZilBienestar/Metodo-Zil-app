@@ -1148,7 +1148,7 @@ class Component extends DCLogic {
       m: [{ l: MABR[SEL_M], n: '', full: MESES[SEL_M], cur: false, key: (id) => YR + 'm:' + id + '-' + SEL_M }]
     };
     const MCOUNT = (k) => (MM[NOW.getFullYear() + '-' + k] || []).length;
-    const tblGroups = MRK.map((gk, gi) => ({ h: gk === 'm' ? 'Metas de ' + MESES[SEL_M] : GROUPS[gi].h, empty: !LISTS[gk].length && !metasEditing,
+    const tblGroups = MRK.map((gk, gi) => ({ h: gk === 'm' ? 'Metas del mes' : GROUPS[gi].h, empty: !LISTS[gk].length && !metasEditing,
       emptyTxt: gk === 'm' ? 'Todavía no hay metas en ' + MESES[SEL_M] + '. Toca Editar para agregar.' : 'Todavía no hay metas aquí.',
       isMonth: gk === 'm',
       months: gk !== 'm' ? [] : MABR.map((ab, k) => { const sel = k === SEL_M, cur = k === NOW.getMonth(), c = MCOUNT(k); return { l: ab, n: c ? c + (c === 1 ? ' meta' : ' metas') : '',
@@ -1157,7 +1157,7 @@ class Component extends DCLogic {
         style: 'border-radius: 12px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 0; font-size: 14px; font-weight: 700; '
           + (sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
         nStyle: 'font-size: 10px; font-weight: 600; ' + (sel ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
-      showHead: gk !== 'm' && LISTS[gk].length > 0,
+      showHead: gk === 's' ? (LISTS.s.length > 0 || LISTS.d.length > 0) : false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (gk === 'm' ? 'minmax(0, 1fr) 40px' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
       labStyle: 'font-weight: 600; line-height: 1.25; color: #33241B; padding-left: 4px; font-size: ' + (gk === 'm' ? '14px' : '12px'),
