@@ -20,7 +20,7 @@ logic = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', src, re.S).gr
 # Ajustes: agregar "Empezar de cero" para borrar los datos de prueba de este celular.
 old_settings = "const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l }));"
 assert old_settings in logic, 'no encontré la lista de Ajustes'
-logic = logic.replace(old_settings, """const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l, go: () => {} }))
+logic = logic.replace(old_settings, """const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l, go: (l === 'Notificaciones' || l === 'Recordatorios') ? () => { if (window.zilAskNotif) window.zilAskNotif(); } : () => {} }))
       .concat([{ l: 'Empezar de cero (borrar mi progreso)', go: () => { if (window.confirm('¿Borrar todo tu progreso y empezar de cero? No se puede deshacer.')) window.zilReset(); } }]);""")
 old_btn = '<sc-for list="{{ settings }}" as="o" hint-placeholder-count="4">\n            <button type="button" style='
 assert old_btn in markup, 'no encontré el botón de Ajustes'

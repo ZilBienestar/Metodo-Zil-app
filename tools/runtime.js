@@ -390,3 +390,57 @@
     };
   };
 })();
+
+/* Alertas del calendario: avisan a la hora que la usuaria escogió (mientras la app está abierta o en segundo plano reciente). */
+(function () {
+  var FIRED = 'metodo-zil-alertas';
+  function get() { try { return JSON.parse(localStorage.getItem(FIRED) || '{}'); } catch (e) { return {}; } }
+  function put(o) { try { localStorage.setItem(FIRED, JSON.stringify(o)); } catch (e) { /* nada */ } }
+  window.zilAskNotif = function () {
+    if (!('Notification' in window)) { window.alert('Este navegador no permite notificaciones. En iPhone, primero agrega la app a tu pantalla de inicio.'); return; }
+    if (Notification.permission === 'granted') { toast('Las notificaciones ya están activadas.'); return; }
+    if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
+    Notification.requestPermission().then(function (r) { if (r === 'granted') toast('¡Listo! Las notificaciones están activadas.'); });
+  };
+  function toast(t) {
+    var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
+    el.style.cssText = 'position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;max-width:340px;background:#33241B;color:#FBF6EE;border-radius:16px;padding:12px 16px;font:600 15px Outfit,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+    document.body.appendChild(el); setTimeout(function () { el.remove(); }, 6000);
+  }
+  function notify(title, body) {
+    var ok = false;
+    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
+    toast(title + ' · ' + body);
+    if (navigator.vibrate) navigator.vibrate(200);
+    return ok;
+  }
+  function pd(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function occurs(e, ok, d) { var o = pd(ok); if (d < o) return false; if (+d === +o) return true; var r = e.rep || 'no';
+    if (r === 'hora' || r === 'dia') return true; if (r === 'semana') return d.getDay() === o.getDay();
+    if (r === 'mes') return d.getDate() === o.getDate(); if (r === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; }
+  function when(min) { return min === 0 ? 'Ahora' : min < 60 ? 'En ' + min + ' minutos' : min < 1440 ? 'En ' + (min / 60) + (min === 60 ? ' hora' : ' horas') : min < 10080 ? 'En ' + (min / 1440) + (min === 1440 ? ' día' : ' días') : 'En 1 semana'; }
+  function check() {
+    var me = window.__zilMe; if (!me || !me.state) return;
+    var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    Object.keys(EV).forEach(function (ok) {
+      (EV[ok] || []).forEach(function (e) {
+        if (typeof e.al !== 'number' || e.al < 0) return;
+        for (var i = 0; i <= 8; i++) {
+          var d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i); if (!occurs(e, ok, d)) continue;
+          var hours = e.rep === 'hora' ? Array.from({ length: 24 }, function (_, h) { return h; }).filter(function (h) { return dk(d) !== ok || h >= e.h; }) : [e.h];
+          hours.forEach(function (h) {
+            var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
+            var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })); }
+          });
+        }
+      });
+    });
+    if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
+  }
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setTimeout(check, 3000);
+})();
