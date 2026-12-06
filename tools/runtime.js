@@ -9,7 +9,7 @@
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
     moodLog: {}, hbSt: {}, ev: {}, metasRows: { m: [], s: [], d: [] }, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
-    qAns: { doy: {}, descubro: {} }, letter: '', letterSealed: false, letterAdds: [], blessed: ['', '', ''],
+    qAns: { doy: {}, descubro: {} }, qAt: { doy: {}, descubro: {} }, qDay: { doy: 1, descubro: 1 }, letter: '', letterSealed: false, letterAdds: [], blessed: ['', '', ''],
     scores: { orden: 5, habitos: 5, metas: 5, emociones: 5, conciencia: 5 },
     lists: { weekTop: [], detos: [], notas: [], super: [], 'hb-lun': [], 'hb-mar': [], 'hb-mie': [], 'hb-jue': [], 'hb-vie': [], 'hb-sab': [], 'hb-dom': [] }
   };

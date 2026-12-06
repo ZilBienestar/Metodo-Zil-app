@@ -123,6 +123,11 @@ textarea,input{font-family:inherit}
             </button>
           </sc-for>
         </div>
+        <sc-if value="{{ qWait }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; align-items: center; gap: 10px; border-radius: 16px; background: #4A3226; color: #F7F0E6; padding: 12px 14px; font-size: 14px; font-weight: 600">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3C46B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>{{ qWait }}
+          </div>
+        </sc-if>
         <div style="display: flex; flex-wrap: wrap; gap: 8px 14px">
           <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; background: #9C4A2F"></span>Completado</span>
           <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; border: 2px solid #B9BC9A; background: #FFFFFF; box-sizing: border-box"></span>Por responder</span>
@@ -1006,10 +1011,19 @@ class Component extends DCLogic {
       fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#FFFFFF' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + QS[k].title }));
     const qk = (s.sub === 'doy' || s.sub === 'descubro') ? s.sub : 'doy';
     const Q = QS[qk];
-    const qd = s.qDay[qk];
+    const QAT = (s.qAt || {})[qk] || {};
+    const DAYMS = 24 * 60 * 60 * 1000;
+    const qOpenAt = (n) => { if (n === 1) return 0; const prev = s.qAns[qk][n - 1]; if (!prev) return null; const at = QAT[n - 1]; return at ? at + DAYMS : 0; };
+    const qIsOpen = (n) => { const t = qOpenAt(n); return t !== null && t <= Date.now(); };
+    let qCur = 1; for (let n = 1; n <= 21; n++) if (qIsOpen(n)) qCur = n;
+    const qd = qIsOpen(s.qDay[qk] || 1) ? (s.qDay[qk] || 1) : qCur;
+    let qWait = false;
+    if (qCur < 21 && s.qAns[qk][qCur]) { const t = qOpenAt(qCur + 1); if (t && t > Date.now()) { const d = new Date(t); const hh = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
+      qWait = 'La pregunta del Día ' + (qCur + 1) + ' se abre ' + (d.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana') + ' a las ' + hh + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' a. m.' : ' p. m.'); } }
+    else if (qCur < 21 && !s.qAns[qk][qCur]) qWait = 'Contesta la pregunta del Día ' + qCur + ' para abrir la siguiente mañana.';
     const qDays = [];
     for (let n = 1; n <= 21; n++) {
-      const locked = n > TODAY_Q; const sel = n === qd; const ans = !!s.qAns[qk][n];
+      const locked = !qIsOpen(n); const sel = n === qd; const ans = !!s.qAns[qk][n];
       qDays.push({ n: n, locked: locked, open: !locked, label: 'Día ' + n + (locked ? ', bloqueado' : ans ? ', respondido' : ''),
         pick: () => { if (locked) return; const d = Object.assign({}, me.state.qDay); d[qk] = n; set({ qDay: d, qDraft: '' }); },
         style: 'aspect-ratio: 1; min-height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; '
@@ -1421,9 +1435,9 @@ class Component extends DCLogic {
       exTitle: 'Ejercicios', videos: VIDS.map((v, i) => vid(i)), favVideos: favVids.map(vid), hasFavVideos: favVids.length > 0,
       favItems, favEmpty: favItems.length === 0, onFavoritos: sub === 'favoritos',
       circles, qCards,
-      qTitle: Q.title, qIntro: Q.intro, qDays, qText: Q.q[qd - 1], qDayLabel: 'Día ' + qd + ' · ' + Q.weeks[Math.floor((qd - 1) / 7)],
+      qTitle: Q.title, qIntro: Q.intro, qDays, qWait, qText: Q.q[qd - 1], qDayLabel: 'Día ' + qd + ' · ' + Q.weeks[Math.floor((qd - 1) / 7)],
       qDraft: s.qDraft, onQDraft: (e) => set({ qDraft: e.target.value }),
-      qSave: () => { const t = (me.state.qDraft || '').trim(); if (!t || me.state.qAns[qk][qd]) return; const A = Object.assign({}, me.state.qAns); A[qk] = Object.assign({}, A[qk]); A[qk][qd] = t; set({ qAns: A, qDraft: '' }); },
+      qSave: () => { const t = (me.state.qDraft || '').trim(); if (!t || me.state.qAns[qk][qd]) return; const A = Object.assign({}, me.state.qAns); A[qk] = Object.assign({}, A[qk]); A[qk][qd] = t; const AT = Object.assign({ doy: {}, descubro: {} }, me.state.qAt || {}); AT[qk] = Object.assign({}, AT[qk]); AT[qk][qd] = Date.now(); set({ qAns: A, qAt: AT, qDraft: '' }); },
       qHasSaved: !!qSavedTxt, qSaved: qSavedTxt, qOpen: !qSavedTxt,
       qCardStyle: 'border-radius: 26px; color: #FBF6EE; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: ' + (qSavedTxt ? '#9C4A2F' : '#6B7043') + ';',
       qLabelStyle: 'font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ' + (qSavedTxt ? '#F4DCC8' : '#E3E1CC') + ';',
