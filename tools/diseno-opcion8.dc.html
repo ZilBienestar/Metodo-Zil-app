@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Dancing+Script:wght@500;600&amp;family=Patrick+Hand&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Dancing+Script:wght@500;600&amp;family=Patrick+Hand&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 a{color:#9C4A2F}a:hover{color:#7A3520}
@@ -1174,7 +1174,7 @@ class Component extends DCLogic {
       showHead: gk === 'm', weekTop: false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (false ? '' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
-      labStyle: 'font-weight: 700; line-height: 1.25; color: #24170F; padding-left: 4px; font-size: 12px',
+      labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
         setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
