@@ -1289,26 +1289,30 @@ class Component extends DCLogic {
     const calSet = (o) => set(Object.assign({ calJump: true }, o));
     const openForm = (date, h, m, id, t) => set({ calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '' } });
     const evsOf = (date, h) => (EV[date] || []).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
-    const ROWH = 60;
+    const ROWH = 46;
     const nowH = NOW.getHours(), nowM = NOW.getMinutes();
     const isToday = CDK === TODAY;
-    const nowTop = Math.round(nowM / 60 * ROWH);
+    const nowSlot = nowH * 2 + (nowM >= 30 ? 1 : 0);
+    const nowTop = Math.round((nowM % 30) / 30 * ROWH);
+    const slotLab = (h, half) => { const hh = h % 12 === 0 ? 12 : h % 12; return half ? hh + ':30' : hh + (h < 12 ? ' am' : ' pm'); };
     const calCells = [];
-    for (let h = 0; h < 24; h++) {
-      const nowRow = isToday && h === nowH;
-      calCells.push({ id: 'cal-h' + h, label: hShort(h), click: null, evs: [], now: false,
+    for (let sl = 0; sl < 48; sl++) {
+      const h = Math.floor(sl / 2), half = sl % 2 === 1, m0 = half ? 30 : 0;
+      const nowRow = isToday && sl === nowSlot;
+      const line = half ? 'border-top: 1px dashed #F1E7DA' : 'border-top: 1px solid #EFE4D4';
+      calCells.push({ id: 'cal-s' + sl, label: slotLab(h, half), click: null, evs: [], now: false,
         tag: nowRow ? (nowH % 12 === 0 ? 12 : nowH % 12) + ':' + String(nowM).padStart(2, '0') : false,
         tagStyle: 'position: absolute; left: 4px; top: ' + Math.max(0, nowTop - 10) + 'px; z-index: 2; border-radius: 999px; background: #C0632A; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 7px; line-height: 1',
-        style: 'position: relative; height: ' + ROWH + 'px; box-sizing: border-box; padding: 4px 8px 0 0; text-align: right; font-size: 12px; font-weight: 700; color: #8A7563; border-top: 1px solid #EFE4D4' });
+        style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 4px 8px 0 0; text-align: right; font-size: ' + (half ? 11 : 12) + 'px; font-weight: ' + (half ? 600 : 700) + '; color: ' + (half ? '#B3A08C' : '#8A7563') + '; ' + line });
       calCells.push({ id: null, label: '', tag: false,
-        click: () => openForm(CDK, h, 0),
+        click: () => openForm(CDK, h, m0),
         now: nowRow ? 'position: absolute; left: 0; right: 0; top: ' + nowTop + 'px; height: 2px; background: #C0632A; z-index: 1; pointer-events: none' : false,
-        evs: evsOf(CDK, h).map((e) => ({ t: e.t, when: hLab(e.h, e.m), aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
+        evs: evsOf(CDK, h).filter((e) => ((e.m || 0) >= 30) === half).map((e) => ({ t: e.t, when: hLab(e.h, e.m), aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
           open: (ev) => { ev.stopPropagation(); openForm(CDK, e.h, e.m, e.id, e.t); },
           style: 'position: relative; z-index: 2; display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid #C0632A; border-radius: 10px; background: #FBEDE3; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' })),
-        style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; border-top: 1px solid #EFE4D4' });
+        style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
-    calCells[(isToday ? Math.max(0, nowH - 1) : 7) * 2].id = 'cal-jump';
+    calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = (EV[k] || []).length > 0;
       return { l: WD[i][2], n: d.getDate(), cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
         go: () => calSet({ calDate: k, calForm: null }),
