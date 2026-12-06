@@ -601,7 +601,7 @@ button{-webkit-tap-highlight-color:transparent}
           <div class="zcal" style="position: relative; height: 430px; overflow-y: auto; border-radius: 20px; border: 2px solid #E2D2BC; background: #FFFFFF">
             <div style="display: grid; grid-template-columns: 62px minmax(0, 1fr)">
               <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="48">
-                <div id="{{ c.id }}" onClick="{{ c.click }}" style="{{ c.style }}">{{ c.label }}<sc-if value="{{ c.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.now }}"></span></sc-if><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ c.tagStyle }}">{{ c.tag }}</span></sc-if><sc-for list="{{ c.evs }}" as="e" hint-placeholder-count="1"><button type="button" onClick="{{ e.open }}" aria-label="{{ e.aria }}" style="{{ e.style }}">{{ e.t }}<span style="{{ e.whenStyle }}">{{ e.when }}</span></button></sc-for></div>
+                <div id="{{ c.id }}" onClick="{{ c.click }}" style="{{ c.style }}">{{ c.label }}<sc-if value="{{ c.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.now }}"></span></sc-if><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ c.tagStyle }}">{{ c.tag }}</span></sc-if><sc-for list="{{ c.evs }}" as="e" hint-placeholder-count="1"><div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ e.doneGo }}" aria-label="{{ e.doneAria }}" style="{{ e.doneStyle }}"><sc-if value="{{ e.isDone }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ e.isNot }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if></button><button type="button" onClick="{{ e.open }}" aria-label="{{ e.aria }}" style="{{ e.style }}">{{ e.t }}<span style="{{ e.whenStyle }}">{{ e.when }}</span></button></div></sc-for></div>
               </sc-for>
             </div>
           </div>
@@ -1555,13 +1555,14 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var FIRED = 'metodo-zil-alertas';
   function get() { try { return JSON.parse(localStorage.getItem(FIRED) || '{}'); } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(FIRED, JSON.stringify(o)); } catch (e) { /* nada */ } }
-  var VAPID = 'BIfjss8Ht6tSY7_78gqvzatQfRKOw8DDtjlb8HLMP6BruSwz2GAI1MmB9PpiQdSE-PUb8x8k60iNnFh9wLig2YE';
+  var vapidP = null;
+  function getVapid() { if (!vapidP) vapidP = fetch((window.ZIL_CONFIG || {}).url + '/functions/v1/enviar-alertas?llave=1').then(function (r) { return r.json(); }).then(function (j) { return j.pub; }); return vapidP; }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4); var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   var swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).catch(function () { return null; }) : Promise.resolve(null);
   function subscribe() {
     return swReady.then(function (reg) {
       if (!reg || !reg.pushManager) return false;
-      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); })
+      return reg.pushManager.getSubscription().then(function (s) { return s || getVapid().then(function (k) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k) }); }); })
         .then(function (s) { return window.zilSaveSub ? window.zilSaveSub(s) : false; })
         .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
     }).catch(function () { return false; });
@@ -2071,13 +2072,17 @@ class Component extends DCLogic {
       calCells.push({ id: null, label: '', tag: false,
         click: () => openForm(CDK, h, m0),
         now: nowRow ? 'position: absolute; left: 0; right: 0; top: ' + nowTop + 'px; height: 2px; background: #C0632A; z-index: 1; pointer-events: none' : false,
-        evs: evsOf(CDK, h).filter((e) => ((e.m || 0) >= 30) === half).map((e) => ({ t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + (e.al >= 0 ? ' · alerta' : ''), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
+        evs: evsOf(CDK, h).filter((e) => ((e.m || 0) >= 30) === half).map((e) => { const dkk = CDK + '|' + e.id; const dn = (s.evDone || {})[dkk] || 0; return { isDone: dn === 1, isNot: dn === 2,
+          doneAria: e.t + (dn === 1 ? ': completado. Toca para marcar no completado' : dn === 2 ? ': no completado. Toca para quitar la marca' : ': toca para marcar completado'),
+          doneGo: (ev) => { ev.stopPropagation(); const all = Object.assign({}, me.state.evDone || {}); const nx = ((all[dkk] || 0) + 1) % 3; if (nx) all[dkk] = nx; else delete all[dkk]; set({ evDone: all }); },
+          doneStyle: 'flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; margin-top: 3px; ' + (dn === 1 ? 'border: 0; background: #6B7043;' : dn === 2 ? 'border: 0; background: #A34A30;' : 'border: 2px solid #C9B49B; background: #FFFFFF;'),
+          t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + (e.al >= 0 ? ' · alerta' : ''), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
           open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep); },
-          style: 'position: relative; z-index: 2; display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' })),
+          style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
     calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
-    const pastC = (d) => { const c = '122, 82, 54'; return 'background: rgba(' + c + ', 0.55); color: #FFFFFF; border: 2px solid transparent;'; };
+    const pastC = (d) => 'background: #B29985; color: #FFFFFF; border: 2px solid #B29985;';
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
         go: () => calSet({ calDate: k, calForm: null }),

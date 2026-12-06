@@ -17,6 +17,13 @@ create table if not exists public.push_enviados (
 );
 alter table public.push_enviados enable row level security;
 
+create table if not exists public.push_llaves (
+  id int primary key,
+  pub text not null,
+  priv text not null
+);
+alter table public.push_llaves enable row level security;
+
 -- Revisar las alertas cada minuto
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
@@ -24,7 +31,7 @@ select cron.unschedule('enviar-alertas') where exists (select 1 from cron.job wh
 select cron.schedule('enviar-alertas', '* * * * *', $$
   select net.http_post(
     url := 'https://hgsctrcjitladfisqlbj.supabase.co/functions/v1/enviar-alertas',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'CRON_SECRET_AQUI'),
+    headers := jsonb_build_object('Content-Type', 'application/json'),
     body := '{}'::jsonb
   );
 $$);

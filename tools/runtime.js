@@ -406,13 +406,14 @@
   var FIRED = 'metodo-zil-alertas';
   function get() { try { return JSON.parse(localStorage.getItem(FIRED) || '{}'); } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(FIRED, JSON.stringify(o)); } catch (e) { /* nada */ } }
-  var VAPID = 'BIfjss8Ht6tSY7_78gqvzatQfRKOw8DDtjlb8HLMP6BruSwz2GAI1MmB9PpiQdSE-PUb8x8k60iNnFh9wLig2YE';
+  var vapidP = null;
+  function getVapid() { if (!vapidP) vapidP = fetch((window.ZIL_CONFIG || {}).url + '/functions/v1/enviar-alertas?llave=1').then(function (r) { return r.json(); }).then(function (j) { return j.pub; }); return vapidP; }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4); var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   var swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).catch(function () { return null; }) : Promise.resolve(null);
   function subscribe() {
     return swReady.then(function (reg) {
       if (!reg || !reg.pushManager) return false;
-      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); })
+      return reg.pushManager.getSubscription().then(function (s) { return s || getVapid().then(function (k) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k) }); }); })
         .then(function (s) { return window.zilSaveSub ? window.zilSaveSub(s) : false; })
         .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
     }).catch(function () { return false; });

@@ -25,10 +25,19 @@ function occurs(e: Ev, ok: string, d: Date) {
 }
 function hora(h: number, m: number) { const ap = h < 12 ? 'a. m.' : 'p. m.'; const hh = h % 12 === 0 ? 12 : h % 12; return hh + ':' + String(m).padStart(2, '0') + ' ' + ap; }
 
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+
 Deno.serve(async (req) => {
-  if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) return new Response('no', { status: 401 });
-  webpush.setVapidDetails('mailto:zilbienestar@gmail.com', Deno.env.get('VAPID_PUBLIC')!, Deno.env.get('VAPID_PRIVATE')!);
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  let key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  if (!key) { try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); key = k.default || Object.values(k)[0] as string || ''; } catch (_e) { key = ''; } }
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, key);
+  // Las llaves de los avisos se crean solas la primera vez y quedan guardadas en privado.
+  let { data: ll } = await db.from('push_llaves').select('pub,priv').eq('id', 1).maybeSingle();
+  if (!ll) { const k = webpush.generateVAPIDKeys(); await db.from('push_llaves').upsert({ id: 1, pub: k.publicKey, priv: k.privateKey }, { onConflict: 'id', ignoreDuplicates: true });
+    ({ data: ll } = await db.from('push_llaves').select('pub,priv').eq('id', 1).maybeSingle()); }
+  if (new URL(req.url).searchParams.has('llave')) return Response.json({ pub: ll!.pub }, { headers: CORS });
+  webpush.setVapidDetails('https://metodo-zil-app.vercel.app', ll!.pub, ll!.priv);
   const { data: subs } = await db.from('push_subs').select('endpoint,user_id,sub,tz');
   if (!subs || !subs.length) return Response.json({ ok: true, enviados: 0 });
   const users = [...new Set(subs.map((s) => s.user_id))];
