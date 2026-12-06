@@ -566,7 +566,7 @@ button{-webkit-tap-highlight-color:transparent}
           <div class="zcal" style="position: relative; height: 430px; overflow-y: auto; border-radius: 20px; border: 2px solid #E2D2BC; background: #FFFFFF">
             <div style="display: grid; grid-template-columns: 62px minmax(0, 1fr)">
               <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="48">
-                <div id="{{ c.id }}" onClick="{{ c.click }}" style="{{ c.style }}">{{ c.label }}<sc-if value="{{ c.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.now }}"></span></sc-if><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ c.tagStyle }}">{{ c.tag }}</span></sc-if><sc-for list="{{ c.evs }}" as="e" hint-placeholder-count="1"><button type="button" onClick="{{ e.open }}" aria-label="{{ e.aria }}" style="{{ e.style }}">{{ e.t }}<span style="display: block; font-size: 12px; font-weight: 600; color: #9C4A2F; margin-top: 1px">{{ e.when }}</span></button></sc-for></div>
+                <div id="{{ c.id }}" onClick="{{ c.click }}" style="{{ c.style }}">{{ c.label }}<sc-if value="{{ c.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.now }}"></span></sc-if><sc-if value="{{ c.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ c.tagStyle }}">{{ c.tag }}</span></sc-if><sc-for list="{{ c.evs }}" as="e" hint-placeholder-count="1"><button type="button" onClick="{{ e.open }}" aria-label="{{ e.aria }}" style="{{ e.style }}">{{ e.t }}<span style="{{ e.whenStyle }}">{{ e.when }}</span></button></sc-for></div>
               </sc-for>
             </div>
           </div>
@@ -578,7 +578,7 @@ button{-webkit-tap-highlight-color:transparent}
             <sc-for list="{{ calMonthCells }}" as="c" hint-placeholder-count="35">
               <button type="button" onClick="{{ c.go }}" aria-label="{{ c.aria }}" disabled="{{ c.blank }}" style="{{ c.style }}">
                 <span>{{ c.n }}</span>
-                <span style="display: flex; gap: 2px; height: 5px"><sc-for list="{{ c.dots }}" as="x" hint-placeholder-count="2"><span style="{{ c.dotStyle }}"></span></sc-for></span>
+                <span style="display: flex; gap: 2px; height: 5px"><sc-for list="{{ c.dots }}" as="x" hint-placeholder-count="2"><span style="{{ x }}"></span></sc-for></span>
               </button>
             </sc-for>
           </div>
@@ -1845,6 +1845,9 @@ class Component extends DCLogic {
     const calSet = (o) => set(Object.assign({ calJump: true }, o));
     const openForm = (date, h, m, id, t) => set({ calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '' } });
     const evsOf = (date, h) => (EV[date] || []).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
+    const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
+    const dayOrder = (k) => { const o = {}; (EV[k] || []).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e, i) => { o[e.id] = EVC[i % EVC.length]; }); return o; };
+    const CDO = dayOrder(CDK);
     const ROWH = 46;
     const nowH = NOW.getHours(), nowM = NOW.getMinutes();
     const isToday = CDK === TODAY;
@@ -1863,9 +1866,9 @@ class Component extends DCLogic {
       calCells.push({ id: null, label: '', tag: false,
         click: () => openForm(CDK, h, m0),
         now: nowRow ? 'position: absolute; left: 0; right: 0; top: ' + nowTop + 'px; height: 2px; background: #C0632A; z-index: 1; pointer-events: none' : false,
-        evs: evsOf(CDK, h).filter((e) => ((e.m || 0) >= 30) === half).map((e) => ({ t: e.t, when: hLab(e.h, e.m), aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
+        evs: evsOf(CDK, h).filter((e) => ((e.m || 0) >= 30) === half).map((e) => ({ t: e.t, when: hLab(e.h, e.m), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
           open: (ev) => { ev.stopPropagation(); openForm(CDK, e.h, e.m, e.id, e.t); },
-          style: 'position: relative; z-index: 2; display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid #C0632A; border-radius: 10px; background: #FBEDE3; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' })),
+          style: 'position: relative; z-index: 2; display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' })),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
     calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
@@ -1882,7 +1885,8 @@ class Component extends DCLogic {
     for (let n = 1; n <= mDays; n++) {
       const d = new Date(CD.getFullYear(), CD.getMonth(), n); const k = dk(d); const c = (EV[k] || []).length; monthEv += c;
       const today = k === TODAY;
-      calMonthCells.push({ blank: false, n: n, dots: [1, 2, 3].slice(0, Math.min(c, 3)),
+      const ord = dayOrder(k); const cols3 = (EV[k] || []).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).slice(0, 3);
+      calMonthCells.push({ blank: false, n: n, dots: cols3.map((e) => 'width: 6px; height: 6px; border-radius: 50%; background: ' + ord[e.id][1] + (today ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '')),
         aria: n + ' de ' + MESES[d.getMonth()] + (today ? ', hoy' : '') + (c ? ', ' + c + (c === 1 ? ' cosa' : ' cosas') : '') + '. Toca para ver el día',
         go: () => calSet({ calView: 'dia', calDate: k, calForm: null }),
         style: 'aspect-ratio: 1; min-height: 40px; box-sizing: border-box; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; font-size: 14px; font-weight: 700; '
