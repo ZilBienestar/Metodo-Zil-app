@@ -389,7 +389,7 @@ textarea,input{font-family:inherit}
               <sc-for list="{{ calStrip }}" as="d" hint-placeholder-count="7">
                 <button type="button" onClick="{{ d.go }}" aria-label="{{ d.aria }}" aria-current="{{ d.cur }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
                   <span style="font-size: 12px; font-weight: 700; color: #E8D6BF">{{ d.l }}</span>
-                  <span style="{{ d.sq }}"><sc-if value="{{ d.past }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="position: absolute; inset: 18%; width: 64%; height: 64%; pointer-events: none; opacity: 0.55"><path d="M5 5l14 14M19 5L5 19"></path></svg></sc-if><span style="position: relative">{{ d.n }}</span></span>
+                  <span style="{{ d.sq }}"><sc-if value="{{ d.past }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 50%; background: #4A3226; border: 1.5px solid #F7F0E6; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if><span style="position: relative">{{ d.n }}</span></span>
                 </button>
               </sc-for>
             </div>
@@ -467,7 +467,7 @@ textarea,input{font-family:inherit}
             <sc-for list="{{ calMonthHead }}" as="h" hint-placeholder-count="7"><span style="text-align: center; font-size: 12px; font-weight: 700; color: #6E5A4B">{{ h }}</span></sc-for>
             <sc-for list="{{ calMonthCells }}" as="c" hint-placeholder-count="35">
               <button type="button" onClick="{{ c.go }}" aria-label="{{ c.aria }}" disabled="{{ c.blank }}" style="{{ c.style }}">
-                <sc-if value="{{ c.past }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="position: absolute; inset: 18%; width: 64%; height: 64%; pointer-events: none; opacity: 0.55"><path d="M5 5l14 14M19 5L5 19"></path></svg></sc-if>
+                <sc-if value="{{ c.past }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 50%; background: #4A3226; border: 1.5px solid #F7F0E6; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
                 <span style="position: relative">{{ c.n }}</span>
                 <span style="position: relative; display: flex; gap: 2px; height: 5px"><sc-for list="{{ c.dots }}" as="x" hint-placeholder-count="2"><span style="{{ x }}"></span></sc-for></span>
               </button>
@@ -1453,7 +1453,7 @@ class Component extends DCLogic {
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
     calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
-    const pastC = (d) => { const c = EVC[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % EVC.length]; return 'background: ' + c[0] + '; color: ' + c[1] + '; border: 2px solid ' + c[0] + ';'; };
+    const pastC = (d) => { const c = '122, 82, 54'; return 'background: rgba(' + c + ', 0.55); color: #FFFFFF; border: 2px solid transparent;'; };
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
         go: () => calSet({ calDate: k, calForm: null }),
