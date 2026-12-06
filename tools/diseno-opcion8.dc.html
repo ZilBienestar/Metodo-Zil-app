@@ -1159,7 +1159,7 @@ class Component extends DCLogic {
     const COLS_OF = {
       d: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i })),
       s: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i })),
-      m: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i }))
+      m: [{ l: '', n: '', full: 'este mes', cur: false, key: (id) => 'mes-' + SEL_MK + ':' + id }]
     };
     const MCOUNT = (k) => (MM[NOW.getFullYear() + '-' + k] || []).length;
     const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: !LISTS[gk].length && !metasEditing,
@@ -1171,9 +1171,9 @@ class Component extends DCLogic {
         style: 'border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
           + (sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
-      showHead: gk === 'm', weekTop: false,
+      showHead: gk === 's', weekTop: false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
-      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (false ? '' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
+      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (gk === 'm' ? 'minmax(0, 1fr) 40px' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
       labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
