@@ -4,11 +4,11 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
-    moodLog: {}, hbSt: {}, ev: {}, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
+    moodLog: {}, hbSt: {}, ev: {}, metasRows: { m: [], s: [], d: [] }, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
     qAns: { doy: {}, descubro: {} }, letter: '', letterSealed: false, letterAdds: [], blessed: ['', '', ''],
     scores: { orden: 5, habitos: 5, metas: 5, emociones: 5, conciencia: 5 },
     lists: { weekTop: [], detos: [], notas: [], super: [], 'hb-lun': [], 'hb-mar': [], 'hb-mie': [], 'hb-jue': [], 'hb-vie': [], 'hb-sab': [], 'hb-dom': [] }

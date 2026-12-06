@@ -189,7 +189,7 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
             <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
           </div>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #C9973B; display: flex; align-items: center; justify-content: center">
+          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
             <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
           </button>
         </div>
@@ -210,14 +210,20 @@ button{-webkit-tap-highlight-color:transparent}
 
         <div style="display: flex; justify-content: space-between; gap: 6px">
           <sc-for list="{{ circles }}" as="c" hint-placeholder-count="5">
-            <button type="button" onClick="{{ c.pick }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto">
+            <button type="button" onClick="{{ c.pick }}" aria-label="{{ c.aria }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto">
               <span style="{{ c.ring }}">
                 <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.path }}"></path></svg>
+                <sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: #4A3226; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
               </span>
               <span style="font-size: 12px; font-weight: 600">{{ c.name }}</span>
             </button>
           </sc-for>
         </div>
+        <sc-if value="{{ lockMsg }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; align-items: center; gap: 10px; border-radius: 16px; background: #4A3226; color: #F7F0E6; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-top: -6px">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3C46B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>{{ lockMsg }}
+          </div>
+        </sc-if>
 
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ qCards }}" as="k" hint-placeholder-count="2">
@@ -246,10 +252,6 @@ button{-webkit-tap-highlight-color:transparent}
           </span>
         </div>
 
-        <div style="border: 2px dashed #D9C7B0; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
-          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A7563">Hoy · Progreso</span>
-          <span style="font-size: 15px; color: #6E5A4B">[Por decidir: qué va en este recuadro]</span>
-        </div>
       </div>
     </sc-if>
 
@@ -300,50 +302,6 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onOrden }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #6B7043">día</span></h1>
-        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
-          <sc-for list="{{ ordChips }}" as="d" hint-placeholder-count="7">
-            <button type="button" onClick="{{ d.pick }}" aria-label="{{ d.full }}" style="{{ d.style }}">
-              <span style="font-size: 12px; font-weight: 700">{{ d.l }}</span>
-              <span style="font-size: 15px; font-weight: 700">{{ d.n }}</span>
-            </button>
-          </sc-for>
-        </div>
-
-        <div style="border-radius: 24px; background: #F1E2C2; padding: 18px; display: flex; flex-direction: column; gap: 10px">
-          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7A5A18">Lo más importante · máximo 3</span>
-          <sc-for list="{{ ordTop }}" as="q" hint-placeholder-count="2">
-            <div style="border-radius: 14px; background: #FFFDF9; padding: 6px 6px 6px 8px; display: flex; align-items: center; gap: 8px; min-height: 52px">
-              <button type="button" onClick="{{ q.toggle }}" aria-label="{{ q.aria }}" style="{{ q.box }}"><sc-if value="{{ q.d }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button>
-              <span style="{{ q.text }}">{{ q.t }}</span>
-              <button type="button" onClick="{{ q.del }}" aria-label="{{ q.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
-              </button>
-            </div>
-          </sc-for>
-          <sc-if value="{{ ordTopOpen }}" hint-placeholder-val="{{ true }}">
-            <div style="display: flex; gap: 8px">
-              <input type="text" aria-label="Algo importante del día" value="{{ inOrdTop }}" onChange="{{ onOrdTop }}" placeholder="Escribe algo importante…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFDF9; padding: 0 12px; min-height: 44px; font-size: 15px; color: #33241B">
-              <button type="button" onClick="{{ addOrdTop }}" style="border: 0; border-radius: 999px; background: #A87A24; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 14px; white-space: nowrap">+ Agregar</button>
-            </div>
-          </sc-if>
-        </div>
-
-        <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 14px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; margin: 0 4px 2px">{{ ordDayName }}</span>
-          <span style="font-size: 13px; color: #6E5A4B; margin: 0 4px 10px">Escribe en cada media hora. Márcala como hecha o bórrala.</span>
-          <sc-for list="{{ slots }}" as="h" hint-placeholder-count="12">
-            <div style="display: flex; align-items: center; gap: 6px; border-top: 1px solid #EFE4D4; padding: 3px 0">
-              <span style="width: 62px; flex: 0 0 auto; font-size: 12px; font-weight: 600; color: #8A7563">{{ h.l }}</span>
-              <input type="text" aria-label="{{ h.aria }}" value="{{ h.v }}" onChange="{{ h.on }}" placeholder="—" style="{{ h.style }}">
-              <sc-if value="{{ h.has }}">
-                <button type="button" onClick="{{ h.toggle }}" aria-label="{{ h.doneAria }}" style="{{ h.box }}"><sc-if value="{{ h.d }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button>
-                <button type="button" onClick="{{ h.del }}" aria-label="{{ h.delAria }}" style="width: 36px; height: 36px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-                </button>
-              </sc-if>
-            </div>
-          </sc-for>
-        </div>
       </div>
     </sc-if>
 
@@ -351,47 +309,6 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onHabitos }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #B5543A">hábitos</span></h1>
-        <p style="margin: -6px 0 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Los hábitos que te acercan a tu meta de esta semana. Toca cada uno para marcar cómo te fue.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px 14px">
-          <sc-for list="{{ legend3 }}" as="g" hint-placeholder-count="3">
-            <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="{{ g.dot }}"></span>{{ g.l }}</span>
-          </sc-for>
-        </div>
-
-        <div style="border-radius: 24px; background: #E8D8CA; padding: 18px; display: flex; flex-direction: column; gap: 10px">
-          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5E3E28">Lo más importante · meta de la semana</span>
-          <sc-for list="{{ weekTop }}" as="q" hint-placeholder-count="1">
-            <button type="button" onClick="{{ q.toggle }}" style="border: 0; border-radius: 14px; background: #FFFDF9; padding: 10px 12px; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 48px">
-              <span style="{{ q.box }}"><sc-if value="{{ q.d }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
-              <span style="{{ q.text }}">{{ q.t }}</span>
-            </button>
-          </sc-for>
-          <div style="display: flex; gap: 8px">
-            <input type="text" aria-label="Algo importante de la semana" value="{{ inWeekTop }}" onChange="{{ onWeekTop }}" placeholder="Escribe algo importante…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFDF9; padding: 0 12px; min-height: 44px; font-size: 15px; color: #33241B">
-            <button type="button" onClick="{{ addWeekTop }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 14px; white-space: nowrap">+ Agregar</button>
-          </div>
-        </div>
-
-        <sc-for list="{{ habDays }}" as="w" hint-placeholder-count="7">
-          <div style="border-radius: 22px; background: #FFFFFF; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-            <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 19px">{{ w.name }}</span>
-            <sc-for list="{{ w.items }}" as="it" hint-placeholder-count="2">
-              <button type="button" onClick="{{ it.cycle }}" aria-label="{{ it.aria }}" style="border: 0; border-radius: 14px; background: #F7F0E6; padding: 8px 10px; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 48px">
-                <span style="{{ it.chip }}">
-                  <sc-if value="{{ it.done }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
-                  <sc-if value="{{ it.half }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"></path></svg></sc-if>
-                  <sc-if value="{{ it.no }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
-                </span>
-                <span style="flex: 1 1 auto; font-size: 15px; font-weight: 600; color: #33241B">{{ it.t }}</span>
-                <span style="font-size: 12px; font-weight: 600; color: #6E5A4B">{{ it.state }}</span>
-              </button>
-            </sc-for>
-            <div style="display: flex; gap: 8px">
-              <input type="text" aria-label="{{ w.aria }}" value="{{ w.input }}" onChange="{{ w.onInput }}" placeholder="Agregar un hábito…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 12px; background: #F7F0E6; padding: 0 12px; min-height: 44px; font-size: 15px; color: #33241B">
-              <button type="button" onClick="{{ w.add }}" aria-label="{{ w.addLabel }}" style="border: 0; border-radius: 50%; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 22px; width: 44px; height: 44px; flex: 0 0 auto">+</button>
-            </div>
-          </div>
-        </sc-for>
       </div>
     </sc-if>
 
@@ -400,44 +317,45 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #A87A24">metas</span></h1>
 
-        <div style="border-radius: 24px; background: #FFFFFF; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; padding: 0 4px">{{ monthName }}</span>
-          <span style="font-size: 14px; color: #5B4739; margin-top: -6px; padding: 0 4px">Píntalo según si completaste tus metas del día.</span>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 0 4px">
-            <sc-for list="{{ legend4 }}" as="g" hint-placeholder-count="4">
-              <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="{{ g.dot }}"></span>{{ g.l }}</span>
-            </sc-for>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 4px">
-            <sc-for list="{{ palette }}" as="p" hint-placeholder-count="5">
-              <button type="button" onClick="{{ p.pick }}" aria-label="{{ p.label }}" style="{{ p.style }}">
-                <sc-if value="{{ p.erase }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E5A4B" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
-              </button>
-            </sc-for>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center">
-            <sc-for list="{{ monthHead }}" as="h" hint-placeholder-count="7">
-              <span style="font-size: 12px; font-weight: 700; color: #8A7563">{{ h.l }}</span>
-            </sc-for>
-            <sc-for list="{{ monthCells }}" as="m" hint-placeholder-count="35">
-              <button type="button" onClick="{{ m.go }}" aria-label="{{ m.label }}" style="{{ m.style }}">{{ m.n }}</button>
-            </sc-for>
-          </div>
-        </div>
-
         <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ weekRange }}</span>
-            <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">{{ doneToday }} de 3 hechas hoy</span>
+            <button type="button" onClick="{{ toggleMetasEdit }}" style="{{ metasEditBtn }}">{{ metasEditLabel }}</button>
           </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px">
+            <sc-for list="{{ legend3 }}" as="g" hint-placeholder-count="3">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="{{ g.dot }}"></span>{{ g.l }}</span>
+            </sc-for>
+          </div>
+          <span style="font-size: 13px; color: #6E5A4B; padding: 0 4px; margin-top: -2px">{{ metasHint }}</span>
+          <sc-if value="{{ metasViewing }}" hint-placeholder-val="{{ true }}">
           <div style="display: grid; grid-template-columns: 104px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center">
             <span></span>
             <sc-for list="{{ tblHead }}" as="h" hint-placeholder-count="7">
               <span style="{{ h.style }}"><span style="font-size: 11px; font-weight: 700">{{ h.l }}</span><span style="font-size: 10px">{{ h.n }}</span></span>
             </sc-for>
           </div>
+          </sc-if>
           <sc-for list="{{ tblGroups }}" as="g" hint-placeholder-count="3">
             <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9C4A2F; padding: 6px 4px 0">{{ g.h }}</span>
+            <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; color: #8A7563; padding: 0 4px">Todavía no hay metas aquí.</span>
+            </sc-if>
+            <sc-if value="{{ metasEditing }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+                <div style="display: flex; gap: 6px; align-items: center">
+                  <input type="text" value="{{ r.t }}" onChange="{{ r.edit }}" aria-label="{{ r.editAria }}" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; padding: 8px 10px; min-height: 42px; box-sizing: border-box; color: #33241B">
+                  <button type="button" onClick="{{ r.del }}" aria-label="{{ r.delAria }}" style="width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; border: 0; background: #F4DCC8; display: flex; align-items: center; justify-content: center">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A34A30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+                  </button>
+                </div>
+              </sc-for>
+              <div style="display: flex; gap: 6px; align-items: center">
+                <input type="text" value="{{ g.draft }}" onChange="{{ g.onDraft }}" aria-label="{{ g.addAria }}" placeholder="{{ g.ph }}" style="flex: 1 1 auto; min-width: 0; border: 2px dashed #D9C7B0; border-radius: 12px; background: #FBF7F1; font-size: 15px; padding: 8px 10px; min-height: 42px; box-sizing: border-box; color: #33241B">
+                <button type="button" onClick="{{ g.add }}" style="flex: 0 0 auto; border: 0; border-radius: 12px; background: #A87A24; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 42px; padding: 0 14px">Agregar</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ metasViewing }}" hint-placeholder-val="{{ true }}">
             <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
               <div style="display: grid; grid-template-columns: 104px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center">
                 <span style="font-size: 12px; font-weight: 600; line-height: 1.25; color: #33241B; padding-left: 4px">{{ r.t }}</span>
@@ -450,6 +368,7 @@ button{-webkit-tap-highlight-color:transparent}
                 </sc-for>
               </div>
             </sc-for>
+            </sc-if>
           </sc-for>
         </div>
       </div>
@@ -544,7 +463,7 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
             <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
           </div>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #C9973B; display: flex; align-items: center; justify-content: center">
+          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
             <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
           </button>
         </div>
@@ -1083,7 +1002,7 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 28px 20px 24px">
         <div style="display: flex; justify-content: space-between; align-items: center">
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Tienda</h1>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #C9973B; display: flex; align-items: center; justify-content: center">
+          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
             <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
           </button>
         </div>
@@ -1106,7 +1025,7 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onPerfil }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px 20px 24px">
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 4px">
-          <span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 50%; background: #C9973B; color: #FFFFFF; font-weight: 700; font-size: 26px; display: flex; align-items: center; justify-content: center">Z</span>
+          <span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 50%; background: #6B7043; color: #FFFFFF; font-weight: 700; font-size: 26px; display: flex; align-items: center; justify-content: center">Z</span>
           <span style="display: flex; flex-direction: column; gap: 2px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; line-height: 1.1">{{ zilName }}</span>
             <span style="font-size: 14px; color: #6E5A4B">{{ zilEmail }}</span>
@@ -1156,11 +1075,11 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
-    moodLog: {}, hbSt: {}, ev: {}, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
+    moodLog: {}, hbSt: {}, ev: {}, metasRows: { m: [], s: [], d: [] }, notes: [], days: {}, dayColors: {}, slots: {}, tbl: {}, exSt: {}, favs: {}, saved: [],
     qAns: { doy: {}, descubro: {} }, letter: '', letterSealed: false, letterAdds: [], blessed: ['', '', ''],
     scores: { orden: 5, habitos: 5, metas: 5, emociones: 5, conciencia: 5 },
     lists: { weekTop: [], detos: [], notas: [], super: [], 'hb-lun': [], 'hb-mar': [], 'hb-mie': [], 'hb-jue': [], 'hb-vie': [], 'hb-sab': [], 'hb-dom': [] }
@@ -1602,8 +1521,11 @@ class Component extends DCLogic {
     const ST = [null, { c: '#6B7043', l: 'Completado' }, { c: '#C9973B', l: 'A medias' }, { c: '#B5543A', l: 'No completado' }];
     const go = (sub) => () => set({ sub: sub, envOpen: false, envOpening: false });
 
-    const circles = P.map((p) => ({ name: p.name, path: PATH[p.id], pick: go(p.id),
-      ring: 'width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + p.tint + '; color: ' + p.color + ';' }));
+    const LOCKED = { orden: 1, habitos: 1, conciencia: 1 };
+    const circles = P.map((p) => { const lk = !!LOCKED[p.id]; return { name: p.name, path: PATH[p.id], locked: lk,
+      aria: lk ? p.name + ', con candado: todavía no está abierto' : p.name,
+      pick: lk ? () => set({ lockMsg: p.name + ' todavía tiene candado. Se abre más adelante.' }) : () => set({ sub: p.id, envOpen: false, envOpening: false, lockMsg: null }),
+      ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + p.tint + '; color: ' + p.color + ';' + (lk ? ' opacity: 0.6;' : '') }; });
 
     // ---------- question cards ----------
     const QS = {
@@ -1723,8 +1645,21 @@ class Component extends DCLogic {
       { h: 'Metas de la semana', rows: [['s1', 'Planear comidas'], ['s2', 'Ordenar mi cuarto'], ['s3', 'Limpiar 15 min'], ['s4', 'Súper con lista']] },
       { h: 'Metas del día', rows: [['d1', 'Levantarme temprano'], ['d2', 'Comer saludable'], ['d3', 'Escuchar a los demás']] }
     ];
+    const MR = s.metasRows || { m: GROUPS[0].rows.map((r) => ({ id: r[0], t: r[1] })), s: GROUPS[1].rows.map((r) => ({ id: r[0], t: r[1] })), d: GROUPS[2].rows.map((r) => ({ id: r[0], t: r[1] })) };
+    const MRK = ['m', 's', 'd'];
+    const MPH = { m: 'Nueva meta del mes', s: 'Nueva meta de la semana', d: 'Nueva meta del día' };
+    const setMR = (fn) => { const cur = me.state.metasRows || MR; const nx = { m: cur.m.slice(), s: cur.s.slice(), d: cur.d.slice() }; fn(nx); set({ metasRows: nx }); };
+    const metasEditing = !!s.metasEdit;
     let doneToday = 0;
-    const tblGroups = GROUPS.map((g) => ({ h: g.h, rows: g.rows.map((r) => ({ t: r[1], cells: WD.map((w, i) => {
+    const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: !MR[gk].length && !metasEditing,
+      draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: MPH[gk],
+      add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
+        setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
+      rows: MR[gk].map((rw, ri) => [rw.id, rw.t, ri]).map((r) => ({ t: r[1],
+      edit: (e) => { const v = e.target.value; setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === r[2] ? { id: x.id, t: v } : x); }); },
+      del: () => { if (!window.confirm('¿Borrar la meta "' + r[1] + '"?')) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== r[2]); }); },
+      editAria: 'Cambiar meta: ' + r[1], delAria: 'Borrar meta: ' + r[1],
+      cells: WD.map((w, i) => {
       const key = WK + ':' + r[0] + '-' + i; const st = s.tbl[key] || 0;
       if (r[0][0] === 'd' && i === TODAY_COL && st === 1) doneToday++;
       return { done: st === 1, half: st === 2, no: st === 3, aria: r[1] + ', ' + w[1] + ': ' + (st ? ST[st].l : 'sin marcar'),
@@ -1820,7 +1755,7 @@ class Component extends DCLogic {
       ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0'],
       ['ajustes', 'Ajustes', 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']
     ];
-    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null }),
+    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
@@ -1839,7 +1774,7 @@ class Component extends DCLogic {
       fav: togFav(k), starFill: f ? '#FFFFFF' : 'none', favLabel: (f ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + dn,
       thumb: 'width: 100%; aspect-ratio: 4 / 3; background: linear-gradient(150deg, ' + TH[i % TH.length] + ', #33241B); display: flex; align-items: center; justify-content: center' }; };
     const favVids = VIDS.map((v, i) => i).filter((i) => s.favs['ex:' + i]);
-    const favWins = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ l: WIN[k], go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }));
+    const favWins = Object.keys(WIN).filter((k) => s.favs['win:' + k] && !LOCKED[k]).map((k) => ({ l: WIN[k], go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }));
     const SUN = 'M3 20h18M5 20a7 7 0 0 1 14 0M12 4v3M5.6 7.6l2 2M18.4 7.6l-2 2';
     const PLAY = 'M8 5l11 7-11 7z';
     const WLOOK = { orden: ['#6B7043', PATH.orden], habitos: ['#B5543A', PATH.habitos], metas: ['#A87A24', PATH.metas], emociones: ['#7A5236', PATH.emociones], conciencia: ['#C0632A', PATH.conciencia],
@@ -1847,7 +1782,8 @@ class Component extends DCLogic {
       super: ['#7A5236', 'M3 4h2l2.5 11h10L20 7H6.5M9 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0'], bendecido: ['#6B7043', 'M12 3v3M5 6l2 2M19 6l-2 2M4 13h2M18 13h2M8 17a4 4 0 0 1 8 0M3 20h18'],
       notas: ['#6B7043', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'], progreso: ['#C9973B', 'M4 20V10M10 20V4M16 20v-7M22 20H2'], tienda: ['#C0632A', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], ejercicios: ['#B5543A', PLAY], todos: ['#B5543A', PLAY] };
     const chipOf = (c) => 'flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; background: ' + c + '; display: flex; align-items: center; justify-content: center';
-    const it = (k, sub) => ({ title: WIN[k].replace(' (Orden)', ''), sub: sub, path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) });
+    const it = (k, sub) => LOCKED[k] ? ({ title: WIN[k].replace(' (Orden)', '') + ' 🔒', sub: 'Con candado · se abre más adelante', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]) + '; opacity: 0.55', go: () => {} })
+      : ({ title: WIN[k].replace(' (Orden)', ''), sub: sub, path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) });
     const allGroups = [
       { h: 'Los 5 pilares', items: [it('orden', 'Orden · tu día y tus prioridades'), it('habitos', 'Hábitos · tu semana'), it('metas', 'Metas · tu mes'), it('emociones', 'Emociones · cómo te sientes y vaciar tu mente'), it('conciencia', 'Conciencia · tu rueda del bienestar')] },
       { h: 'Preguntas diarias', items: [it('doy', '21 preguntas · 3 min'), it('descubro', '21 preguntas · 3 min')] },
@@ -1875,7 +1811,7 @@ class Component extends DCLogic {
     const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const qBus = norm(s.buscar).trim();
     const shownGroups = !qBus ? allGroups : allGroups.map((g) => ({ h: g.h, items: g.items.filter((k) => norm(k.title + ' ' + k.sub + ' ' + g.h).indexOf(qBus) >= 0) })).filter((g) => g.items.length);
-    const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }))
+    const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k] && !LOCKED[k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }))
       .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} })));
 
     // ---------- calendario (como el del iPhone: el día con su semana arriba, y el mes) ----------
@@ -1973,7 +1909,7 @@ class Component extends DCLogic {
       envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',
       envStatus: s.envOpening ? 'Abriendo…' : s.letterSealed ? 'Tu carta está sellada. Toca el sobre para leerla o agregarle algo.' : 'Toca el sobre para escribir tu carta',
       openEnv: () => { if (me.state.envOpening) return; const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; set({ envOpening: true }); setTimeout(() => set({ envOpen: true, envOpening: false }), quick ? 200 : 1250); },
-      onInicio: s.tab === 'inicio' && !sub, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
+      onInicio: s.tab === 'inicio' && !sub, lockMsg: s.tab === 'inicio' && !sub ? s.lockMsg || false : false, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
       onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub,
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
@@ -2014,6 +1950,11 @@ class Component extends DCLogic {
       inOrdTop: s.inputs['in-ordtop'] || '', onOrdTop: setIn('in-ordtop'), addOrdTop: addTo('p-' + ODK, 'in-ordtop', 3), slots,
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       palette, monthHead, monthCells, tblHead, tblGroups, doneToday,
+      metasEditing, metasViewing: !metasEditing,
+      toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
+      metasEditLabel: metasEditing ? 'Listo' : 'Editar',
+      metasEditBtn: 'border: 0; border-radius: 999px; font-weight: 700; font-size: 14px; min-height: 38px; padding: 0 16px; ' + (metasEditing ? 'background: #A87A24; color: #FFFFFF;' : 'background: #F1E2C2; color: #7A5236;'),
+      metasHint: metasEditing ? 'Escribe para cambiar una meta, usa el bote para borrarla o agrega una nueva. Toca Listo al terminar.' : 'Toca cada cuadrito para marcar cómo te fue. Toca Editar para agregar, cambiar o borrar metas.',
       moods, hasMood: MSEL !== undefined, moodWords: MSEL !== undefined ? MOODS[MSEL][2] : '',
       moodQ1: SELK === TODAY ? '¿Cómo te sientes' : '¿Cómo te sentiste el', moodQ2: SELK === TODAY ? 'hoy' : DNAMES[(SELD.getDay() + 6) % 7].toLowerCase() + ' ' + SELD.getDate(),
       weekLabel: s.weekOff === 0 ? rng(DAYS[0], DAYS[6]) : rng(PREV[0], PREV[6]), moodLine: pts.join(' '), moodPts, chartDays, chartAria,
