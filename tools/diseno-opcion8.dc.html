@@ -129,7 +129,7 @@ textarea,input{font-family:inherit}
           </div>
         </sc-if>
         <div style="display: flex; flex-wrap: wrap; gap: 8px 14px">
-          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; background: #9C4A2F"></span>Completado</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; background: #6B7043"></span>Completado</span>
           <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; border: 2px solid #B9BC9A; background: #FFFFFF; box-sizing: border-box"></span>Por responder</span>
           <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="width: 14px; height: 14px; border-radius: 5px; background: #EDE3D5"></span>Bloqueado</span>
         </div>
@@ -1011,25 +1011,30 @@ class Component extends DCLogic {
       fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#FFFFFF' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + QS[k].title }));
     const qk = (s.sub === 'doy' || s.sub === 'descubro') ? s.sub : 'doy';
     const Q = QS[qk];
-    const QAT = (s.qAt || {})[qk] || {};
     const DAYMS = 24 * 60 * 60 * 1000;
-    const qOpenAt = (n) => { if (n === 1) return 0; const prev = s.qAns[qk][n - 1]; if (!prev) return null; const at = QAT[n - 1]; return at ? at + DAYMS : 0; };
-    const qIsOpen = (n) => { const t = qOpenAt(n); return t !== null && t <= Date.now(); };
-    let qCur = 1; for (let n = 1; n <= 21; n++) if (qIsOpen(n)) qCur = n;
-    const qd = qIsOpen(s.qDay[qk] || 1) ? (s.qDay[qk] || 1) : qCur;
+    let ansRun = 0; while (ansRun < 21 && s.qAns[qk][ansRun + 1]) ansRun++;
+    const QST = (s.qStart || {})[qk];
+    const qStart = QST || (Date.now() - ansRun * DAYMS);
+    if (!QST && (s.sub === 'doy' || s.sub === 'descubro') && s.sub === qk) setTimeout(() => { const o = Object.assign({}, me.state.qStart || {}); if (o[qk]) return; o[qk] = qStart; set({ qStart: o }); }, 0);
+    const qCur = Math.max(1, Math.min(21, Math.floor((Date.now() - qStart) / DAYMS) + 1));
+    const qIsOpen = (n) => n === qCur || (n < qCur && !!s.qAns[qk][n]);
+    const qd = qIsOpen(s.qDay[qk] || 0) ? s.qDay[qk] : qCur;
     let qWait = false;
-    if (qCur < 21 && s.qAns[qk][qCur]) { const t = qOpenAt(qCur + 1); if (t && t > Date.now()) { const d = new Date(t); const hh = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
-      qWait = 'La pregunta del Día ' + (qCur + 1) + ' se abre ' + (d.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana') + ' a las ' + hh + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' a. m.' : ' p. m.'); } }
-    else if (qCur < 21 && !s.qAns[qk][qCur]) qWait = 'Contesta la pregunta del Día ' + qCur + ' para abrir la siguiente mañana.';
+    if (qCur < 21 || !s.qAns[qk][qCur]) {
+      const d = new Date(qStart + qCur * DAYMS); const hh = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
+      const when = (d.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana') + ' a las ' + hh + ':' + String(d.getMinutes()).padStart(2, '0') + (d.getHours() < 12 ? ' a. m.' : ' p. m.');
+      qWait = s.qAns[qk][qCur] ? (qCur < 21 ? 'La pregunta del Día ' + (qCur + 1) + ' se abre ' + when : false)
+        : 'Tienes hasta ' + when + ' para contestar el Día ' + qCur + '. Si no, se cierra con candado.';
+    }
     const qDays = [];
     for (let n = 1; n <= 21; n++) {
-      const locked = !qIsOpen(n); const sel = n === qd; const ans = !!s.qAns[qk][n];
-      qDays.push({ n: n, locked: locked, open: !locked, label: 'Día ' + n + (locked ? ', bloqueado' : ans ? ', respondido' : ''),
+      const locked = !qIsOpen(n); const missed = n < qCur && !s.qAns[qk][n]; const sel = n === qd; const ans = !!s.qAns[qk][n];
+      qDays.push({ n: n, locked: locked, open: !locked, label: 'Día ' + n + (missed ? ', no contestado, cerrado' : locked ? ', bloqueado' : ans ? ', respondido' : ''),
         pick: () => { if (locked) return; const d = Object.assign({}, me.state.qDay); d[qk] = n; set({ qDay: d, qDraft: '' }); },
         style: 'aspect-ratio: 1; min-height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; '
           + (locked ? 'border: 0; background: #EDE3D5; color: #A8957F; cursor: default;'
             : sel ? 'border: 0; background: #33241B; color: #FBF6EE;'
-            : ans ? 'border: 0; background: #9C4A2F; color: #FFFFFF;'
+            : ans ? 'border: 0; background: #6B7043; color: #FFFFFF;'
             : 'border: 2px solid #B9BC9A; background: #FFFFFF; color: #33241B;') });
     }
 
@@ -1437,7 +1442,7 @@ class Component extends DCLogic {
       circles, qCards,
       qTitle: Q.title, qIntro: Q.intro, qDays, qWait, qText: Q.q[qd - 1], qDayLabel: 'Día ' + qd + ' · ' + Q.weeks[Math.floor((qd - 1) / 7)],
       qDraft: s.qDraft, onQDraft: (e) => set({ qDraft: e.target.value }),
-      qSave: () => { const t = (me.state.qDraft || '').trim(); if (!t || me.state.qAns[qk][qd]) return; const A = Object.assign({}, me.state.qAns); A[qk] = Object.assign({}, A[qk]); A[qk][qd] = t; const AT = Object.assign({ doy: {}, descubro: {} }, me.state.qAt || {}); AT[qk] = Object.assign({}, AT[qk]); AT[qk][qd] = Date.now(); set({ qAns: A, qAt: AT, qDraft: '' }); },
+      qSave: () => { const t = (me.state.qDraft || '').trim(); if (!t || me.state.qAns[qk][qd]) return; const A = Object.assign({}, me.state.qAns); A[qk] = Object.assign({}, A[qk]); A[qk][qd] = t; if (qd !== qCur) return; const AT = Object.assign({ doy: {}, descubro: {} }, me.state.qAt || {}); AT[qk] = Object.assign({}, AT[qk]); AT[qk][qd] = Date.now(); set({ qAns: A, qAt: AT, qDraft: '' }); },
       qHasSaved: !!qSavedTxt, qSaved: qSavedTxt, qOpen: !qSavedTxt,
       qCardStyle: 'border-radius: 26px; color: #FBF6EE; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: ' + (qSavedTxt ? '#9C4A2F' : '#6B7043') + ';',
       qLabelStyle: 'font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ' + (qSavedTxt ? '#F4DCC8' : '#E3E1CC') + ';',
