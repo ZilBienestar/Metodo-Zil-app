@@ -712,7 +712,7 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
           <sc-for list="{{ videos }}" as="v" hint-placeholder-count="9">
             <div style="position: relative; border-radius: 16px; background: #FFFFFF; overflow: hidden; box-shadow: 0 4px 12px rgba(51,36,27,0.08)">
-              <button type="button" aria-label="{{ v.aria }}" style="border: 0; padding: 0; width: 100%; background: transparent; display: flex; flex-direction: column; text-align: left">
+              <button type="button" onClick="{{ v.open }}" aria-label="{{ v.aria }}" style="border: 0; padding: 0; width: 100%; background: transparent; display: flex; flex-direction: column; text-align: left">
                 <span style="{{ v.thumb }}">
                   <span style="width: 34px; height: 24px; border-radius: 8px; background: #B5543A; display: flex; align-items: center; justify-content: center">
                     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 4l13 8-13 8z"></path></svg>
@@ -1766,12 +1766,14 @@ class Component extends DCLogic {
       ['Fuerza de cuerpo completo', '20 min'], ['Pilates en el piso', '15 min'], ['Estiramiento de noche', '8 min'], ['Cardio suave', '15 min'], ['Equilibrio y postura', '10 min'], ['Meditación de gratitud', '7 min'], ['Celebra tu día 21', '15 min']];
     const TH = ['#6B7043', '#B5543A', '#A87A24', '#7A5236', '#C0632A', '#C97880'];
     const exLab = ['Marcar', 'Completado', 'A medias', 'No completado'];
-    const vid = (i) => { const k = 'ex:' + i; const f = !!s.favs[k]; const st = (s.exSt || {})[i] || 0; const dn = 'Día ' + (i + 1); return { t: dn, aria: 'Ver video del ' + dn,
+    const YT = ["no3YXyM67Gk", "uJbkKCkWlHo", "61dNReepWpw", "vpURLl8bzUo", "qRgsDSbq8jQ", "CCQPHZ3tpIA", "uUI3d3HBfXE", "htsLKAxiLvw", "0E1cFFTvTpg", "J_W34Q_ByfA", "gJZNlwVQFxs", "ke9DcvSUk1s", "yAmmZQk6VDo", "S9LyGNOEzAY", "gwwG0R-9Ep4", "YlyPu0IzyIU", "N39keWqMDxE", "Fqx4fhPdf88", "qksc8nca1E8", "i4RaX3bs31w", "0qbz62mhbu8"];
+    const vid = (i) => { const k = 'ex:' + i; const f = !!s.favs[k]; const st = (s.exSt || {})[i] || 0; const dn = 'Día ' + (i + 1); return { t: dn, aria: 'Ver video del ' + dn + ' en YouTube',
+      open: () => { if (YT[i]) window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
       stLabel: exLab[st], stAria: dn + ': ' + (st ? exLab[st] : 'sin marcar') + '. Toca para cambiar',
       cycle: () => { const E = Object.assign({}, me.state.exSt); E[i] = ((E[i] || 0) + 1) % 4; set({ exSt: E }); },
       stStyle: 'margin: 0 6px 8px; width: calc(100% - 12px); min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700; ' + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
       fav: togFav(k), starFill: f ? '#FFFFFF' : 'none', favLabel: (f ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + dn,
-      thumb: 'width: 100%; aspect-ratio: 4 / 3; background: linear-gradient(150deg, ' + TH[i % TH.length] + ', #33241B); display: flex; align-items: center; justify-content: center' }; };
+      thumb: 'width: 100%; aspect-ratio: 4 / 3; background: ' + (YT[i] ? 'url(https://i.ytimg.com/vi/' + YT[i] + '/mqdefault.jpg) center / cover no-repeat, ' : '') + 'linear-gradient(150deg, ' + TH[i % TH.length] + ', #33241B); display: flex; align-items: center; justify-content: center' }; };
     const favVids = VIDS.map((v, i) => i).filter((i) => s.favs['ex:' + i]);
     const favWins = Object.keys(WIN).filter((k) => s.favs['win:' + k] && !LOCKED[k]).map((k) => ({ l: WIN[k], go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }));
     const SUN = 'M3 20h18M5 20a7 7 0 0 1 14 0M12 4v3M5.6 7.6l2 2M18.4 7.6l-2 2';
