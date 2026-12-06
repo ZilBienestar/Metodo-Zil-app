@@ -1130,13 +1130,13 @@ class Component extends DCLogic {
     const COLS_OF = {
       d: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i })),
       s: Array.from({ length: nWeeks }, (_, n) => ({ l: 'Sem ' + (n + 1), n: (n * 7 + 1) + '–' + Math.min(DIM, n * 7 + 7), full: 'Semana ' + (n + 1), cur: n === curWeek, key: (id) => MK + 'w:' + id + '-' + n })),
-      m: MABR.map((ab, k) => ({ l: ab, n: '', full: MESES[k], cur: k === NOW.getMonth(), key: (id) => YR + 'm:' + id + '-' + k }))
+      m: MABR.map((ab, k) => ({ l: 'EFMAMJJASOND'[k], n: '', full: MESES[k], cur: k === NOW.getMonth(), key: (id) => YR + 'm:' + id + '-' + k }))
     };
     const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: !MR[gk].length && !metasEditing,
-      showHead: gk !== 'm' && MR[gk].length > 0,
-      head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) })),
-      grid: 'display: grid; gap: ' + (gk === 'm' ? '6px' : '4px') + '; align-items: center; grid-template-columns: ' + (gk === 'm' ? 'repeat(6, minmax(0, 1fr))' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
-      labStyle: 'font-size: 12px; font-weight: 600; line-height: 1.25; color: #33241B; padding-left: 4px' + (gk === 'm' ? '; grid-column: 1 / -1; font-size: 13px; padding-top: 2px' : ''),
+      showHead: MR[gk].length > 0,
+      head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
+      grid: 'display: grid; gap: ' + (gk === 'm' ? '2px' : '4px') + '; align-items: center; grid-template-columns: ' + (gk === 'm' ? '96px' : '104px') + ' repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
+      labStyle: 'font-size: 12px; font-weight: 600; line-height: 1.25; color: #33241B; padding-left: 4px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
         setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
@@ -1147,13 +1147,13 @@ class Component extends DCLogic {
         cells: COLS_OF[gk].map((c) => {
           const key = c.key(rw.id); const st = s.tbl[key] || 0; const isM = gk === 'm';
           if (gk === 'd' && c.cur && st === 1) doneToday++;
-          return { done: !isM && st === 1, half: !isM && st === 2, no: !isM && st === 3, cap: isM ? c.l : '',
+          return { done: !isM && st === 1, half: !isM && st === 2, no: !isM && st === 3, cap: '',
             aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar'),
             cycle: () => { const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
-            style: 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
-              + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
+            style: 'aspect-ratio: 1; width: 100%; min-height: ' + (isM ? '0' : '30px') + '; border-radius: ' + (isM ? '5px' : '9px') + '; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
+              + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: ' + (isM ? '1.5px' : '2px') + ' solid #E9DECF; background: #FBF7F1; color: #8A7563;')
               + (gk !== 'm' ? 'max-width: 48px; justify-self: center;' : '')
-              + (c.cur ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;' : '') };
+              + (c.cur ? (isM ? ' box-shadow: 0 0 0 1.5px #9C4A2F;' : ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;') : '') };
         }) })) }));
 
     // ---------- emociones ----------
