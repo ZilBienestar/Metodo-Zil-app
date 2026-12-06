@@ -1214,6 +1214,16 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     });
   }
 
+  window.zilSaveSub = function (sub) {
+    if (!session) return Promise.resolve(false);
+    var j = sub.toJSON ? sub.toJSON() : sub;
+    var tz = 'America/New_York'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) { /* nada */ }
+    return freshSession().then(function () {
+      return api('/rest/v1/push_subs', { method: 'POST', auth: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: { endpoint: j.endpoint, user_id: session.user.id, sub: j, tz: tz, actualizado: new Date().toISOString() } });
+    }).then(function () { return true; });
+  };
+
   function save(st) {
     if (!session) return;
     var datos = persistable(st);
@@ -1545,11 +1555,24 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var FIRED = 'metodo-zil-alertas';
   function get() { try { return JSON.parse(localStorage.getItem(FIRED) || '{}'); } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem(FIRED, JSON.stringify(o)); } catch (e) { /* nada */ } }
+  var VAPID = 'BIfjss8Ht6tSY7_78gqvzatQfRKOw8DDtjlb8HLMP6BruSwz2GAI1MmB9PpiQdSE-PUb8x8k60iNnFh9wLig2YE';
+  function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4); var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  var swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).catch(function () { return null; }) : Promise.resolve(null);
+  function subscribe() {
+    return swReady.then(function (reg) {
+      if (!reg || !reg.pushManager) return false;
+      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); })
+        .then(function (s) { return window.zilSaveSub ? window.zilSaveSub(s) : false; })
+        .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
+    }).catch(function () { return false; });
+  }
+  window.zilPushOn = function () { try { return localStorage.getItem('metodo-zil-push') === '1'; } catch (e) { return false; } };
+  setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') subscribe(); }, 4000);
   window.zilAskNotif = function () {
     if (!('Notification' in window)) { window.alert('Este navegador no permite notificaciones. En iPhone, primero agrega la app a tu pantalla de inicio.'); return; }
-    if (Notification.permission === 'granted') { toast('Las notificaciones ya están activadas.'); return; }
+    if (Notification.permission === 'granted') { subscribe(); toast('Las notificaciones ya están activadas.'); return; }
     if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
-    Notification.requestPermission().then(function (r) { if (r === 'granted') toast('¡Listo! Las notificaciones están activadas.'); var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
+    Notification.requestPermission().then(function (r) { if (r === 'granted') { toast('¡Listo! Las notificaciones están activadas.'); subscribe(); } var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
   };
   function toast(t) {
     var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
@@ -1558,7 +1581,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   }
   function notify(title, body) {
     var ok = false;
-    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
+    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
     toast(title + ' · ' + body);
     if (navigator.vibrate) navigator.vibrate(200);
     return ok;
@@ -1589,7 +1612,11 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     });
     if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
-  window.zilTestNotif = function () { notify('Método ZIL', 'Así se ven tus avisos.'); };
+  window.zilTestNotif = function () {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      swReady.then(function (reg) { if (reg) reg.showNotification('Método ZIL', { body: 'Así se ven tus avisos.', icon: '/icon-192.png' }); else notify('Método ZIL', 'Así se ven tus avisos.'); });
+    } else { notify('Método ZIL', 'Así se ven tus avisos.'); }
+  };
   setInterval(check, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setTimeout(check, 3000);
