@@ -177,44 +177,11 @@ textarea,input{font-family:inherit}
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px; width: 100%; max-width: 390px; margin: 0 auto; box-sizing: border-box">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #A87A24">metas</span></h1>
 
-        <div style="border-radius: 24px; background: #FFFFFF; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; padding: 0 4px">{{ monthName }}</span>
-          <span style="font-size: 14px; color: #5B4739; margin-top: -6px; padding: 0 4px">Píntalo según si completaste tus metas del día.</span>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 0 4px">
-            <sc-for list="{{ legend4 }}" as="g" hint-placeholder-count="4">
-              <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5B4739"><span style="{{ g.dot }}"></span>{{ g.l }}</span>
-            </sc-for>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 4px">
-            <sc-for list="{{ palette }}" as="p" hint-placeholder-count="5">
-              <button type="button" onClick="{{ p.pick }}" aria-label="{{ p.label }}" style="{{ p.style }}">
-                <sc-if value="{{ p.erase }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E5A4B" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
-              </button>
-            </sc-for>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center">
-            <sc-for list="{{ monthHead }}" as="h" hint-placeholder-count="7">
-              <span style="font-size: 12px; font-weight: 700; color: #8A7563">{{ h.l }}</span>
-            </sc-for>
-            <sc-for list="{{ monthCells }}" as="m" hint-placeholder-count="35">
-              <button type="button" onClick="{{ m.go }}" aria-label="{{ m.label }}" style="{{ m.style }}">{{ m.n }}</button>
-            </sc-for>
-          </div>
-        </div>
-
         <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ weekRange }}</span>
             <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">{{ doneTodayTxt }}</span>
           </div>
-          <sc-if value="{{ metasViewing }}" hint-placeholder-val="{{ true }}">
-          <div style="display: grid; grid-template-columns: 104px repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center">
-            <span></span>
-            <sc-for list="{{ tblHead }}" as="h" hint-placeholder-count="7">
-              <span style="{{ h.style }}"><span style="font-size: 11px; font-weight: 700">{{ h.l }}</span><span style="font-size: 10px">{{ h.n }}</span></span>
-            </sc-for>
-          </div>
-          </sc-if>
           <sc-for list="{{ tblGroups }}" as="g" hint-placeholder-count="3">
             <sc-if value="{{ g.weekTop }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px">
@@ -230,11 +197,16 @@ textarea,input{font-family:inherit}
                 </div>
               </sc-if>
             </sc-if>
-            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9C4A2F; padding: 6px 4px 0">{{ g.h }}</span>
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #A8381F; padding: 6px 4px 0">{{ g.h }}</span>
             <sc-if value="{{ g.isMonth }}" hint-placeholder-val="{{ false }}">
-              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px">
+              <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
                 <sc-for list="{{ g.months }}" as="mo" hint-placeholder-count="12">
                   <button type="button" onClick="{{ mo.go }}" aria-label="{{ mo.aria }}" aria-pressed="{{ mo.pressed }}" style="{{ mo.style }}">{{ mo.l }}<span style="{{ mo.nStyle }}">{{ mo.n }}</span></button>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 4px 0">
+                <sc-for list="{{ legend3 }}" as="lg" hint-placeholder-count="3">
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #33241B"><span style="{{ lg.dot }}"></span>{{ lg.l }}</span>
                 </sc-for>
               </div>
             </sc-if>
@@ -1173,7 +1145,7 @@ class Component extends DCLogic {
     const MRK = ['m', 's', 'd'];
     const MPH = { m: 'Nueva meta del mes', s: 'Nueva meta de la semana', d: 'Nueva meta del día' };
     const CUR_MK = NOW.getFullYear() + '-' + NOW.getMonth();
-    const SEL_M = NOW.getMonth();
+    const SEL_M = (typeof s.metasMonth === 'number') ? s.metasMonth : NOW.getMonth();
     const SEL_MK = NOW.getFullYear() + '-' + SEL_M;
     const MM = MR.mm || (() => { const o = {}; o[CUR_MK] = (MR.m || []).slice(); return o; })();
     const LISTS = { m: (MM[SEL_MK] || []), s: MR.s, d: MR.d };
@@ -1192,17 +1164,17 @@ class Component extends DCLogic {
     const MCOUNT = (k) => (MM[NOW.getFullYear() + '-' + k] || []).length;
     const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: !LISTS[gk].length && !metasEditing,
       emptyTxt: 'Todavía no hay metas aquí.',
-      isMonth: false,
+      isMonth: gk === 'm',
       months: gk !== 'm' ? [] : MABR.map((ab, k) => { const sel = k === SEL_M, cur = k === NOW.getMonth(), c = MCOUNT(k); return { l: ab, n: c ? c + (c === 1 ? ' meta' : ' metas') : '',
         aria: MESES[k] + (c ? ', ' + c + (c === 1 ? ' meta' : ' metas') : ', sin metas') + (sel ? ', escogido' : ''), pressed: sel ? 'true' : 'false',
         go: () => set({ metasMonth: k }),
-        style: 'border-radius: 12px; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 0; font-size: 14px; font-weight: 700; '
+        style: 'border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
           + (sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
-        nStyle: 'font-size: 10px; font-weight: 600; ' + (sel ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
-      showHead: false, weekTop: false,
+        nStyle: 'font-size: 9px; font-weight: 600; ' + (sel ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
+      showHead: gk === 'm', weekTop: false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (false ? '' : '104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
-      labStyle: 'font-weight: 600; line-height: 1.25; color: #33241B; padding-left: 4px; font-size: 12px',
+      labStyle: 'font-weight: 700; line-height: 1.25; color: #24170F; padding-left: 4px; font-size: 12px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
         setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
