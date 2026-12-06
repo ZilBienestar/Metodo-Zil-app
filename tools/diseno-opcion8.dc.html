@@ -389,7 +389,7 @@ textarea,input{font-family:inherit}
               <sc-for list="{{ calStrip }}" as="d" hint-placeholder-count="7">
                 <button type="button" onClick="{{ d.go }}" aria-label="{{ d.aria }}" aria-current="{{ d.cur }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
                   <span style="font-size: 12px; font-weight: 700; color: #E8D6BF">{{ d.l }}</span>
-                  <span style="{{ d.sq }}">{{ d.n }}</span>
+                  <span style="{{ d.sq }}"><sc-if value="{{ d.past }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="position: absolute; inset: 18%; width: 64%; height: 64%; pointer-events: none; opacity: 0.55"><path d="M5 5l14 14M19 5L5 19"></path></svg></sc-if><span style="position: relative">{{ d.n }}</span></span>
                 </button>
               </sc-for>
             </div>
@@ -467,8 +467,9 @@ textarea,input{font-family:inherit}
             <sc-for list="{{ calMonthHead }}" as="h" hint-placeholder-count="7"><span style="text-align: center; font-size: 12px; font-weight: 700; color: #6E5A4B">{{ h }}</span></sc-for>
             <sc-for list="{{ calMonthCells }}" as="c" hint-placeholder-count="35">
               <button type="button" onClick="{{ c.go }}" aria-label="{{ c.aria }}" disabled="{{ c.blank }}" style="{{ c.style }}">
-                <span>{{ c.n }}</span>
-                <span style="display: flex; gap: 2px; height: 5px"><sc-for list="{{ c.dots }}" as="x" hint-placeholder-count="2"><span style="{{ x }}"></span></sc-for></span>
+                <sc-if value="{{ c.past }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="position: absolute; inset: 18%; width: 64%; height: 64%; pointer-events: none; opacity: 0.55"><path d="M5 5l14 14M19 5L5 19"></path></svg></sc-if>
+                <span style="position: relative">{{ c.n }}</span>
+                <span style="position: relative; display: flex; gap: 2px; height: 5px"><sc-for list="{{ c.dots }}" as="x" hint-placeholder-count="2"><span style="{{ x }}"></span></sc-for></span>
               </button>
             </sc-for>
           </div>
@@ -1452,25 +1453,26 @@ class Component extends DCLogic {
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
     calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
+    const pastC = (d) => { const c = EVC[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % EVC.length]; return 'background: ' + c[0] + '; color: ' + c[1] + '; border: 2px solid ' + c[0] + ';'; };
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
-      return { l: WD[i][2], n: d.getDate(), cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
+      return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
         go: () => calSet({ calDate: k, calForm: null }),
-        sq: 'width: 100%; aspect-ratio: 1; min-height: 38px; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; '
-          + (sel ? 'border: 0; background: #C0632A; color: #FFFFFF;' : today ? 'border: 2px solid #F3C46B; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;') }; });
+        sq: 'position: relative; width: 100%; aspect-ratio: 1; min-height: 38px; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; '
+          + (sel ? 'border: 0; background: #C0632A; color: #FFFFFF;' : today ? 'border: 2px solid #F3C46B; background: #FFFFFF; color: #33241B;' : k < TODAY ? pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;') }; });
     const mFirst = new Date(CD.getFullYear(), CD.getMonth(), 1);
     const mDays = new Date(CD.getFullYear(), CD.getMonth() + 1, 0).getDate();
     const calMonthCells = [];
     let monthEv = 0;
-    for (let b = 0; b < wdi(mFirst); b++) calMonthCells.push({ blank: true, n: '', dots: [], go: null, aria: null, style: 'border: 0; background: transparent; aspect-ratio: 1', dotStyle: '' });
+    for (let b = 0; b < wdi(mFirst); b++) calMonthCells.push({ blank: true, past: false, n: '', dots: [], go: null, aria: null, style: 'border: 0; background: transparent; aspect-ratio: 1', dotStyle: '' });
     for (let n = 1; n <= mDays; n++) {
       const d = new Date(CD.getFullYear(), CD.getMonth(), n); const k = dk(d); const c = evOn(k).length; monthEv += c;
       const today = k === TODAY;
       const ord = dayOrder(k); const cols3 = evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).slice(0, 3);
-      calMonthCells.push({ blank: false, n: n, dots: cols3.map((e) => 'width: 6px; height: 6px; border-radius: 50%; background: ' + ord[e.id][1] + (today ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '')),
+      calMonthCells.push({ blank: false, past: k < TODAY, n: n, dots: cols3.map((e) => 'width: 6px; height: 6px; border-radius: 50%; background: ' + ord[e.id][1] + (today ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '')),
         aria: n + ' de ' + MESES[d.getMonth()] + (today ? ', hoy' : '') + (c ? ', ' + c + (c === 1 ? ' cosa' : ' cosas') : '') + '. Toca para ver el día',
         go: () => calSet({ calView: 'dia', calDate: k, calForm: null }),
         style: 'aspect-ratio: 1; min-height: 40px; box-sizing: border-box; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; font-size: 14px; font-weight: 700; '
-          + (today ? 'border: 0; background: #C0632A; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
+          + (today ? 'border: 0; background: #C0632A; color: #FFFFFF;' : k < TODAY ? 'position: relative; ' + pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
         dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#C0632A') });
     }
     const cf = s.calForm;
