@@ -931,6 +931,48 @@ textarea,input{font-family:inherit}
       </div>
     </sc-if>
 
+    <!-- ============ NOTIFICACIONES ============ -->
+    <sc-if value="{{ onNotif }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
+        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Notificaciones</h1>
+        <p style="margin: -4px 0 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Avisos de la app en este celular o computadora.</p>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="{{ notifDot }}"></span>
+            <span style="font-size: 17px; font-weight: 800; color: #24170F">{{ notifState }}</span>
+          </div>
+          <span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">{{ notifHelp }}</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <sc-if value="{{ notifCanAsk }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ notifAsk }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 20px">Activar notificaciones</button>
+            </sc-if>
+            <button type="button" onClick="{{ notifTest }}" style="border: 2px solid #9C4A2F; border-radius: 999px; background: transparent; color: #9C4A2F; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px">Probar una</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ============ RECORDATORIOS ============ -->
+    <sc-if value="{{ onRecord }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
+        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Recordatorios</h1>
+        <p style="margin: -4px 0 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Lo que pusiste con alerta en tu calendario, de hoy a 7 días.</p>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <sc-if value="{{ recEmpty }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 15px; color: #6E5A4B; line-height: 1.45">Todavía no tienes recordatorios. En el calendario, agrega algo y escoge una alerta.</span>
+          </sc-if>
+          <sc-for list="{{ recList }}" as="r" hint-placeholder-count="3">
+            <button type="button" onClick="{{ r.go }}" style="border: 0; border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 8px 2px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; min-height: 56px">
+              <span style="font-size: 16px; font-weight: 800; color: #24170F">{{ r.t }}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #9C4A2F">{{ r.when }}</span>
+              <span style="font-size: 13px; color: #6E5A4B">{{ r.extra }}</span>
+            </button>
+          </sc-for>
+          <button type="button" onClick="{{ recToCal }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 20px; align-self: flex-start">Agregar en el calendario</button>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- ============ AJUSTES ============ -->
     <sc-if value="{{ onAjustes }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 12px; padding: 28px 20px 24px">
@@ -1432,8 +1474,26 @@ class Component extends DCLogic {
         dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#C0632A') });
     }
     const cf = s.calForm;
+    const NP = (typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : 'none';
+    const recList = [];
+    for (let i = 0; i <= 7; i++) { const d = addD(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()), i); const k = dk(d);
+      evOn(k).filter((e) => typeof e.al === 'number' && e.al >= 0).sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
+        const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), e.h, e.m || 0); if (i === 0 && at < NOW && e.rep !== 'hora') return;
+        recList.push({ t: e.t, when: (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DLONG[wdi(d)] + ' ' + d.getDate()) + ', ' + hLab(e.h, e.m),
+          extra: 'Alerta: ' + AL_OPTS.find((o) => o[0] === e.al)[1].toLowerCase() + (REP_TXT[e.rep] || ''),
+          go: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: k, calForm: null, calJump: true }) }); }); }
+    const notifVals = {
+      notifState: NP === 'granted' ? 'Activadas' : NP === 'denied' ? 'Bloqueadas' : NP === 'none' ? 'No disponibles aquí' : 'Apagadas',
+      notifDot: 'width: 14px; height: 14px; border-radius: 50%; background: ' + (NP === 'granted' ? '#6B7043' : NP === 'denied' ? '#A34A30' : '#C9973B'),
+      notifHelp: NP === 'granted' ? 'Te avisamos a la hora de tus alertas del calendario.' : NP === 'denied' ? 'Las bloqueaste antes. Ábrelas en los ajustes de tu navegador para esta página y vuelve aquí.' : NP === 'none' ? 'Este navegador no permite avisos. En iPhone, agrega la app a tu pantalla de inicio y ábrela desde ahí.' : 'Actívalas para que te lleguen tus alertas del calendario.',
+      notifCanAsk: NP === 'default',
+      notifAsk: () => { if (window.zilAskNotif) window.zilAskNotif(); },
+      notifTest: () => { if (window.zilTestNotif) window.zilTestNotif(); },
+      recList: recList.slice(0, 30), recEmpty: recList.length === 0,
+      recToCal: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: null, calForm: null, calJump: true })
+    };
     const pm = new Date(CD.getFullYear(), CD.getMonth() - 1, 1), nm = new Date(CD.getFullYear(), CD.getMonth() + 1, 1);
-    const calVals = {
+    const calVals = Object.assign(notifVals, {
       onCalendario: s.tab === 'calendario' && !s.sub,
       calIsDay: CV === 'dia', calIsMonth: CV === 'mes',
       calBackLabel: Mcap(CD.getMonth()), calBackAria: 'Ver todo ' + MESES[CD.getMonth()],
@@ -1466,7 +1526,7 @@ class Component extends DCLogic {
         set({ ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false }); },
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
         const all = Object.assign({}, me.state.ev || {}); all[f.date] = (all[f.date] || []).filter((e) => e.id !== f.id); if (!all[f.date].length) delete all[f.date]; set({ ev: all, calForm: null }); }
-    };
+    });
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
     return Object.assign(calVals, {
@@ -1477,7 +1537,7 @@ class Component extends DCLogic {
       openEnv: () => { if (me.state.envOpening) return; const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; set({ envOpening: true }); setTimeout(() => set({ envOpen: true, envOpening: false }), quick ? 200 : 1250); },
       onInicio: s.tab === 'inicio' && !sub, lockMsg: s.tab === 'inicio' && !sub ? s.lockMsg || false : false, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
       onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
-      onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub,
+      onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
       notas: mkChecks('notas'), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: addTo('notas', 'in-nota'),

@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -400,7 +400,7 @@
     if (!('Notification' in window)) { window.alert('Este navegador no permite notificaciones. En iPhone, primero agrega la app a tu pantalla de inicio.'); return; }
     if (Notification.permission === 'granted') { toast('Las notificaciones ya están activadas.'); return; }
     if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
-    Notification.requestPermission().then(function (r) { if (r === 'granted') toast('¡Listo! Las notificaciones están activadas.'); });
+    Notification.requestPermission().then(function (r) { if (r === 'granted') toast('¡Listo! Las notificaciones están activadas.'); var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
   };
   function toast(t) {
     var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
@@ -440,6 +440,7 @@
     });
     if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
+  window.zilTestNotif = function () { notify('Método ZIL', 'Así se ven tus avisos.'); };
   setInterval(check, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setTimeout(check, 3000);
