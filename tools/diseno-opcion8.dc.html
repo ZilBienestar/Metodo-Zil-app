@@ -586,10 +586,21 @@ textarea,input{font-family:inherit}
         </div>
         <sc-for list="{{ notas }}" as="d" hint-placeholder-count="2">
           <div style="border-radius: 18px; background: #FFFDF9; border-left: 0; padding: 12px 8px 12px 16px; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-            <span style="flex: 1 1 auto; font-size: 15px; line-height: 1.45; white-space: pre-wrap">{{ d.t }}</span>
+            <sc-if value="{{ d.editing }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                <textarea aria-label="Editar nota" value="{{ d.editVal }}" onInput="{{ d.editInput }}" rows="4" style="width: 100%; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 12px; padding: 10px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF; resize: vertical"></textarea>
+                <span style="display: flex; gap: 8px; justify-content: flex-end">
+                  <button type="button" onClick="{{ d.editCancel }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 10px">Cancelar</button>
+                  <button type="button" onClick="{{ d.editSave }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar</button>
+                </span>
+              </span>
+            </sc-if>
+            <sc-if value="{{ d.notEditing }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ d.edit }}" aria-label="{{ d.editAria }}" style="flex: 1 1 auto; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: #33241B; cursor: pointer">{{ d.t }}</button>
             <button type="button" onClick="{{ d.del }}" aria-label="{{ d.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
             </button>
+            </sc-if>
           </div>
         </sc-for>
       </div>
@@ -855,7 +866,7 @@ textarea,input{font-family:inherit}
             <button type="button" onClick="{{ saveNote }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar</button>
           </div>
           <sc-if value="{{ hasNotes }}" hint-placeholder-val="{{ false }}">
-            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Puedes borrar una nota si te salió mal. Cuando toques el candado, queda guardada para siempre y ya no se puede borrar.</span>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Toca una nota para editarla. Puedes borrar una nota si te salió mal. Cuando toques el candado, queda guardada para siempre y ya no se puede borrar.</span>
           </sc-if>
           <sc-for list="{{ notes }}" as="n" hint-placeholder-count="0">
             <div style="border-radius: 14px; background: #FFFDF9; padding: 8px 8px 8px 12px; display: flex; gap: 10px; align-items: center">
@@ -865,11 +876,23 @@ textarea,input{font-family:inherit}
                   <sc-if value="{{ n.notPlaying }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 4l13 8-13 8z"/></svg></sc-if>
                 </button>
               </sc-if>
-              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-                <span style="font-size: 12px; font-weight: 600; color: #9C4A2F">{{ n.fecha }}</span>
-                <span style="font-size: 14px; color: #33241B; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere">{{ n.t }}</span>
-              </span>
-              <sc-if value="{{ n.open }}">
+              <sc-if value="{{ n.editing }}" hint-placeholder-val="{{ false }}">
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 600; color: #9C4A2F">{{ n.fecha }}</span>
+                  <textarea aria-label="Editar nota" value="{{ n.editVal }}" onInput="{{ n.editInput }}" rows="4" style="width: 100%; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 12px; padding: 10px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF; resize: vertical"></textarea>
+                  <span style="display: flex; gap: 8px; justify-content: flex-end">
+                    <button type="button" onClick="{{ n.editCancel }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 10px">Cancelar</button>
+                    <button type="button" onClick="{{ n.editSave }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar</button>
+                  </span>
+                </span>
+              </sc-if>
+              <sc-if value="{{ n.notEditing }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ n.edit }}" aria-label="{{ n.editAria }}" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; cursor: pointer">
+                  <span style="font-size: 12px; font-weight: 600; color: #9C4A2F">{{ n.fecha }}</span>
+                  <span style="font-size: 14px; color: #33241B; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere">{{ n.t }}</span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ n.showBtns }}">
                 <button type="button" onClick="{{ n.lock }}" aria-label="{{ n.lockAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2"/></svg>
                 </button>
@@ -1546,7 +1569,13 @@ class Component extends DCLogic {
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
-      notas: mkChecks('notas'), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: addTo('notas', 'in-nota'),
+      notas: mkChecks('notas').map((q, i) => { const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, {
+        editing: editing, notEditing: !editing, editVal: editing ? s.noteEdit.t : '', editAria: 'Editar nota: ' + q.t,
+        edit: () => set({ noteEdit: { key: key, t: q.t } }),
+        editInput: (e) => set({ noteEdit: Object.assign({}, me.state.noteEdit, { t: e.target.value }) }),
+        editCancel: () => set({ noteEdit: null }),
+        editSave: () => { const t = ((me.state.noteEdit || {}).t || '').trim(); if (!t) { set({ noteEdit: null }); return; }
+          const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => j === i ? Object.assign({}, x, { t: t }) : x); set({ lists: L, noteEdit: null }); } }); }).reverse(), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: addTo('notas', 'in-nota'),
       goPerfil: go('perfil'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
       seguir: go('ejercicios'),
       progDates: 'Semana del ' + rng(DAYS[0], DAYS[6]) + ' · hoy, ' + DNAMES[TI].toLowerCase() + ' ' + NOW.getDate(),
@@ -1616,7 +1645,16 @@ class Component extends DCLogic {
       recStyle: 'border: 0; border-radius: 16px; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 700; '
         + (s.rec ? 'background: #B5543A; color: #FFFFFF;' : 'background: #FFFDF9; color: #9C4A2F;'),
       hasNotes: (s.notes || []).length > 0,
-      notes: (s.notes || []).map((n, i) => { const key = n.id || ('i' + i); const playing = s.playing === key; return { t: n.t, voice: !!n.voice, fecha: n.fecha || 'Guardado', locked: !!n.locked, open: !n.locked,
+      notes: (s.notes || []).map((n, i) => [n, i]).sort((a, b) => { const ts = (x) => +((x[0].id || '').slice(1)) || 0; return (ts(b) - ts(a)) || (a[1] - b[1]); }).map(([n, i]) => { const key = n.id || ('i' + i); const playing = s.playing === key;
+        const editing = !!(s.noteEdit && s.noteEdit.key === key); const canEdit = !n.voice;
+        return { t: n.t, voice: !!n.voice, fecha: (n.fecha || 'Guardado') + (n.editado ? ' · editada' : ''), locked: !!n.locked, open: !n.locked, showBtns: !n.locked && !editing,
+        editing: editing, notEditing: !editing, editVal: editing ? s.noteEdit.t : '',
+        editAria: canEdit ? 'Editar nota: ' + n.t : n.t,
+        edit: () => { if (canEdit) set({ noteEdit: { key: key, t: n.t } }); },
+        editInput: (e) => set({ noteEdit: Object.assign({}, me.state.noteEdit, { t: e.target.value }) }),
+        editCancel: () => set({ noteEdit: null }),
+        editSave: () => { const t = ((me.state.noteEdit || {}).t || '').trim(); if (!t) { set({ noteEdit: null }); return; }
+          set({ noteEdit: null, notes: me.state.notes.map((x, j) => j === i ? Object.assign({}, x, { t: t, editado: true }) : x) }); },
         isPlaying: playing, notPlaying: !playing, playAria: playing ? 'Pausar nota de voz' : 'Escuchar nota de voz',
         lockAria: 'Guardar para siempre: ' + n.t, delAria: 'Borrar: ' + n.t,
         play: () => {
