@@ -380,23 +380,6 @@ textarea,input{font-family:inherit}
             </div>
           </sc-for>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px">
-          <h2 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; font-weight: 400">Mi rueda del bienestar</h2>
-          <p style="margin: -4px 0 2px; font-size: 14px; color: #6E5A4B">¿Cómo te sientes en cada área? Del 1 al 10.</p>
-          <sc-for list="{{ rueda }}" as="r" hint-placeholder-count="5">
-            <div style="border-radius: 18px; background: #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-              <div style="display: flex; justify-content: space-between; align-items: center">
-                <span style="font-weight: 700; font-size: 16px">{{ r.name }}</span>
-                <div style="display: flex; align-items: center; gap: 8px">
-                  <button type="button" onClick="{{ r.minus }}" aria-label="{{ r.minusAria }}" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #D9C7B0; background: #F7F0E6; font-size: 20px; font-weight: 700; color: #33241B">−</button>
-                  <span style="width: 26px; text-align: center; font-weight: 700; font-size: 18px">{{ r.score }}</span>
-                  <button type="button" onClick="{{ r.plus }}" aria-label="{{ r.plusAria }}" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #6B7043; color: #FFFFFF; font-size: 20px; font-weight: 700">+</button>
-                </div>
-              </div>
-              <div style="height: 10px; border-radius: 999px; background: #EFE4D4; overflow: hidden"><div style="{{ r.bar }}"></div></div>
-            </div>
-          </sc-for>
-        </div>
       </div>
     </sc-if>
 
@@ -1035,6 +1018,12 @@ textarea,input{font-family:inherit}
             <span>Mi perfil</span>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
           </button>
+          <sc-for list="{{ settingsMenu }}" as="o" hint-placeholder-count="5">
+            <button type="button" onClick="{{ o.go }}" style="border: 0; border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 16px; font-weight: 600; color: #33241B">
+              <span>{{ o.l }}</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+            </button>
+          </sc-for>
           <button type="button" style="border: 0; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; text-align: left; font-size: 16px; font-weight: 700; color: #B5543A">Cerrar sesión</button>
         </div>
       </div>
@@ -1101,8 +1090,8 @@ textarea,input{font-family:inherit}
     </sc-if>
   </div>
 
-  <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #4A3226; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px">
-    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+  <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #4A3226; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="3">
       <button type="button" onClick="{{ n.go }}" style="{{ n.style }}">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.path }}"></path></svg>
         <span style="font-size: 12px; font-weight: 600">{{ n.label }}</span>
@@ -1502,8 +1491,7 @@ class Component extends DCLogic {
     const NAV = [
       ['inicio', 'Inicio', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
       ['calendario', 'Calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'],
-      ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0'],
-      ['ajustes', 'Ajustes', 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']
+      ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']
     ];
     const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
@@ -1542,7 +1530,7 @@ class Component extends DCLogic {
       { h: 'Tu espacio', items: [it('bendecido', 'Las 3 mejores cosas de tu día'), it('querida', 'Tu carta para el día 21'), it('ejercicios', '21 videos'), it('super', 'Tu lista y tus listas guardadas'), it('notas', 'Tus ideas y recordatorios')] },
       { h: 'Más', items: [
         { title: 'Tienda', sub: 'Reto, programa y sesiones', path: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', chip: chipOf('#9C4A2F'), go: () => set({ sub: 'tienda' }) },
-        { title: 'Ajustes', sub: 'Notificaciones, recordatorios y más', path: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1', chip: chipOf('#C9973B'), go: () => set({ tab: 'ajustes', sub: null }) }] }
+        { title: 'Ajustes', sub: 'Notificaciones, recordatorios y más', path: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1', chip: chipOf('#C9973B'), go: () => set({ sub: 'perfil' }) }] }
     ];
     const tblDone = (k) => WD.some((w, i) => (s.tbl[WK + ':' + k + '-' + i] || 0) === 1);
     let hbDone = 0, hbAll = 0; WD.forEach((w) => (s.lists['hb-' + w[0]] || []).forEach((h, i) => { hbAll++; hbDone += VAL[hbSt[WK + ':hb-' + w[0] + ':' + i]] || 0; }));
@@ -1716,14 +1704,15 @@ class Component extends DCLogic {
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
     return Object.assign(calVals, finVals, {
-      isSub: !!sub, back: () => set({ sub: null, envOpen: false, envOpening: false }),
+      settingsMenu: settings,
+      isSub: !!sub, back: () => set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }),
       envShow: !s.envOpen, envDone: !!s.envOpen, envClass: 'env' + (s.envOpening ? ' opening' : ''),
       envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',
       envStatus: s.envOpening ? 'Abriendo…' : s.letterSealed ? 'Tu carta está sellada. Toca el sobre para leerla o agregarle algo.' : 'Toca el sobre para escribir tu carta',
       openEnv: () => { if (me.state.envOpening) return; const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; set({ envOpening: true }); setTimeout(() => set({ envOpen: true, envOpening: false }), quick ? 200 : 1250); },
-      onInicio: s.tab === 'inicio' && !sub, lockMsg: s.tab === 'inicio' && !sub ? s.lockMsg || false : false, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
+      onInicio: (s.tab === 'inicio' || s.tab === 'ajustes') && !sub, lockMsg: s.tab === 'inicio' && !sub ? s.lockMsg || false : false, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
       onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
-      onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: s.tab === 'ajustes' && !sub, onNotif: sub === 'notif', onRecord: sub === 'record',
+      onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: false, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
       notas: mkChecks('notas').map((q, i) => { const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, {
