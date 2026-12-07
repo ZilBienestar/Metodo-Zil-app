@@ -443,15 +443,6 @@ textarea,input{font-family:inherit}
                 </button>
               </sc-for>
             </div>
-            <div style="display: flex; align-items: center; gap: 6px; border-top: 1px solid rgba(232,214,184,0.18); padding-top: 12px">
-              <button type="button" onClick="{{ calPrev }}" aria-label="Día anterior" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F3C46B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
-              </button>
-              <span aria-live="polite" style="flex: 1 1 auto; text-align: center; font-family: 'DM Serif Display', Georgia, serif; font-size: 17px; line-height: 1.2; color: #FBF6EE">{{ calDayTitle }}</span>
-              <button type="button" onClick="{{ calNext }}" aria-label="Día siguiente" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F3C46B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
-              </button>
-            </div>
           </sc-if>
 
           <sc-if value="{{ calIsMonth }}" hint-placeholder-val="{{ false }}">

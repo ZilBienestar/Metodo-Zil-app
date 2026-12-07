@@ -39,6 +39,14 @@ Deno.serve(async (req) => {
   if (new URL(req.url).searchParams.has('llave')) return Response.json({ pub: ll!.pub }, { headers: CORS });
   webpush.setVapidDetails('https://metodo-zil-app.vercel.app', ll!.pub, ll!.priv);
   const { data: subs } = await db.from('push_subs').select('endpoint,user_id,sub,tz');
+  if (new URL(req.url).searchParams.has('prueba')) {
+    const out = [];
+    for (const s of subs || []) {
+      try { const r = await webpush.sendNotification(s.sub, JSON.stringify({ title: 'Método ZIL', body: 'Prueba de aviso con la app cerrada' })); out.push({ servicio: new URL(s.endpoint).host, ok: r.statusCode }); }
+      catch (err) { const e = err as { statusCode?: number; body?: string; message?: string }; out.push({ servicio: new URL(s.endpoint).host, error: e.statusCode, detalle: e.body || e.message }); }
+    }
+    return Response.json(out, { headers: CORS });
+  }
   if (!subs || !subs.length) return Response.json({ ok: true, enviados: 0 });
   const users = [...new Set(subs.map((s) => s.user_id))];
   const { data: est } = await db.from('estados').select('user_id,datos').in('user_id', users);
@@ -68,7 +76,7 @@ Deno.serve(async (req) => {
       if (!ins || !ins.length) continue;              // ya se mandó
       for (const s of mine) {
         try { await webpush.sendNotification(s.sub, JSON.stringify({ title: a.title, body: a.body, tag: a.key })); enviados++; }
-        catch (err) { const c = (err as { statusCode?: number }).statusCode; if (c === 404 || c === 410) await db.from('push_subs').delete().eq('endpoint', s.endpoint); }
+        catch (err) { const e = err as { statusCode?: number; body?: string }; console.log('aviso no entregado', e.statusCode, e.body); if (e.statusCode === 404 || e.statusCode === 410 || (e.statusCode === 400 && String(e.body || '').includes('VapidPkHashMismatch'))) await db.from('push_subs').delete().eq('endpoint', s.endpoint); }
       }
     }
   }

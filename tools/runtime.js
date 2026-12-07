@@ -429,7 +429,14 @@
   function subscribe() {
     return swReady.then(function (reg) {
       if (!reg || !reg.pushManager) return false;
-      return reg.pushManager.getSubscription().then(function (s) { return s || getVapid().then(function (k) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k) }); }); })
+      return reg.pushManager.getSubscription().then(function (s) { return getVapid().then(function (k) {
+          var want = b64u(k), same = false;
+          try { var have = s && s.options && s.options.applicationServerKey ? new Uint8Array(s.options.applicationServerKey) : null; same = !!have && have.length === want.length && have.every(function (x, i) { return x === want[i]; }); } catch (e) { same = false; }
+          if (s && same) return s;
+          var old = s ? s.endpoint : null;
+          return (s ? s.unsubscribe().then(function () { if (old && window.zilDeleteSub) return window.zilDeleteSub(old).catch(function () {}); }) : Promise.resolve())
+            .then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want }); });
+        }); })
         .then(function (s) { return window.zilSaveSub ? window.zilSaveSub(s) : false; })
         .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
     }).catch(function () { return false; });
