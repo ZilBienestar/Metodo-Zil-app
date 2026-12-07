@@ -195,6 +195,17 @@
         requestAnimationFrame(function () { if (tgt) cal.scrollTop = tgt.offsetTop; });
       } else if (calEl) cal.scrollTop = calScroll;
     }
+    // Ruedas de hora (como en el iPhone): se centran en lo escogido y, al dejar de deslizar, escogen lo que quedó en el medio.
+    Array.prototype.forEach.call(app.querySelectorAll('[data-wheel]'), function (w) {
+      var opts = w.querySelectorAll('[role=option]'), H = 40, idx = -1;
+      for (var i = 0; i < opts.length; i++) if (opts[i].getAttribute('aria-selected') === 'true') idx = i;
+      if (idx >= 0) w.scrollTop = idx * H;
+      var t = null;
+      w.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () {
+        var k = Math.max(0, Math.min(opts.length - 1, Math.round(w.scrollTop / H)));
+        if (opts[k] && opts[k].getAttribute('aria-selected') !== 'true') opts[k].click();
+      }, 140); }, { passive: true });
+    });
     lastView = view;
   }
 
@@ -457,7 +468,7 @@
           hours.forEach(function (h) {
             var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
             var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
-            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })); }
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true })); }
           });
         }
       }); });

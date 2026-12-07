@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Dancing+Script:wght@500;600&amp;family=Patrick+Hand&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+Garamond:ital,wght@1,500&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
+[data-wheel]::-webkit-scrollbar{display:none}
 body{margin:0}
 a{color:#9C4A2F}a:hover{color:#7A3520}
 button{font-family:inherit;cursor:pointer}
@@ -566,13 +567,19 @@ button{-webkit-tap-highlight-color:transparent}
           <div style="border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; color: #33241B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
             <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
             <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
-            <div style="display: flex; gap: 8px; align-items: center">
-              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Hora</span>
-              <div data-wheel="h" role="listbox" aria-label="Hora" style="flex: 1 1 auto; position: relative; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; height: 132px; border: 2px solid #E2D2BC; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; padding: 44px 0; box-sizing: border-box">
-                <sc-for list="{{ calHours }}" as="o" hint-placeholder-count="24"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
-              </div>
-              <div data-wheel="m" role="listbox" aria-label="Minutos" style="flex: 0 0 92px; position: relative; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; height: 132px; border: 2px solid #E2D2BC; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; padding: 44px 0; box-sizing: border-box">
-                <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="60"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
+              <div style="position: relative; border-radius: 18px; background: #F7F0E6; padding: 0 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px">
+                <span aria-hidden="true" style="position: absolute; left: 8px; right: 8px; top: 80px; height: 40px; border-radius: 12px; background: #E8D8C2"></span>
+                <div data-wheel="h" role="listbox" aria-label="Hora" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calHours }}" as="o" hint-placeholder-count="12"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="m" role="listbox" aria-label="Minutos" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="60"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="ap" role="listbox" aria-label="a. m. o p. m." style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calAmPm }}" as="o" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
               </div>
             </div>
             <div style="display: flex; gap: 8px; align-items: center">
@@ -1373,6 +1380,17 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         requestAnimationFrame(function () { if (tgt) cal.scrollTop = tgt.offsetTop; });
       } else if (calEl) cal.scrollTop = calScroll;
     }
+    // Ruedas de hora (como en el iPhone): se centran en lo escogido y, al dejar de deslizar, escogen lo que quedó en el medio.
+    Array.prototype.forEach.call(app.querySelectorAll('[data-wheel]'), function (w) {
+      var opts = w.querySelectorAll('[role=option]'), H = 40, idx = -1;
+      for (var i = 0; i < opts.length; i++) if (opts[i].getAttribute('aria-selected') === 'true') idx = i;
+      if (idx >= 0) w.scrollTop = idx * H;
+      var t = null;
+      w.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () {
+        var k = Math.max(0, Math.min(opts.length - 1, Math.round(w.scrollTop / H)));
+        if (opts[k] && opts[k].getAttribute('aria-selected') !== 'true') opts[k].click();
+      }, 140); }, { passive: true });
+    });
     lastView = view;
   }
 
@@ -1635,7 +1653,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
           hours.forEach(function (h) {
             var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
             var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
-            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })); }
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true })); }
           });
         }
       }); });
@@ -2139,9 +2157,6 @@ class Component extends DCLogic {
         dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#C0632A') });
     }
     const cf = s.calForm;
-    if (cf && typeof document !== 'undefined') { const sig = [cf.date, cf.id, cf.h, cf.m].join('|');
-      if (window.__zilWheelSig !== sig) { window.__zilWheelSig = sig; setTimeout(() => { document.querySelectorAll('[data-wheel]').forEach((w) => { const el = w.querySelector('[aria-selected="true"]'); if (el) w.scrollTo({ top: el.offsetTop - (w.clientHeight - el.offsetHeight) / 2, behavior: 'smooth' }); }); }, 60); } }
-    else if (typeof window !== 'undefined') window.__zilWheelSig = null;
     const NP = (typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : 'none';
     const recList = [];
     for (let i = 0; i <= 7; i++) { const d = addD(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()), i); const k = dk(d);
@@ -2180,8 +2195,9 @@ class Component extends DCLogic {
       calFormIn: (e) => set({ calForm: Object.assign({}, me.state.calForm, { t: e.target.value }) }),
       calFormH: (e) => set({ calForm: Object.assign({}, me.state.calForm, { h: +e.target.value }) }),
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
-      calHours: Array.from({ length: 24 }, (_, h) => { const on = !!(cf && cf.h === h); return { v: h, l: hLab(h, 0), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { h: h }) }), style: 'flex: 0 0 44px; scroll-snap-align: center; border: 0; margin: 0 6px; border-radius: 10px; font-size: 16px; ' + (on ? 'background: #4A3226; color: #FFFFFF; font-weight: 800;' : 'background: transparent; color: #6E5A4B; font-weight: 600;') }; }),
-      calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => { const on = !!(cf && (cf.m || 0) === m); return { v: m, l: ':' + String(m).padStart(2, '0'), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { m: m }) }), style: 'flex: 0 0 44px; scroll-snap-align: center; border: 0; margin: 0 6px; border-radius: 10px; font-size: 16px; ' + (on ? 'background: #4A3226; color: #FFFFFF; font-weight: 800;' : 'background: transparent; color: #6E5A4B; font-weight: 600;') }; }),
+      calHours: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => { const pm = !!(cf && cf.h >= 12); const on = !!(cf && cf.h % 12 === h12 % 12); return { l: String(h12), selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (h12 % 12) + (f.h >= 12 ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
+      calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => { const on = !!(cf && (cf.m || 0) === m); return { l: String(m).padStart(2, '0'), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { m: m }) }), style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
+      calAmPm: [['a. m.', false], ['p. m.', true]].map(([l, pm]) => { const on = !!(cf && (cf.h >= 12) === pm); return { l: l, selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (f.h % 12) + (pm ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
       calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
       calAlerts2: AL_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
