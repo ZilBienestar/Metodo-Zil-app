@@ -201,7 +201,7 @@ textarea,input{font-family:inherit}
             <sc-if value="{{ g.isMonth }}" hint-placeholder-val="{{ false }}">
               <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
                 <sc-for list="{{ g.months }}" as="mo" hint-placeholder-count="12">
-                  <button type="button" onClick="{{ mo.go }}" aria-label="{{ mo.aria }}" aria-pressed="{{ mo.pressed }}" style="{{ mo.style }}">{{ mo.l }}<span style="{{ mo.nStyle }}">{{ mo.n }}</span></button>
+                  <button type="button" onClick="{{ mo.go }}" aria-label="{{ mo.aria }}" aria-pressed="{{ mo.pressed }}" aria-disabled="{{ mo.dis }}" style="{{ mo.style }}">{{ mo.l }}<span style="{{ mo.nStyle }}">{{ mo.n }}</span><sc-if value="{{ mo.lockd }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: #4A3226; border: 1.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if><sc-if value="{{ mo.won }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; border: 1.5px solid #6B7043; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#6B7043" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if></button>
                 </sc-for>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 4px 0">
@@ -1223,7 +1223,7 @@ class Component extends DCLogic {
     const MRK = ['m', 's', 'd'];
     const MPH = { m: 'Nueva meta del mes', s: 'Nueva meta de la semana', d: 'Nueva meta del día' };
     const CUR_MK = NOW.getFullYear() + '-' + NOW.getMonth();
-    const SEL_M = (typeof s.metasMonth === 'number') ? s.metasMonth : NOW.getMonth();
+    const SEL_M = (typeof s.metasMonth === 'number' && s.metasMonth >= NOW.getMonth()) ? s.metasMonth : NOW.getMonth();
     const SEL_MK = NOW.getFullYear() + '-' + SEL_M;
     const MM = MR.mm || (() => { const o = {}; o[CUR_MK] = (MR.m || []).slice(); return o; })();
     const LISTS = { m: (MM[SEL_MK] || []), s: MR.s, d: MR.d };
@@ -1246,15 +1246,19 @@ class Component extends DCLogic {
         return out; })()
     };
     const MCOUNT = (k) => (MM[NOW.getFullYear() + '-' + k] || []).length;
+    // Un mes que ya pasó queda cerrado: verde si cumplió todas sus metas (todas las semanas en Completado), si no, café con candado.
+    const MDONE = (k) => { const goals = MM[YR + '-' + k] || []; if (!goals.length) return false; const f = new Date(YR, k, 1), last = new Date(YR, k + 1, 0);
+      const st = new Date(YR, k, 1 - ((f.getDay() + 6) % 7)); let nW = 0; while (st <= last) { nW++; st.setDate(st.getDate() + 7); }
+      return goals.every((g) => { for (let w = 0; w < nW; w++) if ((s.tbl['mes-' + YR + '-' + k + ':' + g.id + '-w' + w] || 0) !== 1) return false; return true; }); };
     const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: !LISTS[gk].length && !metasEditing,
       emptyTxt: 'Todavía no hay metas aquí.',
       isMonth: gk === 'm',
-      months: gk !== 'm' ? [] : MABR.map((ab, k) => { const sel = k === SEL_M, cur = k === NOW.getMonth(), c = MCOUNT(k); return { l: ab, n: c ? c + (c === 1 ? ' meta' : ' metas') : '',
-        aria: MESES[k] + (c ? ', ' + c + (c === 1 ? ' meta' : ' metas') : ', sin metas') + (sel ? ', escogido' : ''), pressed: sel ? 'true' : 'false',
-        go: () => set({ metasMonth: k }),
-        style: 'border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
-          + (sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
-        nStyle: 'font-size: 9px; font-weight: 600; ' + (sel ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
+      months: gk !== 'm' ? [] : MABR.map((ab, k) => { const sel = k === SEL_M, cur = k === NOW.getMonth(), c = MCOUNT(k), past = k < NOW.getMonth(), won = past && MDONE(k); return { l: ab, n: c ? c + (c === 1 ? ' meta' : ' metas') : '', dis: past ? 'true' : 'false', lockd: past && !won, won: won,
+        aria: MESES[k] + (past ? (won ? ', ya pasó, metas cumplidas' : ', ya pasó, cerrado') : (c ? ', ' + c + (c === 1 ? ' meta' : ' metas') : ', sin metas') + (sel ? ', escogido' : '')), pressed: sel ? 'true' : 'false',
+        go: () => { if (!past) set({ metasMonth: k }); },
+        style: 'position: relative; border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
+          + (won ? 'border: 2px solid #6B7043; background: #6B7043; color: #FFFFFF; cursor: default;' : past ? 'border: 2px solid #B29985; background: #B29985; color: #FFFFFF; cursor: default;' : sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
+        nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || past ? 'color: #FFFFFF;' : 'color: #9C4A2F;') }; }),
       showHead: gk === 'm' || gk === 's', weekTop: false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + ('104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
