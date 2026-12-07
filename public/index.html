@@ -1193,12 +1193,15 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="border-radius: 22px; background: #FFFFFF; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <div style="display: flex; align-items: center; gap: 10px">
             <span style="{{ notifDot }}"></span>
-            <span style="font-size: 17px; font-weight: 800; color: #24170F">{{ notifState }}</span>
+            <span style="flex: 1 1 auto; font-size: 17px; font-weight: 800; color: #24170F">{{ notifState }}</span>
+            <sc-if value="{{ notifCanToggle }}" hint-placeholder-val="{{ true }}">
+              <button type="button" role="switch" aria-checked="{{ notifOnA }}" aria-label="Notificaciones" onClick="{{ notifToggle }}" style="{{ notifSw }}"><span style="{{ notifKnob }}"></span></button>
+            </sc-if>
           </div>
           <span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">{{ notifHelp }}</span>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
-            <sc-if value="{{ notifCanAsk }}" hint-placeholder-val="{{ true }}">
-              <button type="button" onClick="{{ notifAsk }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 20px">Activar notificaciones</button>
+            <sc-if value="{{ notifCanToggle }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ notifToggle }}" style="{{ notifBtnStyle }}">{{ notifBtnTxt }}</button>
             </sc-if>
             <button type="button" onClick="{{ notifTest }}" style="border: 2px solid #9C4A2F; border-radius: 999px; background: transparent; color: #9C4A2F; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px">Probar una</button>
           </div>
@@ -1330,6 +1333,11 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       return api('/rest/v1/push_subs', { method: 'POST', auth: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: { endpoint: j.endpoint, user_id: session.user.id, sub: j, tz: tz, actualizado: new Date().toISOString() } });
     }).then(function () { return true; });
+  };
+
+  window.zilDeleteSub = function (endpoint) {
+    if (!session) return Promise.resolve(false);
+    return freshSession().then(function () { return api('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE', auth: true }); });
   };
 
   function save(st) {
@@ -1686,8 +1694,21 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
     }).catch(function () { return false; });
   }
+  function isOff() { try { return localStorage.getItem('metodo-zil-notif-off') === '1'; } catch (e) { return false; } }
+  function rerender() { var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); }
+  window.zilNotifOff = function () {
+    try { localStorage.setItem('metodo-zil-notif-off', '1'); localStorage.removeItem('metodo-zil-push'); } catch (e) { /* nada */ }
+    swReady.then(function (reg) { return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+      if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return window.zilDeleteSub ? window.zilDeleteSub(ep) : null; });
+    }).catch(function () { /* nada */ });
+    toast('Notificaciones desactivadas.'); rerender();
+  };
+  window.zilNotifOn = function () {
+    try { localStorage.removeItem('metodo-zil-notif-off'); } catch (e) { /* nada */ }
+    window.zilAskNotif(); rerender();
+  };
   window.zilPushOn = function () { try { return localStorage.getItem('metodo-zil-push') === '1'; } catch (e) { return false; } };
-  setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') subscribe(); }, 4000);
+  setTimeout(function () { if (!isOff() && 'Notification' in window && Notification.permission === 'granted') subscribe(); }, 4000);
   window.zilAskNotif = function () {
     if (!('Notification' in window)) { window.alert('Este navegador no permite notificaciones. En iPhone, primero agrega la app a tu pantalla de inicio.'); return; }
     if (Notification.permission === 'granted') { subscribe(); toast('Las notificaciones ya están activadas.'); return; }
@@ -1713,7 +1734,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (r === 'mes') return d.getDate() === o.getDate(); if (r === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; }
   function when(min) { return min === 0 ? 'Ahora' : min < 60 ? 'En ' + min + ' minutos' : min < 1440 ? 'En ' + (min / 60) + (min === 60 ? ' hora' : ' horas') : min < 10080 ? 'En ' + (min / 1440) + (min === 1440 ? ' día' : ' días') : 'En 1 semana'; }
   function check() {
-    var me = window.__zilMe; if (!me || !me.state) return;
+    var me = window.__zilMe; if (!me || !me.state || isOff()) return;
     var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     Object.keys(EV).forEach(function (ok) {
@@ -2280,6 +2301,8 @@ class Component extends DCLogic {
     }
     const cf = s.calForm;
     const NP = (typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : 'none';
+    let NOFF = false; try { NOFF = localStorage.getItem('metodo-zil-notif-off') === '1'; } catch (e) { NOFF = false; }
+    const NON = NP === 'granted' && !NOFF;
     const recList = [];
     for (let i = 0; i <= 7; i++) { const d = addD(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()), i); const k = dk(d);
       evOn(k).filter((e) => (typeof e.al === 'number' && e.al >= 0) || (typeof e.al2 === 'number' && e.al2 >= 0)).sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
@@ -2288,10 +2311,15 @@ class Component extends DCLogic {
           extra: 'Alerta: ' + [e.al, e.al2].filter((x) => typeof x === 'number' && x >= 0).map((x) => AL_OPTS.find((o) => o[0] === x)[1].toLowerCase()).join(' y ') + (REP_TXT[e.rep] || ''),
           go: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: k, calForm: null, calJump: true }) }); }); }
     const notifVals = {
-      notifState: NP === 'granted' ? 'Activadas' : NP === 'denied' ? 'Bloqueadas' : NP === 'none' ? 'No disponibles aquí' : 'Apagadas',
-      notifDot: 'width: 14px; height: 14px; border-radius: 50%; background: ' + (NP === 'granted' ? '#6B7043' : NP === 'denied' ? '#A34A30' : '#C9973B'),
-      notifHelp: NP === 'granted' ? 'Te avisamos a la hora de tus alertas del calendario.' : NP === 'denied' ? 'Las bloqueaste antes. Ábrelas en los ajustes de tu navegador para esta página y vuelve aquí.' : NP === 'none' ? 'Este navegador no permite avisos. En iPhone, agrega la app a tu pantalla de inicio y ábrela desde ahí.' : 'Actívalas para que te lleguen tus alertas del calendario.',
-      notifCanAsk: NP === 'default',
+      notifState: NOFF && NP !== 'denied' && NP !== 'none' ? 'Desactivadas' : NP === 'granted' ? 'Activadas' : NP === 'denied' ? 'Bloqueadas' : NP === 'none' ? 'No disponibles aquí' : 'Apagadas',
+      notifDot: 'width: 14px; height: 14px; border-radius: 50%; background: ' + (NON ? '#6B7043' : NP === 'denied' ? '#A34A30' : '#C9973B'),
+      notifHelp: NON ? 'Te avisamos a la hora de tus alertas del calendario, aunque la app esté cerrada.' : NOFF && NP !== 'denied' && NP !== 'none' ? 'No te llegan avisos. Actívalas cuando quieras.' : NP === 'denied' ? 'Las bloqueaste antes. Ábrelas en los ajustes de tu navegador para esta página y vuelve aquí.' : NP === 'none' ? 'Este navegador no permite avisos. En iPhone, agrega la app a tu pantalla de inicio y ábrela desde ahí.' : 'Actívalas para que te lleguen tus alertas del calendario.',
+      notifCanAsk: NP === 'default', notifCanToggle: NP === 'granted' || NP === 'default', notifOnA: NON ? 'true' : 'false',
+      notifToggle: () => { if (NON) { if (window.zilNotifOff) window.zilNotifOff(); } else if (window.zilNotifOn) window.zilNotifOn(); },
+      notifBtnTxt: NON ? 'Desactivar notificaciones' : 'Activar notificaciones',
+      notifBtnStyle: 'border-radius: 999px; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 20px; ' + (NON ? 'border: 2px solid #A34A30; background: transparent; color: #A34A30;' : 'border: 0; background: #9C4A2F; color: #FFFFFF;'),
+      notifSw: 'flex: 0 0 auto; width: 56px; height: 32px; border-radius: 999px; border: 0; padding: 3px; display: flex; align-items: center; justify-content: ' + (NON ? 'flex-end' : 'flex-start') + '; background: ' + (NON ? '#6B7043' : '#D9CBB8'),
+      notifKnob: 'width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)',
       notifAsk: () => { if (window.zilAskNotif) window.zilAskNotif(); },
       notifTest: () => { if (window.zilTestNotif) window.zilTestNotif(); },
       recList: recList.slice(0, 30), recEmpty: recList.length === 0,

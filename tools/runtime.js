@@ -75,6 +75,11 @@
     }).then(function () { return true; });
   };
 
+  window.zilDeleteSub = function (endpoint) {
+    if (!session) return Promise.resolve(false);
+    return freshSession().then(function () { return api('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE', auth: true }); });
+  };
+
   function save(st) {
     if (!session) return;
     var datos = persistable(st);
@@ -429,8 +434,21 @@
         .then(function (ok) { try { if (ok) localStorage.setItem('metodo-zil-push', '1'); } catch (e) { /* nada */ } return ok; });
     }).catch(function () { return false; });
   }
+  function isOff() { try { return localStorage.getItem('metodo-zil-notif-off') === '1'; } catch (e) { return false; } }
+  function rerender() { var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); }
+  window.zilNotifOff = function () {
+    try { localStorage.setItem('metodo-zil-notif-off', '1'); localStorage.removeItem('metodo-zil-push'); } catch (e) { /* nada */ }
+    swReady.then(function (reg) { return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+      if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return window.zilDeleteSub ? window.zilDeleteSub(ep) : null; });
+    }).catch(function () { /* nada */ });
+    toast('Notificaciones desactivadas.'); rerender();
+  };
+  window.zilNotifOn = function () {
+    try { localStorage.removeItem('metodo-zil-notif-off'); } catch (e) { /* nada */ }
+    window.zilAskNotif(); rerender();
+  };
   window.zilPushOn = function () { try { return localStorage.getItem('metodo-zil-push') === '1'; } catch (e) { return false; } };
-  setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') subscribe(); }, 4000);
+  setTimeout(function () { if (!isOff() && 'Notification' in window && Notification.permission === 'granted') subscribe(); }, 4000);
   window.zilAskNotif = function () {
     if (!('Notification' in window)) { window.alert('Este navegador no permite notificaciones. En iPhone, primero agrega la app a tu pantalla de inicio.'); return; }
     if (Notification.permission === 'granted') { subscribe(); toast('Las notificaciones ya están activadas.'); return; }
@@ -456,7 +474,7 @@
     if (r === 'mes') return d.getDate() === o.getDate(); if (r === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; }
   function when(min) { return min === 0 ? 'Ahora' : min < 60 ? 'En ' + min + ' minutos' : min < 1440 ? 'En ' + (min / 60) + (min === 60 ? ' hora' : ' horas') : min < 10080 ? 'En ' + (min / 1440) + (min === 1440 ? ' día' : ' días') : 'En 1 semana'; }
   function check() {
-    var me = window.__zilMe; if (!me || !me.state) return;
+    var me = window.__zilMe; if (!me || !me.state || isOff()) return;
     var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     Object.keys(EV).forEach(function (ok) {
