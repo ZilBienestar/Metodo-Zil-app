@@ -328,6 +328,20 @@ textarea,input{font-family:inherit}
           </div>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font-size: 17px; font-weight: 800; color: #24170F">Regla 50 · 30 · 20</span><span style="font-size: 12px; font-weight: 600; color: #8A7563">de lo que entró</span></span>
+          <sc-if value="{{ r5Empty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">Anota lo que te entra este mes (Ingreso) y aquí ves cuánto te toca para cada parte.</span></sc-if>
+          <sc-for list="{{ r5 }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 5px">
+              <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <span style="display: flex; align-items: center; gap: 8px"><span style="{{ r.dot }}"></span><span style="font-size: 15px; font-weight: 800; color: #24170F">{{ r.l }}</span></span>
+                <span style="font-size: 14px; font-weight: 700; color: #33241B">{{ r.usado }} <span style="font-weight: 600; color: #8A7563">de {{ r.meta }}</span></span>
+              </span>
+              <div style="height: 10px; border-radius: 999px; background: #EFE4D4; overflow: hidden"><div style="{{ r.bar }}"></div></div>
+              <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4">{{ r.nota }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-size: 17px; font-weight: 800; color: #24170F">Anotar</span>
           <div role="group" aria-label="Tipo" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #F7F0E6; border-radius: 999px; padding: 4px">
             <button type="button" onClick="{{ finSetG }}" aria-pressed="{{ finIsG }}" style="{{ finGStyle }}">Gasto</button>
@@ -1391,7 +1405,16 @@ class Component extends DCLogic {
     const pill = (on, col) => 'border: 0; border-radius: 999px; min-height: 40px; font-size: 15px; font-weight: 700; ' + (on ? 'background: ' + col + '; color: #FFFFFF;' : 'background: transparent; color: #6E5A4B;');
     const byCat = {}; finMes.filter((f) => f.tipo === 'g').forEach((f) => { byCat[f.cat || 'Otros'] = (byCat[f.cat || 'Otros'] || 0) + f.monto; });
     const catMax = Math.max(1, ...Object.values(byCat));
+    const R5 = [['Necesidades', 50, ['Casa', 'Comida', 'Transporte', 'Mi hijo', 'Salud'], '#6B7043', 'Casa, comida, transporte, tu hijo y salud'],
+      ['Gustos', 30, ['Personal', 'Otros'], '#C9973B', 'Personal y otros: salidas, ropa, antojos'],
+      ['Ahorro y deudas', 20, ['Ahorro', 'Deudas'], '#B5543A', 'Lo que guardas y lo que pagas de deudas']];
+    const r5 = R5.map(([l, pc, cats, col, desc]) => { const meta = finInT * pc / 100; const usado = finMes.filter((f) => f.tipo === 'g' && cats.indexOf(f.cat || 'Otros') >= 0).reduce((a, f) => a + f.monto, 0);
+      const pct = meta > 0 ? Math.min(100, Math.round(usado / meta * 100)) : 0; const over = usado > meta; const isAh = pc === 20;
+      return { l: l + ' · ' + pc + '%', meta: money(meta), usado: money(usado), dot: 'width: 12px; height: 12px; border-radius: 50%; background: ' + col,
+        bar: 'height: 100%; border-radius: 999px; background: ' + (over && !isAh ? '#A34A30' : col) + '; width: ' + pct + '%',
+        nota: desc + ' · ' + (isAh ? (usado >= meta ? '¡Lo lograste este mes!' : 'Te falta ' + money(meta - usado)) : (over ? 'Te pasaste por ' + money(usado - meta) : 'Te quedan ' + money(meta - usado))) }; });
     const finVals = {
+      r5: finInT > 0 ? r5 : [], r5Empty: !(finInT > 0),
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1) + (finD.getFullYear() !== NOW.getFullYear() ? ' ' + finD.getFullYear() : ''),
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1 }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1 }),
       finIn: money(finInT), finOut: money(finOutT), finBal: (finInT - finOutT < 0 ? '−' : '') + money(Math.abs(finInT - finOutT)),
