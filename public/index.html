@@ -578,9 +578,6 @@ button{-webkit-tap-highlight-color:transparent}
               <button type="button" onClick="{{ calNext }}" aria-label="Día siguiente" style="width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F3C46B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
             </sc-if>
             <button type="button" onClick="{{ calToday }}" style="border: 2px solid rgba(243,196,107,0.6); border-radius: 999px; background: transparent; color: #F3C46B; font-weight: 700; font-size: 14px; min-height: 42px; padding: 0 11px">Hoy</button>
-            <button type="button" onClick="{{ calNew }}" aria-label="Agregar algo al calendario" style="width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3C46B; display: flex; align-items: center; justify-content: center">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
-            </button>
           </div>
 
           <sc-if value="{{ calIsDay }}" hint-placeholder-val="{{ true }}">
