@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const AL_TXT: Record<number, string> = { 0: 'Ahora', 5: 'En 5 minutos', 30: 'En 30 minutos', 60: 'En 1 hora', 120: 'En 2 horas', 1440: 'Mañana', 2880: 'En 2 días', 10080: 'En 1 semana' };
 
-type Ev = { id: string; h: number; m?: number; t: string; al?: number; rep?: string };
+type Ev = { id: string; h: number; m?: number; t: string; al?: number; al2?: number; rep?: string };
 
 function wall(now: Date, tz: string) {
   const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -50,8 +50,8 @@ Deno.serve(async (req) => {
     const EV: Record<string, Ev[]> = (row.datos && row.datos.ev) || {};
     const t0 = new Date(Math.floor(nowW / 86400000) * 86400000);
     const due: { key: string; title: string; body: string }[] = [];
-    for (const ok of Object.keys(EV)) for (const e of EV[ok] || []) {
-      if (typeof e.al !== 'number' || e.al < 0) continue;
+    for (const ok of Object.keys(EV)) for (const e0 of EV[ok] || []) for (const al of [e0.al, e0.al2]) {
+      if (typeof al !== 'number' || al < 0) continue; const e = { ...e0, al };
       for (let i = 0; i <= 8; i++) {
         const d = new Date(t0.getTime() + i * 86400000); if (!occurs(e, ok, d)) continue;
         const isStart = d.toISOString().slice(0, 10) === ok;

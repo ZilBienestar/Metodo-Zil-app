@@ -385,7 +385,7 @@ button{-webkit-tap-highlight-color:transparent}
               <div style="{{ g.grid }}">
                 <span style="{{ g.labStyle }}">{{ r.t }}</span>
                 <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
-                  <button type="button" onClick="{{ c.cycle }}" aria-label="{{ c.aria }}" style="{{ c.style }}">{{ c.cap }}
+                  <button type="button" onClick="{{ c.cycle }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.dis }}" style="{{ c.style }}">{{ c.cap }}<sc-if value="{{ c.lockd }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #4A3226; border: 1.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
                     <sc-if value="{{ c.done }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
                     <sc-if value="{{ c.half }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"></path></svg></sc-if>
                     <sc-if value="{{ c.no }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
@@ -579,6 +579,12 @@ button{-webkit-tap-highlight-color:transparent}
               <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Alerta</label>
               <select onChange="{{ calFormAl }}" aria-label="Alerta" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
                 <sc-for list="{{ calAlerts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">2ª alerta</label>
+              <select onChange="{{ calFormAl2 }}" aria-label="Segunda alerta" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
+                <sc-for list="{{ calAlerts2 }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
               </select>
             </div>
             <div style="display: flex; gap: 8px; align-items: center">
@@ -1621,8 +1627,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     Object.keys(EV).forEach(function (ok) {
-      (EV[ok] || []).forEach(function (e) {
-        if (typeof e.al !== 'number' || e.al < 0) return;
+      (EV[ok] || []).forEach(function (e0) { [e0.al, e0.al2].forEach(function (al) {
+        if (typeof al !== 'number' || al < 0) return; var e = Object.assign({}, e0, { al: al });
         for (var i = 0; i <= 8; i++) {
           var d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i); if (!occurs(e, ok, d)) continue;
           var hours = e.rep === 'hora' ? Array.from({ length: 24 }, function (_, h) { return h; }).filter(function (h) { return dk(d) !== ok || h >= e.h; }) : [e.h];
@@ -1632,7 +1638,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
             if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })); }
           });
         }
-      });
+      }); });
     });
     if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
@@ -1865,7 +1871,7 @@ class Component extends DCLogic {
         const st = new Date(YR, SEL_M, 1 - ((f.getDay() + 6) % 7)); const td = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
         for (let k = 0; st <= last; k++) { const en = new Date(st.getFullYear(), st.getMonth(), st.getDate() + 6);
           const a = Math.max(1, st.getMonth() === SEL_M ? st.getDate() : 1), b = en.getMonth() === SEL_M ? en.getDate() : last.getDate();
-          out.push({ l: 'S' + (k + 1), n: a + '–' + b, full: 'semana ' + (k + 1) + ' (' + a + ' al ' + b + ' de ' + MESES[SEL_M] + ')', cur: td >= st && td <= en, key: ((kk) => (id) => 'mes-' + SEL_MK + ':' + id + '-w' + kk)(k) });
+          out.push({ past: en < td, fut: st > td, l: 'S' + (k + 1), n: a + '–' + b, full: 'semana ' + (k + 1) + ' (' + a + ' al ' + b + ' de ' + MESES[SEL_M] + ')', cur: td >= st && td <= en, key: ((kk) => (id) => 'mes-' + SEL_MK + ':' + id + '-w' + kk)(k) });
           st.setDate(st.getDate() + 7); }
         return out; })()
     };
@@ -1897,12 +1903,13 @@ class Component extends DCLogic {
         cells: COLS_OF[gk].map((c) => {
           const key = c.key(rw.id); const st = s.tbl[key] || 0; const isM = gk === 'm';
           if (gk === 'd' && c.cur && st === 1) doneToday++;
-          return { done: st === 1, half: st === 2, no: st === 3, cap: '',
-            aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar'),
-            cycle: () => { const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
-            style: 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
-              + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
-              + ''
+          const lockd = isM && !!(c.past || c.fut);
+          return { done: st === 1, half: st === 2, no: st === 3, cap: '', lockd: lockd, dis: lockd ? 'true' : 'false',
+            aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar') + (lockd ? (c.past ? ', ya pasó, cerrada' : ', todavía no llega, cerrada') : ''),
+            cycle: () => { if (lockd) return; const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
+            style: 'position: relative; aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
+              + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : lockd && c.past ? 'border: 0; background: #B29985; color: #FFFFFF;' : lockd ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
+              + (lockd ? ' cursor: default;' : '')
               + (c.cur ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;' : '') };
         }) })) }));
 
@@ -2076,7 +2083,7 @@ class Component extends DCLogic {
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
     const calSet = (o) => set(Object.assign({ calJump: true }, o));
-    const openForm = (date, h, m, id, t, al, rp) => set({ calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, rep: rp || 'no' } });
+    const openForm = (date, h, m, id, t, al, rp, al2) => set({ calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
     const dayOrder = (k) => { const o = {}; evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e, i) => { o[e.id] = EVC[i % EVC.length]; }); return o; };
@@ -2103,8 +2110,8 @@ class Component extends DCLogic {
           doneAria: e.t + (dn === 1 ? ': completado. Toca para marcar no completado' : dn === 2 ? ': no completado. Toca para quitar la marca' : ': toca para marcar completado'),
           doneGo: (ev) => { ev.stopPropagation(); const all = Object.assign({}, me.state.evDone || {}); const nx = ((all[dkk] || 0) + 1) % 3; if (nx) all[dkk] = nx; else delete all[dkk]; set({ evDone: all }); },
           doneStyle: 'flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; margin-top: 3px; ' + (dn === 1 ? 'border: 0; background: #6B7043;' : dn === 2 ? 'border: 0; background: #A34A30;' : 'border: 2px solid #C9B49B; background: #FFFFFF;'),
-          t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + (e.al >= 0 ? ' · alerta' : ''), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
-          open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep); },
+          t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + (e.al >= 0 || e.al2 >= 0 ? ' · alerta' : ''), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
+          open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2); },
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
@@ -2135,10 +2142,10 @@ class Component extends DCLogic {
     const NP = (typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : 'none';
     const recList = [];
     for (let i = 0; i <= 7; i++) { const d = addD(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()), i); const k = dk(d);
-      evOn(k).filter((e) => typeof e.al === 'number' && e.al >= 0).sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
+      evOn(k).filter((e) => (typeof e.al === 'number' && e.al >= 0) || (typeof e.al2 === 'number' && e.al2 >= 0)).sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), e.h, e.m || 0); if (i === 0 && at < NOW && e.rep !== 'hora') return;
         recList.push({ t: e.t, when: (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DLONG[wdi(d)] + ' ' + d.getDate()) + ', ' + hLab(e.h, e.m),
-          extra: 'Alerta: ' + AL_OPTS.find((o) => o[0] === e.al)[1].toLowerCase() + (REP_TXT[e.rep] || ''),
+          extra: 'Alerta: ' + [e.al, e.al2].filter((x) => typeof x === 'number' && x >= 0).map((x) => AL_OPTS.find((o) => o[0] === x)[1].toLowerCase()).join(' y ') + (REP_TXT[e.rep] || ''),
           go: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: k, calForm: null, calJump: true }) }); }); }
     const notifVals = {
       notifState: NP === 'granted' ? 'Activadas' : NP === 'denied' ? 'Bloqueadas' : NP === 'none' ? 'No disponibles aquí' : 'Apagadas',
@@ -2173,14 +2180,16 @@ class Component extends DCLogic {
       calHours: Array.from({ length: 24 }, (_, h) => ({ v: h, l: hLab(h, 0), sel: cf && cf.h === h ? 'selected' : false })),
       calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => ({ v: m, l: ':' + String(m).padStart(2, '0'), sel: cf && (cf.m || 0) === m ? 'selected' : false })),
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
+      calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
+      calAlerts2: AL_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
       calFormRep: (e) => set({ calForm: Object.assign({}, me.state.calForm, { rep: e.target.value }) }),
       calAlerts: AL_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al === 'number' ? cf.al : -1) === o[0] ? 'selected' : false })),
       calReps: REP_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (cf.rep || 'no') === o[0] ? 'selected' : false })),
       calCancel: () => set({ calForm: null }),
       calSave: () => { const f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
         const all = Object.assign({}, me.state.ev || {}); const list = (all[f.date] || []).filter((e) => e.id !== f.id);
-        const al = (typeof f.al === 'number') ? f.al : -1; list.push({ id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, rep: f.rep || 'no' }); all[f.date] = list;
-        if (al >= 0 && window.zilAskNotif) window.zilAskNotif();
+        const al = (typeof f.al === 'number') ? f.al : -1; const al2 = (typeof f.al2 === 'number') ? f.al2 : -1; list.push({ id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, al2: al2, rep: f.rep || 'no' }); all[f.date] = list;
+        if ((al >= 0 || al2 >= 0) && window.zilAskNotif) window.zilAskNotif();
         set({ ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false }); },
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
         const all = Object.assign({}, me.state.ev || {}); all[f.date] = (all[f.date] || []).filter((e) => e.id !== f.id); if (!all[f.date].length) delete all[f.date]; set({ ev: all, calForm: null }); }

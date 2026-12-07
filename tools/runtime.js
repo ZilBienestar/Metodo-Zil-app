@@ -449,8 +449,8 @@
     var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     Object.keys(EV).forEach(function (ok) {
-      (EV[ok] || []).forEach(function (e) {
-        if (typeof e.al !== 'number' || e.al < 0) return;
+      (EV[ok] || []).forEach(function (e0) { [e0.al, e0.al2].forEach(function (al) {
+        if (typeof al !== 'number' || al < 0) return; var e = Object.assign({}, e0, { al: al });
         for (var i = 0; i <= 8; i++) {
           var d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i); if (!occurs(e, ok, d)) continue;
           var hours = e.rep === 'hora' ? Array.from({ length: 24 }, function (_, h) { return h; }).filter(function (h) { return dk(d) !== ok || h >= e.h; }) : [e.h];
@@ -460,7 +460,7 @@
             if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })); }
           });
         }
-      });
+      }); });
     });
     if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
