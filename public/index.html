@@ -619,8 +619,12 @@ button{-webkit-tap-highlight-color:transparent}
           <div style="border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; color: #33241B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
             <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
             <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
+            <div style="display: flex; gap: 8px; align-items: center">
+              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Hora</span>
+              <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 12px; color: #33241B; display: flex; align-items: center; justify-content: space-between">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+            </div>
+            <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; flex-direction: column; gap: 6px">
-              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
               <div style="position: relative; border-radius: 18px; background: #F7F0E6; padding: 0 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px">
                 <span aria-hidden="true" style="position: absolute; left: 8px; right: 8px; top: 80px; height: 40px; border-radius: 12px; background: #E8D8C2"></span>
                 <div data-wheel="h" role="listbox" aria-label="Hora" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
@@ -634,6 +638,8 @@ button{-webkit-tap-highlight-color:transparent}
                 </div>
               </div>
             </div>
+              <button type="button" onClick="{{ calWheelToggle }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #4A3226; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px">Listo</button>
+            </sc-if>
             <div style="display: flex; gap: 8px; align-items: center">
               <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Alerta</label>
               <select onChange="{{ calFormAl }}" aria-label="Alerta" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
@@ -1241,7 +1247,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2194,7 +2200,7 @@ class Component extends DCLogic {
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
     const calSet = (o) => set(Object.assign({ calJump: true }, o));
-    const openForm = (date, h, m, id, t, al, rp, al2) => set({ calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
+    const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
     const dayOrder = (k) => { const o = {}; evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e, i) => { o[e.id] = EVC[i % EVC.length]; }); return o; };
@@ -2290,6 +2296,10 @@ class Component extends DCLogic {
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calHours: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => { const pm = !!(cf && cf.h >= 12); const on = !!(cf && cf.h % 12 === h12 % 12); return { l: String(h12), selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (h12 % 12) + (f.h >= 12 ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => { const on = !!(cf && (cf.m || 0) === m); return { l: String(m).padStart(2, '0'), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { m: m }) }), style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
+      calWheelOpen: !!s.calWheel, calWheelOpenA: s.calWheel ? 'true' : 'false',
+      calWheelToggle: () => set({ calWheel: !me.state.calWheel }),
+      calWheelChev: s.calWheel ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      calTimeTxt: cf ? hLab(cf.h, cf.m || 0) : '', calTimeAria: cf ? 'Hora: ' + hLab(cf.h, cf.m || 0) + '. Toca para cambiarla' : 'Hora',
       calAmPm: [['a. m.', false], ['p. m.', true]].map(([l, pm]) => { const on = !!(cf && (cf.h >= 12) === pm); return { l: l, selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (f.h % 12) + (pm ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
       calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
