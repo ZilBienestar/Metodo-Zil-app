@@ -483,6 +483,85 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onFinanzas }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #C0632A">finanzas</span></h1>
+        <div style="border-radius: 24px; background: #4A3226; color: #FBF6EE; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; font-weight: 700; color: #E8D6BF">Mi dinero</span>
+          <span style="{{ finCashStyle }}">{{ finCash }}</span>
+          <span style="font-size: 13px; color: #E8D6BF; line-height: 1.4">{{ finCashNote }}</span>
+        </div>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 17px; font-weight: 800; color: #24170F">Mis cuentas</span>
+            <button type="button" onClick="{{ finAcctNew }}" style="border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; border: 2px dashed #C9973B; background: #FFF8EA; color: #7A5A12; font-family: inherit">+ Agregar cuenta</button>
+          </div>
+          <sc-if value="{{ finNoAccts }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">Agrega tus cuentas de banco, de ahorros y tus tarjetas de crédito con lo que tienen hoy. Así ves cuánto tienes y dónde.</span></sc-if>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <sc-for list="{{ finAccts }}" as="a" hint-placeholder-count="4">
+              <button type="button" onClick="{{ a.go }}" aria-label="{{ a.aria }}" style="{{ a.style }}">
+                <span style="display: flex; align-items: center; gap: 6px; width: 100%"><span aria-hidden="true" style="font-size: 18px">{{ a.e }}</span><span style="font-size: 14px; font-weight: 800; color: #24170F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ a.name }}</span></span>
+                <span style="{{ a.vStyle }}">{{ a.v }}</span>
+                <span style="font-size: 11px; font-weight: 700; color: #6E5A4B">{{ a.tipoL }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ finAcctEditing }}" hint-placeholder-val="{{ false }}">
+            <div style="border-radius: 16px; background: #FFF8EA; border: 2px solid #F1D48E; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 15px; font-weight: 800; color: #24170F">{{ finAeTitle }}</span>
+              <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">Nombre</span>
+              <input type="text" value="{{ finAeName }}" onChange="{{ finAeNameIn }}" aria-label="Nombre de la cuenta" placeholder="Ej: Chime Checking" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
+              <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">Tipo</span>
+              <select onChange="{{ finAeTipoIn }}" aria-label="Tipo de cuenta" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
+                <sc-for list="{{ finAeTipos }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+              </select>
+              <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ finAeSaldoL }}</span>
+              <input type="text" inputmode="decimal" value="{{ finAeSaldo }}" onChange="{{ finAeSaldoIn }}" aria-label="{{ finAeSaldoL }}" placeholder="Ej: 350.75" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
+              <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">Es tu punto de partida. Desde ahí la app suma y resta sola, y el saldo pasa al mes siguiente.</span>
+              <sc-if value="{{ finAeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ finAeErr }}</span></sc-if>
+              <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+                <sc-if value="{{ finAeCanDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finAeDel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; color: #A34A30; margin-right: auto">Eliminar</button></sc-if>
+                <button type="button" onClick="{{ finAeCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
+                <button type="button" onClick="{{ finAeSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Guardar</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ finCanTr }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ finTrToggle }}" aria-expanded="{{ finTrOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #F7F0E6; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">⇄ Transferir entre mis cuentas</button>
+          </sc-if>
+          <sc-if value="{{ finTrOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="border-radius: 16px; background: #F7F0E6; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 15px; font-weight: 800; color: #24170F">Transferencia entre mis cuentas</span>
+              <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -6px">Se resta de una y se suma a la otra. Tu total no cambia: solo la comisión cuenta como gasto. Para pagar una tarjeta, escoge la tarjeta en "A".</span>
+              <input type="text" inputmode="decimal" value="{{ finTrMonto }}" onChange="{{ finTrMontoIn }}" aria-label="Cuánto pasaste" placeholder="¿Cuánto? Ej: 135" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+              <div style="display: flex; gap: 8px; align-items: center">
+                <span style="font-size: 13px; font-weight: 700; color: #6E5A4B; width: 24px">De</span>
+                <select onChange="{{ finTrFromIn }}" aria-label="De qué cuenta" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit"><sc-for list="{{ finTrFromOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center">
+                <span style="font-size: 13px; font-weight: 700; color: #6E5A4B; width: 24px">A</span>
+                <select onChange="{{ finTrToIn }}" aria-label="A qué cuenta" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit"><sc-for list="{{ finTrToOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <input type="date" value="{{ finTrFecha }}" onChange="{{ finTrFechaIn }}" aria-label="Fecha" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit">
+                <input type="text" inputmode="decimal" value="{{ finTrFee }}" onChange="{{ finTrFeeIn }}" aria-label="Comisión" placeholder="Comisión (si hubo)" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit">
+              </div>
+              <sc-if value="{{ finTrErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ finTrErr }}</span></sc-if>
+              <div style="display: flex; gap: 8px; justify-content: flex-end">
+                <button type="button" onClick="{{ finTrToggle }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
+                <button type="button" onClick="{{ finTrSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Guardar</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ finHasTrs }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; font-weight: 800; color: #24170F; margin-top: 2px">Transferencias de {{ finMesLow }}</span>
+            <sc-for list="{{ finTrs }}" as="t" hint-placeholder-count="2">
+              <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #EFE4D4; padding: 4px 0 8px">
+                <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #EFE4D4; display: flex; align-items: center; justify-content: center; font-size: 18px">⇄</span>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ t.l }}</span><span style="font-size: 12px; color: #8A7563">{{ t.meta }}</span></span>
+                <span style="flex: 0 0 auto; font-size: 15px; font-weight: 800; color: #4A3226">{{ t.v }}</span>
+                <button type="button" onClick="{{ t.del }}" aria-label="{{ t.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+        </div>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
           <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
@@ -575,6 +654,11 @@ button{-webkit-tap-highlight-color:transparent}
               <sc-for list="{{ finCatOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
             </select>
           </div>
+          <sc-if value="{{ finHasAccts }}" hint-placeholder-val="{{ false }}">
+            <select onChange="{{ finAcctSelIn }}" aria-label="Cuenta" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+              <sc-for list="{{ finAcctOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+            </select>
+          </sc-if>
           <sc-if value="{{ finDelOpen }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 16px; background: #FDF0EC; border: 2px solid #EFBCA9; padding: 12px; display: flex; flex-direction: column; gap: 8px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Eliminar categorías</span>
@@ -644,6 +728,11 @@ button{-webkit-tap-highlight-color:transparent}
                       <sc-for list="{{ f.edCatOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
                     </select>
                   </div>
+                  <sc-if value="{{ finHasAccts }}" hint-placeholder-val="{{ false }}">
+                    <select onChange="{{ f.edAcctIn }}" aria-label="Cuenta" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+                      <sc-for list="{{ f.edAcctOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                    </select>
+                  </sc-if>
                   <div style="display: flex; gap: 8px; justify-content: flex-end">
                     <button type="button" onClick="{{ f.edCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px">Cancelar</button>
                     <button type="button" onClick="{{ f.edSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px">Guardar</button>
@@ -1373,7 +1462,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2233,8 +2322,8 @@ class Component extends DCLogic {
       i: { l: 'Income', e: '💰', col: '#5A6036', tint: '#C9D2A4', lista: 'Lista de income', nuevo: 'Nuevo income', ph: '¿De dónde? Ej: Mi trabajo',
         cats: [['Trabajo', '💼'], ['Extra', '✨'], ['Regalo', '🎁'], ['Otros', '💵']] },
       g: { l: 'Gastos', e: '🛍️', col: '#A34A30', tint: '#EFBCA9', lista: 'Lista de gastos', nuevo: 'Nuevo gasto', ph: '¿En qué? Ej: Supermercado',
-        cats: [['Casa', '🏠'], ['Comida', '🥑'], ['Transporte', '🚗'], ['Mi hijo', '🧒'], ['Salud', '💊'], ['Personal', '💅'], ['Ocio', '🎉'], ['Otros', '📦']] },
-      v: { l: 'Investing', e: '🐷', col: '#8A6418', tint: '#F1D48E', lista: 'Lista de investing', nuevo: 'Anotar ahorro', ph: '¿Para qué? Ej: Fondo de emergencia',
+        cats: [['Casa', '🏠'], ['Comida', '🥑'], ['Transporte', '🚗'], ['Mi hijo', '🧒'], ['Salud', '💊'], ['Personal', '💅'], ['Ocio', '🎉'], ['Comisión', '🧾'], ['Otros', '📦']] },
+      v: { l: 'Ahorros', e: '🐷', col: '#8A6418', tint: '#F1D48E', lista: 'Lista de ahorros', nuevo: 'Anotar ahorro', ph: '¿Para qué? Ej: Fondo de emergencia',
         cats: [['Ahorro', '🐷'], ['Emergencias', '🆘'], ['Inversión', '📈'], ['Retiro', '🏦']],
         modes: [['ya', 'Ya tengo', 'Lo que ya tenías ahorrado. No toca tu Income.'], ['guarde', 'Guardé', 'Lo que apartas de tu Income para ahorrar. Sigue siendo tuyo.']] },
       d: { l: 'Debt', e: '🌱', col: '#6B4A33', tint: '#D9BFA6', lista: 'Lista de deudas', nuevo: 'Anotar deuda', ph: '¿Cuál deuda? Ej: Visa',
@@ -2263,7 +2352,7 @@ class Component extends DCLogic {
     const pagoTot = sum(hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
     const faltaTot = Math.max(0, debeTot - pagoTot);
     const base = Math.max(inT, gT + vGu + dPa);
-    const segs = [['Income', Math.max(0, libre), FTY.i.tint, 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Investing', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
+    const segs = [['Income', Math.max(0, libre), FTY.i.tint, 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
     let acc = 0; const stops = [];
     segs.forEach(([l, v, c]) => { if (!(base > 0) || !(v > 0)) return; const a = acc; acc += v / base * 100; stops.push(c + ' ' + a.toFixed(2) + '% ' + acc.toFixed(2) + '%'); });
     const pctOf = (v) => base > 0 ? Math.round(v / base * 100) + '%' : '0%';
@@ -2289,8 +2378,80 @@ class Component extends DCLogic {
     const EMOJIS = ['🏍️', '✈️', '🎓', '📱', '🐶', '👗', '💄', '⛽', '🏥', '🛒', '🍔', '💡', '🧾', '🏖️', '💍', '🎮'];
     const newEmoji = s.inputs['in-fin-emoji'] || '';
     const defFecha = (s.finOff || 0) === 0 ? dk(NOW) : finMK + '-01';
+    // ---------- cuentas ----------
+    const ACCTS = s.finAccts || [];
+    const ATIP = { banco: ['🏦', 'Banco'], ahorro: ['🐷', 'Ahorros'], credito: ['💳', 'Tarjeta de crédito'] };
+    const acctName = (id) => { const a = ACCTS.find((x) => x.id === id); return a ? a.name : ''; };
+    const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
+      FIN.forEach((f) => { const fk = f.fecha || ''; if (fk < desde || fk > hastaK) return; let d = 0;
+        if (f.tipo === 't') { if (f.from === a.id) d -= f.monto; if (f.to === a.id) d += f.monto; }
+        else if (f.acct === a.id) { if (f.tipo === 'i') d += f.monto; else if (takesIncome(f)) d -= f.monto; }
+        b += cr ? -d : d; });
+      return Math.round(b * 100) / 100; };
+    const TODAYK = dk(NOW);
+    const acctBal = {}; ACCTS.forEach((a) => { acctBal[a.id] = balOf(a, TODAYK); });
+    const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
+    const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
+    const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
+    const AE = s.finAcctEdit || null;
+    const TR = s.finTr || null;
+    const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: ATIP[a.tipo][0] + ' ' + a.name, sel: a.id === sel })));
+    const trsMes = finMes.filter((f) => f.tipo === 't');
     const finVals = {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
+      finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
+      finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
+      finNoAccts: !ACCTS.length, finHasAccts: ACCTS.length > 0, finCanTr: ACCTS.length >= 2 && !TR, finMesLow: MESES[finD.getMonth()],
+      finAccts: ACCTS.map((a) => { const b = acctBal[a.id]; const cr = a.tipo === 'credito';
+        return { e: ATIP[a.tipo][0], name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
+          vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
+          aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
+          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, inicial: String(a.inicial || 0) }, finAeErr: false }),
+          style: 'border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
+      finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', inicial: '' }, finAeErr: false, finTr: null }),
+      finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
+      finAeName: AE ? AE.name : '', finAeNameIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { name: e.target.value }) }),
+      finAeTipos: [['banco', 'Cuenta de banco (checking)'], ['ahorro', 'Cuenta de ahorros (savings)'], ['credito', 'Tarjeta de crédito']].map(([v, l]) => ({ v: v, l: l, sel: !!AE && AE.tipo === v })),
+      finAeTipoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: e.target.value }) }),
+      finAeSaldoL: AE && AE.tipo === 'credito' ? (AE.id ? '¿Cuánto debías al agregarla?' : '¿Cuánto debes hoy en esta tarjeta?') : (AE && AE.id ? '¿Cuánto tenías al agregarla?' : '¿Cuánto tienes hoy en esta cuenta?'),
+      finAeSaldo: AE ? AE.inicial : '', finAeSaldoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { inicial: e.target.value }) }),
+      finAeErr: s.finAeErr || false, finAeCanDel: !!(AE && AE.id),
+      finAeCancel: () => set({ finAcctEdit: null, finAeErr: false }),
+      finAeSave: () => { const e = me.state.finAcctEdit; const name = String(e.name || '').trim(); const raw = String(e.inicial || '').trim(); const n = raw === '' ? 0 : parseM(raw);
+        if (!name) { set({ finAeErr: 'Escribe el nombre, por ejemplo Chime Checking' }); return; }
+        if (isNaN(n)) { set({ finAeErr: 'Escribe el saldo con números, por ejemplo 350.75' }); return; }
+        const L = (me.state.finAccts || []).slice();
+        if (e.id) { const k = L.findIndex((x) => x.id === e.id); if (k >= 0) L[k] = Object.assign({}, L[k], { name: name, tipo: e.tipo, inicial: Math.round(n * 100) / 100 }); }
+        else L.push({ id: 'a' + Date.now().toString(36), name: name, tipo: e.tipo, inicial: Math.round(n * 100) / 100, desde: dk(new Date()) });
+        set({ finAccts: L, finAcctEdit: null, finAeErr: false }); },
+      finAeDel: () => { const e = me.state.finAcctEdit; if (!window.confirm('¿Eliminar la cuenta "' + e.name + '"? Lo que anotaste se queda, pero ya no se suma a ninguna cuenta.')) return;
+        set({ finAccts: (me.state.finAccts || []).filter((x) => x.id !== e.id), finAcctEdit: null }); },
+      finTrOpen: !!TR, finTrOpenA: TR ? 'true' : 'false',
+      finTrToggle: () => set({ finTr: me.state.finTr ? null : { monto: '', from: (ACCTS.find((a) => a.tipo !== 'credito') || ACCTS[0] || {}).id || '', to: '', fee: '', fecha: dk(new Date()) }, finTrErr: false, finAcctEdit: null }),
+      finTrMonto: TR ? TR.monto : '', finTrMontoIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { monto: e.target.value }) }),
+      finTrFee: TR ? TR.fee : '', finTrFeeIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { fee: e.target.value }) }),
+      finTrFecha: TR ? TR.fecha : '', finTrFechaIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { fecha: e.target.value }) }),
+      finTrFromOpts: TR ? acctOpts(TR.from, 'Escoge la cuenta') : [], finTrFromIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { from: e.target.value }) }),
+      finTrToOpts: TR ? acctOpts(TR.to, 'Escoge la cuenta') : [], finTrToIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { to: e.target.value }) }),
+      finTrErr: s.finTrErr || false,
+      finTrSave: () => { const t = me.state.finTr; const n = parseM(t.monto); const fee = String(t.fee || '').trim() ? parseM(t.fee) : 0;
+        if (!(n > 0)) { set({ finTrErr: 'Escribe cuánto pasaste, por ejemplo 135' }); return; }
+        if (!t.from || !t.to) { set({ finTrErr: 'Escoge de qué cuenta sale y a cuál llega' }); return; }
+        if (t.from === t.to) { set({ finTrErr: 'Escoge dos cuentas diferentes' }); return; }
+        if (isNaN(fee) || fee < 0) { set({ finTrErr: 'Escribe la comisión con números, por ejemplo 2.36' }); return; }
+        const fecha = /^\d{4}-\d{2}-\d{2}$/.test(t.fecha || '') ? t.fecha : dk(new Date());
+        const id = 't' + Date.now().toString(36); const toCr = (ACCTS.find((a) => a.id === t.to) || {}).tipo === 'credito';
+        const items = [{ id: id, tipo: 't', monto: Math.round(n * 100) / 100, from: t.from, to: t.to, fecha: fecha, desc: toCr ? 'Pago de tarjeta' : 'Transferencia' }];
+        if (fee > 0) items.push({ id: id + 'c', tipo: 'g', monto: Math.round(fee * 100) / 100, desc: 'Comisión de transferencia', cat: 'Comisión', acct: t.from, fecha: fecha, tf: id });
+        set({ fin: items.concat(me.state.fin || []), finTr: null, finTrErr: false }); },
+      finHasTrs: trsMes.length > 0,
+      finTrs: trsMes.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).map((t) => { const fee = FIN.find((f) => f.tf === t.id); const fp = t.fecha.split('-');
+        return { l: (acctName(t.from) || '¿?') + ' → ' + (acctName(t.to) || '¿?'), v: money(t.monto), meta: (t.desc || 'Transferencia') + ' · ' + (+fp[2]) + '/' + (+fp[1]) + (fee ? ' · comisión ' + money(fee.monto) : ''),
+          delAria: 'Borrar transferencia de ' + money(t.monto),
+          del: () => { if (!window.confirm('¿Borrar esta transferencia de ' + money(t.monto) + '?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== t.id && x.tf !== t.id) }); } }; }),
+      finAcctOpts: acctOpts(ACCTS.some((a) => a.id === s.finAcctSel) ? s.finAcctSel : '', 'Sin cuenta'),
+      finAcctSelIn: (e) => set({ finAcctSel: e.target.value }),
+
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
@@ -2299,16 +2460,16 @@ class Component extends DCLogic {
       finAvail: signed(libre), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (libre < 0 ? '#A34A30' : '#4F6B2A'),
       finNoIncome: !(inT > 0),
       finLegend: segs.map(([l, v, c, w]) => ({ l: l, pct: pctOf(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
-      finCards: FKEYS.map((k) => { const big = k === 'i' ? signed(libre) : k === 'g' ? money(gT) : k === 'v' ? money(ahorroTot) : money(faltaTot);
-        const n = k === 'i' ? 'de ' + money(inT) + ' que entraron' : k === 'g' ? 'Lo que gastaste' : k === 'v' ? 'Tu ahorro' : (pagoTot > 0 ? 'Lo que debes · pagaste ' + money(pagoTot) : 'Lo que debes');
+      finCards: FKEYS.map((k) => { const big = k === 'i' ? signed(libre) : k === 'g' ? money(gT) : k === 'v' ? money(ahorroTot + savT) : money(faltaTot + credT);
+        const n = k === 'i' ? 'de ' + money(inT) + ' que entraron' : k === 'g' ? 'Lo que gastaste' : k === 'v' ? (savT ? 'Tu ahorro + cuentas de ahorros' : 'Tu ahorro') : (credT > 0 ? 'Deudas + tarjetas' : pagoTot > 0 ? 'Lo que debes · pagaste ' + money(pagoTot) : 'Lo que debes');
         return { l: FTY[k].l, e: FTY[k].e, v: big, n: n, aria: FTY[k].l + ': ' + big + ', ' + n + '. Abrir', go: openT(k),
           vStyle: 'font-size: 20px; font-weight: 800; color: ' + (k === 'i' && libre < 0 ? '#A34A30' : '#24170F'),
           style: 'border: 0; border-radius: 22px; padding: 14px; min-height: 120px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; text-align: left; font-family: inherit; background: ' + FTY[k].tint + '; box-shadow: 0 4px 14px rgba(51,36,27,0.06)' }; }),
       finTabs: FKEYS.map((k) => ({ l: FTY[k].l, e: FTY[k].e, on: k === FT ? 'true' : 'false', go: () => set({ finTipo: k, finCat: '', finErr: false, finAddOpen: false, finDelOpen: false, finEdit: null }),
         style: 'border: 0; border-radius: 999px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; ' + (k === FT ? 'background: ' + FTY[k].tint + '; color: #24170F;' : 'background: transparent; color: #8A7563;') })),
       finDetTitle: FT === 'i' ? 'Te queda en ' + MESES[finD.getMonth()] : FT === 'g' ? 'Lo que gastaste en ' + MESES[finD.getMonth()] : FT === 'v' ? 'Tu ahorro' : 'Lo que debes',
-      finDetTotal: FT === 'i' ? signed(libre) : FT === 'g' ? money(gT) : FT === 'v' ? money(ahorroTot) : money(faltaTot),
-      finDetSub: FT === 'i' ? 'Entraron ' + money(inT) + ' · salieron ' + money(gT + vGu + dPa) : FT === 'g' ? '' : FT === 'v' ? 'Este mes guardaste ' + money(vGu) : 'Ya pagaste ' + money(pagoTot) + ' de ' + money(debeTot),
+      finDetTotal: FT === 'i' ? signed(libre) : FT === 'g' ? money(gT) : FT === 'v' ? money(ahorroTot + savT) : money(faltaTot + credT),
+      finDetSub: FT === 'i' ? 'Entraron ' + money(inT) + ' · salieron ' + money(gT + vGu + dPa) : FT === 'g' ? '' : FT === 'v' ? 'Este mes guardaste ' + money(vGu) + (savT ? ' · en cuentas de ahorros ' + money(savT) : '') : (credT > 0 ? 'Tarjetas ' + money(credT) + ' · otras deudas ' + money(faltaTot) : 'Ya pagaste ' + money(pagoTot) + ' de ' + money(debeTot)),
       finDetTotalStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 44px; line-height: 1.1; color: " + (FT === 'i' && libre < 0 ? '#A34A30' : TY.col),
       finIsDebt: FT === 'd',
       finDetHasBars: Object.keys(byCat).length > 0,
@@ -2355,6 +2516,7 @@ class Component extends DCLogic {
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(st.inputs['in-fin-fecha'] || '') ? st.inputs['in-fin-fecha'] : (sameMonth ? dk(new Date()) : finMK + '-01');
         const item = { id: 'f' + Date.now().toString(36), tipo: t, monto: Math.round(n * 100) / 100, desc: String(st.inputs['in-fin-desc'] || '').trim() || FCAT || FTY[t].l, cat: FCAT || 'Otros', fecha: fecha };
         if (MODE) item.mov = MODE;
+        if ((st.finAccts || []).some((a) => a.id === st.finAcctSel)) item.acct = st.finAcctSel;
         const I = Object.assign({}, st.inputs); I['in-fin-monto'] = ''; I['in-fin-desc'] = ''; I['in-fin-fecha'] = '';
         set({ fin: [item].concat(st.fin || []), inputs: I, finErr: false, finCat: '' }); },
       finEmpty: listSrc.length === 0, finListHint: listSrc.length > 0,
@@ -2367,12 +2529,13 @@ class Component extends DCLogic {
         const updEd = (k) => (e) => { const o = Object.assign({}, me.state.finEdit); o[k] = e.target.value; set({ finEdit: o }); };
         return {
           e: catEmoji(f.tipo, f.cat || 'Otros'), eStyle: 'flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: ' + (inInc ? ROWC[2] : mv === 'pague' ? PAID : ft.tint) + '; display: flex; align-items: center; justify-content: center; font-size: 20px',
-          cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
+          cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '') + (f.acct && acctName(f.acct) ? ' · ' + acctName(f.acct) : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
           amt: (f.tipo === 'i' ? '+' : out ? '−' : '') + money(f.monto), amtStyle: 'font-size: 16px; font-weight: 800; color: ' + amtCol,
           rowStyle: 'border-bottom: 1px solid #EFE4D4; padding: 6px 8px 8px; margin: 0 -8px; border-radius: 14px; ' + (editing ? 'background: #FFF8EA;' : inInc ? 'background: ' + ROWC[0] + '; margin-bottom: 6px;' : ''),
           notEditing: !editing, editing: editing, tipoL: ft.l,
           editAria: 'Editar ' + f.desc + ', ' + money(f.monto),
-          edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros', mov: mv, fecha: f.fecha || dk(NOW) } }),
+          edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros', mov: mv, fecha: f.fecha || dk(NOW), acct: f.acct || '' } }),
+          edAcctOpts: editing ? acctOpts(ED.acct || '', 'Sin cuenta') : [], edAcctIn: updEd('acct'),
           edHasModes: editing && !!ft.modes,
           edModes: editing && ft.modes ? ft.modes.map((m) => { const on = (ED.mov || mv) === m[0]; const good = m[0] === 'pague' || m[0] === 'ya' || m[0] === 'guarde';
             const c = m[0] === 'debo' ? ['#F6D3C8', '#A34A30'] : m[0] === 'pague' ? [PAID, '#2F5A1B'] : ['#F1D48E', '#6B4A12'];
@@ -2383,7 +2546,7 @@ class Component extends DCLogic {
           edCatSel: updEd('cat'), edFecha: editing ? (ED.fecha || '') : '', edFechaIn: updEd('fecha'),
           edCancel: () => set({ finEdit: null }),
           edSave: () => { const e = me.state.finEdit; const n = parseM(e.monto); if (!(n > 0)) { window.alert('Escribe cuánto fue, por ejemplo 25.50'); return; }
-            set({ fin: (me.state.fin || []).map((x) => x.id === f.id ? Object.assign({}, x, { monto: Math.round(n * 100) / 100, desc: String(e.desc || '').trim() || e.cat, cat: e.cat }, e.mov ? { mov: e.mov } : {}, /^\d{4}-\d{2}-\d{2}$/.test(e.fecha || '') ? { fecha: e.fecha } : {}) : x), finEdit: null }); },
+            set({ fin: (me.state.fin || []).map((x) => x.id === f.id ? Object.assign({}, x, { monto: Math.round(n * 100) / 100, desc: String(e.desc || '').trim() || e.cat, cat: e.cat }, e.mov ? { mov: e.mov } : {}, { acct: (me.state.finAccts || []).some((a) => a.id === e.acct) ? e.acct : undefined }, /^\d{4}-\d{2}-\d{2}$/.test(e.fecha || '') ? { fecha: e.fecha } : {}) : x), finEdit: null }); },
           delAria: 'Borrar ' + f.desc,
           del: () => { if (!window.confirm('¿Borrar "' + f.desc + '"?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== f.id), finEdit: null }); } }; })
     };
