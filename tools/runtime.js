@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -53,10 +53,31 @@
   function login(email, password) {
     return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } }).then(keepSession);
   }
-  function loadRemote() {
+  // Lo que está guardado en la nube y cuándo se guardó. syncedAt = la última versión de la nube que esta pantalla conoce.
+  var syncedAt = null, dirty = {}, baseFinIds = null;
+  function getRemote() {
     return freshSession().then(function () {
-      return api('/rest/v1/estados?select=datos&user_id=eq.' + session.user.id, { auth: true });
-    }).then(function (rows) { return rows && rows[0] ? rows[0].datos : null; });
+      return api('/rest/v1/estados?select=datos,actualizado&user_id=eq.' + session.user.id, { auth: true });
+    }).then(function (rows) { return rows && rows[0] ? rows[0] : null; });
+  }
+  function loadRemote() {
+    return getRemote().then(function (row) {
+      if (!row) { syncedAt = ''; return null; }
+      syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos); return row.datos;
+    });
+  }
+  function finIds(d) { var o = {}; ((d && d.fin) || []).forEach(function (f) { if (f && f.id) o[f.id] = 1; }); return o; }
+  // Junta lo de la nube con lo que cambió en ESTA pantalla, sin borrar lo que se anotó en otra.
+  function mergeInto(remote, mine) {
+    var out = Object.assign({}, remote || {});
+    Object.keys(dirty).forEach(function (k) {
+      if (k === 'fin') {
+        var mineFin = mine.fin || [], ids = finIds({ fin: mineFin }), base = baseFinIds || {};
+        var extra = ((remote && remote.fin) || []).filter(function (f) { return f && !ids[f.id] && !base[f.id]; });
+        out.fin = mineFin.concat(extra);
+      } else if (k in mine) out[k] = mine[k];
+    });
+    return out;
   }
   function pushRemote(datos) {
     return freshSession().then(function () {
@@ -80,8 +101,9 @@
     return freshSession().then(function () { return api('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE', auth: true }); });
   };
 
-  function save(st) {
+  function save(st, keys) {
     if (!session) return;
+    (keys || Object.keys(st)).forEach(function (k) { if (!SKIP[k]) dirty[k] = 1; });
     var datos = persistable(st);
     lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos));
     clearTimeout(saveTimer);
@@ -89,19 +111,43 @@
   }
   function flush() {
     if (!session || !comp) return;
+    if (!Object.keys(dirty).length) return;          // nada nuevo: no se toca la nube
     if (saving) { again = true; return; }
     saving = true;
-    pushRemote(persistable(comp.state)).then(function () { setStatus(''); }, function () { setStatus('Sin conexión: se guarda cuando vuelva el internet.'); })
-      .then(function () { saving = false; if (again) { again = false; flush(); } });
+    var sending = dirty; dirty = {};
+    getRemote().then(function (row) {
+      var mine = persistable(comp.state), datos = mine;
+      if (row && (syncedAt === null || (row.actualizado || '') !== syncedAt)) {
+        // Otra pantalla (u otro celular) guardó algo: se junta, no se pisa.
+        var keep = dirty; dirty = sending; datos = mergeInto(row.datos, mine); dirty = keep;
+        Object.assign(comp.state, datos); lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos)); schedule();
+      }
+      var at = new Date().toISOString();
+      return api('/rest/v1/estados', { method: 'POST', auth: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: session.user.id, datos: datos, actualizado: at } }).then(function () { syncedAt = at; baseFinIds = finIds(datos); });
+    }).then(function () { setStatus(''); }, function () {
+      Object.keys(sending).forEach(function (k) { dirty[k] = 1; });
+      setStatus('Sin conexión: se guarda cuando vuelva el internet.');
+    }).then(function () { saving = false; if (again) { again = false; flush(); } });
+  }
+  // Al volver a la app: si en otro lado se guardó algo más nuevo, se trae.
+  function refresh() {
+    if (!session || !comp || saving || Object.keys(dirty).length) return;
+    getRemote().then(function (row) {
+      if (!row || !comp || Object.keys(dirty).length || (row.actualizado || '') === syncedAt) return;
+      Object.keys(persistable(comp.state)).forEach(function (k) { if (!(k in row.datos)) delete comp.state[k]; });
+      Object.assign(comp.state, row.datos); syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos);
+      lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(row.datos)); schedule();
+    }).catch(function () { /* sin internet: se queda como está */ });
   }
   window.addEventListener('online', function () { flush(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else refresh(); });
 
   // ---------- motor de pantallas ----------
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
   DCLogic.prototype.setState = function (patch) {
     Object.assign(this.state, patch);
-    save(this.state);
+    save(this.state, Object.keys(patch));
     schedule();
   };
   window.DCLogic = DCLogic;
@@ -378,17 +424,17 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PREFIX + uid) || 'null'); } catch (e) { cached = null; }
     loadRemote().then(function (remote) { start(remote || cached, !remote && !cached); }, function (e) {
       if (e.status === 401 || e.status === 400) { logout(true); return; }
-      start(cached, !cached);
+      start(cached, !cached, true);   // sin internet: no se manda nada a la nube hasta que la usuaria cambie algo
       setStatus('Sin conexión: verás tu último progreso guardado.');
     });
   }
-  function start(data, isNew) {
+  function start(data, isNew, offline) {
     comp = new Comp({});
     if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
     if (data) Object.assign(comp.state, data);
     lastView = '';
     render();
-    if (isNew) save(comp.state);
+    if (isNew && !offline) save(comp.state);
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
   }
   function logout(expired) {
