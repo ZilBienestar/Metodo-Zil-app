@@ -469,6 +469,11 @@ textarea,input{font-family:inherit}
               <sc-if value="{{ f.editing }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-direction: column; gap: 8px">
                   <span style="font-size: 14px; font-weight: 800; color: #24170F">Editar · {{ f.tipoL }}</span>
+                  <sc-if value="{{ f.edHasModes }}" hint-placeholder-val="{{ false }}">
+                    <div role="group" aria-label="Qué es" style="display: flex; gap: 6px">
+                      <sc-for list="{{ f.edModes }}" as="m" hint-placeholder-count="2"><button type="button" onClick="{{ m.go }}" aria-pressed="{{ m.on }}" style="{{ m.style }}">{{ m.l }}</button></sc-for>
+                    </div>
+                  </sc-if>
                   <input type="text" inputmode="decimal" value="{{ f.edMonto }}" onChange="{{ f.edMontoIn }}" aria-label="Cuánto" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
                   <input type="text" value="{{ f.edDesc }}" onChange="{{ f.edDescIn }}" aria-label="Qué es" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
                   <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -1613,14 +1618,19 @@ class Component extends DCLogic {
           cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
           amt: (f.tipo === 'i' ? '+' : out ? '−' : '') + money(f.monto), amtStyle: 'font-size: 16px; font-weight: 800; color: ' + amtCol,
           rowStyle: 'border-bottom: 1px solid #EFE4D4; padding: 6px 8px 8px; margin: 0 -8px; border-radius: 14px; ' + (editing ? 'background: #FFF8EA;' : inInc ? 'background: ' + ROWC[0] + '; margin-bottom: 6px;' : ''),
-          notEditing: !editing, editing: editing, tipoL: ft.l + (mv ? ' · ' + MOVL[mv] : ''),
+          notEditing: !editing, editing: editing, tipoL: ft.l,
           editAria: 'Editar ' + f.desc + ', ' + money(f.monto),
-          edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros' } }),
+          edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros', mov: mv } }),
+          edHasModes: editing && !!ft.modes,
+          edModes: editing && ft.modes ? ft.modes.map((m) => { const on = (ED.mov || mv) === m[0]; const good = m[0] === 'pague' || m[0] === 'ya' || m[0] === 'guarde';
+            const c = m[0] === 'debo' ? ['#F6D3C8', '#A34A30'] : m[0] === 'pague' ? [PAID, '#2F5A1B'] : ['#F1D48E', '#6B4A12'];
+            return { l: m[1], on: on ? 'true' : 'false', go: () => set({ finEdit: Object.assign({}, me.state.finEdit, { mov: m[0] }) }),
+              style: 'border-radius: 999px; min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 800; font-family: inherit; ' + (on ? 'border: 2px solid ' + c[1] + '; background: ' + c[0] + '; color: ' + c[1] + ';' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #8A7563;') }; }) : [],
           edMonto: editing ? ED.monto : '', edMontoIn: updEd('monto'), edDesc: editing ? ED.desc : '', edDescIn: updEd('desc'),
           edCats: editing ? catsOf(f.tipo).map(([c, e]) => ({ l: e + ' ' + c, on: c === ED.cat ? 'true' : 'false', pick: () => set({ finEdit: Object.assign({}, me.state.finEdit, { cat: c }) }), style: chip(c === ED.cat) })) : [],
           edCancel: () => set({ finEdit: null }),
           edSave: () => { const e = me.state.finEdit; const n = parseM(e.monto); if (!(n > 0)) { window.alert('Escribe cuánto fue, por ejemplo 25.50'); return; }
-            set({ fin: (me.state.fin || []).map((x) => x.id === f.id ? Object.assign({}, x, { monto: Math.round(n * 100) / 100, desc: String(e.desc || '').trim() || e.cat, cat: e.cat }) : x), finEdit: null }); },
+            set({ fin: (me.state.fin || []).map((x) => x.id === f.id ? Object.assign({}, x, { monto: Math.round(n * 100) / 100, desc: String(e.desc || '').trim() || e.cat, cat: e.cat }, e.mov ? { mov: e.mov } : {}) : x), finEdit: null }); },
           delAria: 'Borrar ' + f.desc,
           del: () => { if (!window.confirm('¿Borrar "' + f.desc + '"?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== f.id), finEdit: null }); } }; })
     };
