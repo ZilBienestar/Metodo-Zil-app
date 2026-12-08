@@ -338,6 +338,34 @@ textarea,input{font-family:inherit}
     <sc-if value="{{ onFinanzas }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #C0632A">finanzas</span></h1>
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
+          <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        </div>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); align-items: center">
+          <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
+            <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+              <span style="{{ finAvailStyle }}">{{ finAvail }}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #8A7563">disponible</span>
+            </div>
+          </div>
+          <sc-if value="{{ finNoIncome }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; line-height: 1.45">Toca Income y anota lo que te entra este mes para ver tu rueda completa.</span></sc-if>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; width: 100%">
+            <sc-for list="{{ finLegend }}" as="l" hint-placeholder-count="4">
+              <span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="{{ l.dot }}"></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 700; color: #33241B">{{ l.l }} · {{ l.pct }}</span><span style="font-size: 12px; color: #8A7563">{{ l.v }}</span></span></span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+          <sc-for list="{{ finCards }}" as="c" hint-placeholder-count="4">
+            <button type="button" onClick="{{ c.go }}" aria-label="{{ c.aria }}" style="{{ c.style }}">
+              <span style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%"><span style="font-size: 16px; font-weight: 800; color: #24170F">{{ c.l }}</span><span aria-hidden="true" style="font-size: 26px; line-height: 1">{{ c.e }}</span></span>
+              <span style="{{ c.vStyle }}">{{ c.v }}</span>
+              <span style="font-size: 12px; font-weight: 600; color: #4A3226">{{ c.n }}</span>
+            </button>
+          </sc-for>
+        </div>
         <div style="border-radius: 24px; background: #4A3226; color: #FBF6EE; padding: 18px; display: flex; flex-direction: column; gap: 4px">
           <span style="font-size: 14px; font-weight: 700; color: #E8D6BF">Mi dinero</span>
           <span style="{{ finCashStyle }}">{{ finCash }}</span>
@@ -385,6 +413,8 @@ textarea,input{font-family:inherit}
             <div style="border-radius: 16px; background: #F7F0E6; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 10px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Transferencia entre mis cuentas</span>
               <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -6px">Se resta de una y se suma a la otra. Tu total no cambia: solo la comisión cuenta como gasto. Para pagar una tarjeta, escoge la tarjeta en "A".</span>
+              <sc-if value="{{ finTrNeed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #7A2E1C; line-height: 1.45">Primero agrega por lo menos dos cuentas con "+ Agregar cuenta". Después aquí pasas dinero de una a otra.</span></sc-if>
+              <sc-if value="{{ finTrReady }}" hint-placeholder-val="{{ false }}">
               <input type="text" inputmode="decimal" value="{{ finTrMonto }}" onChange="{{ finTrMontoIn }}" aria-label="Cuánto pasaste" placeholder="¿Cuánto? Ej: 135" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
               <div style="display: flex; gap: 8px; align-items: center">
                 <span style="font-size: 13px; font-weight: 700; color: #6E5A4B; width: 24px">De</span>
@@ -398,6 +428,7 @@ textarea,input{font-family:inherit}
                 <input type="date" value="{{ finTrFecha }}" onChange="{{ finTrFechaIn }}" aria-label="Fecha" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit">
                 <input type="text" inputmode="decimal" value="{{ finTrFee }}" onChange="{{ finTrFeeIn }}" aria-label="Comisión" placeholder="Comisión (si hubo)" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 10px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit">
               </div>
+              </sc-if>
               <sc-if value="{{ finTrErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ finTrErr }}</span></sc-if>
               <div style="display: flex; gap: 8px; justify-content: flex-end">
                 <button type="button" onClick="{{ finTrToggle }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
@@ -416,34 +447,6 @@ textarea,input{font-family:inherit}
               </div>
             </sc-for>
           </sc-if>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between">
-          <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
-          <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
-        </div>
-        <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); align-items: center">
-          <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
-            <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
-              <span style="{{ finAvailStyle }}">{{ finAvail }}</span>
-              <span style="font-size: 13px; font-weight: 600; color: #8A7563">disponible</span>
-            </div>
-          </div>
-          <sc-if value="{{ finNoIncome }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; line-height: 1.45">Toca Income y anota lo que te entra este mes para ver tu rueda completa.</span></sc-if>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; width: 100%">
-            <sc-for list="{{ finLegend }}" as="l" hint-placeholder-count="4">
-              <span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="{{ l.dot }}"></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 700; color: #33241B">{{ l.l }} · {{ l.pct }}</span><span style="font-size: 12px; color: #8A7563">{{ l.v }}</span></span></span>
-            </sc-for>
-          </div>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
-          <sc-for list="{{ finCards }}" as="c" hint-placeholder-count="4">
-            <button type="button" onClick="{{ c.go }}" aria-label="{{ c.aria }}" style="{{ c.style }}">
-              <span style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%"><span style="font-size: 16px; font-weight: 800; color: #24170F">{{ c.l }}</span><span aria-hidden="true" style="font-size: 26px; line-height: 1">{{ c.e }}</span></span>
-              <span style="{{ c.vStyle }}">{{ c.v }}</span>
-              <span style="font-size: 12px; font-weight: 600; color: #4A3226">{{ c.n }}</span>
-            </button>
-          </sc-for>
         </div>
       </div>
     </sc-if>
@@ -1682,7 +1685,7 @@ class Component extends DCLogic {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
       finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
-      finNoAccts: !ACCTS.length, finHasAccts: ACCTS.length > 0, finCanTr: ACCTS.length >= 2 && !TR, finMesLow: MESES[finD.getMonth()],
+      finNoAccts: !ACCTS.length, finHasAccts: ACCTS.length > 0, finCanTr: !TR, finTrNeed: !!TR && ACCTS.length < 2, finTrReady: !!TR && ACCTS.length >= 2, finMesLow: MESES[finD.getMonth()],
       finAccts: ACCTS.map((a) => { const b = acctBal[a.id]; const cr = a.tipo === 'credito';
         return { e: ATIP[a.tipo][0], name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
@@ -1716,6 +1719,7 @@ class Component extends DCLogic {
       finTrToOpts: TR ? acctOpts(TR.to, 'Escoge la cuenta') : [], finTrToIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { to: e.target.value }) }),
       finTrErr: s.finTrErr || false,
       finTrSave: () => { const t = me.state.finTr; const n = parseM(t.monto); const fee = String(t.fee || '').trim() ? parseM(t.fee) : 0;
+        if (ACCTS.length < 2) { set({ finTr: null }); return; }
         if (!(n > 0)) { set({ finTrErr: 'Escribe cuánto pasaste, por ejemplo 135' }); return; }
         if (!t.from || !t.to) { set({ finTrErr: 'Escoge de qué cuenta sale y a cuál llega' }); return; }
         if (t.from === t.to) { set({ finTrErr: 'Escoge dos cuentas diferentes' }); return; }
