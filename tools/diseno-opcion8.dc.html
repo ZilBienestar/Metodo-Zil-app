@@ -1725,7 +1725,7 @@ class Component extends DCLogic {
       ['finanzas', 'Finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5'],
       ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']
     ];
-    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null, lockMsg: null }),
+    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
@@ -1809,7 +1809,7 @@ class Component extends DCLogic {
     const wdi = (d) => (d.getDay() + 6) % 7;
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
-    const calSet = (o) => set(Object.assign({ calJump: true }, o));
+    const calSet = (o) => set(Object.assign({ calJump: true, calFocusSlot: null }, o));
     const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
@@ -1842,7 +1842,7 @@ class Component extends DCLogic {
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
-    calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
+    calCells[(typeof s.calFocusSlot === 'number' ? Math.max(0, s.calFocusSlot - 1) : isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
     const pastC = (d) => 'background: #B29985; color: #FFFFFF; border: 2px solid #B29985;';
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),

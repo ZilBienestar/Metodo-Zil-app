@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -389,6 +389,7 @@
     lastView = '';
     render();
     if (isNew) save(comp.state);
+    if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
   }
   function logout(expired) {
     flush();
@@ -398,6 +399,17 @@
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
   }
+
+  // Al tocar una notificación: abrir el calendario en el día y la hora de esa alerta.
+  var pendingOpen = null;
+  try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
+  if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  window.zilOpenAlert = function (d, h, m) {
+    if (!comp) { pendingOpen = { d: d, h: h, m: m }; return; }
+    Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
+    lastView = ''; render();
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var o = e.data && e.data.zilOpen; if (o && o.d) window.zilOpenAlert(o.d, o.h, o.m); });
 
   window.startZil = function (Component) {
     Comp = Component;
@@ -462,15 +474,16 @@
     if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
     Notification.requestPermission().then(function (r) { if (r === 'granted') { toast('¡Listo! Las notificaciones están activadas.'); subscribe(); } var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
   };
-  function toast(t) {
-    var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
+  function toast(t, go) {
+    var el = document.createElement(go ? 'button' : 'div'); el.setAttribute('role', 'status'); el.textContent = t;
+    if (go) { el.type = 'button'; el.addEventListener('click', function () { el.remove(); go(); }); }
     el.style.cssText = 'position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;max-width:340px;background:#33241B;color:#FBF6EE;border-radius:16px;padding:12px 16px;font:600 15px Outfit,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     document.body.appendChild(el); setTimeout(function () { el.remove(); }, 6000);
   }
-  function notify(title, body) {
+  function notify(title, body, go) {
     var ok = false;
-    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
-    toast(title + ' · ' + body);
+    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { var nt = new Notification(title, { body: body, icon: 'icon-192.png' }); if (go) nt.onclick = function () { try { window.focus(); } catch (e) { /* nada */ } go(); nt.close(); }; ok = true; } catch (e) { ok = false; } }
+    toast(title + ' · ' + body, go);
     if (navigator.vibrate) navigator.vibrate(200);
     return ok;
   }
@@ -493,7 +506,7 @@
           hours.forEach(function (h) {
             var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
             var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
-            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true })); }
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; var dd = dk(d), hh = h, mm = e.m || 0; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true }), function () { window.zilOpenAlert(dd, hh, mm); }); }
           });
         }
       }); });
