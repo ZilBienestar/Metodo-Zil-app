@@ -169,7 +169,7 @@ button{-webkit-tap-highlight-color:transparent}
   <div class="zs" style="flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column">
 
     <sc-if value="{{ isSub }}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; align-items: center; gap: 8px; padding: 20px 16px 4px">
+      <div style="{{ subBarStyle }}">
         <button type="button" onClick="{{ back }}" aria-label="Volver" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
         </button>
@@ -485,7 +485,7 @@ button{-webkit-tap-highlight-color:transparent}
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #C0632A">finanzas</span></h1>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span></span>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
           <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); align-items: center">
@@ -516,7 +516,8 @@ button{-webkit-tap-highlight-color:transparent}
 
     
     <sc-if value="{{ onFinDet }}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 0 20px 24px">
+        <div style="position: sticky; top: 68px; z-index: 5; background: #F7F0E6; margin: 0 -20px; padding: 8px 20px 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 8px -8px rgba(51,36,27,0.25)">
         <div role="group" aria-label="Tipo" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border: 2px solid #EFE4D4; border-radius: 999px; padding: 4px">
           <sc-for list="{{ finTabs }}" as="t" hint-placeholder-count="4">
             <button type="button" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" aria-label="{{ t.l }}" style="{{ t.style }}"><span aria-hidden="true" style="font-size: 22px; line-height: 1">{{ t.e }}</span><span style="font-size: 11px; font-weight: 700">{{ t.l }}</span></button>
@@ -524,8 +525,9 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span></span>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
           <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        </div>
         </div>
         <div style="text-align: center; display: flex; flex-direction: column; gap: 2px">
           <span style="font-size: 14px; font-weight: 700; color: #6E5A4B">{{ finDetTitle }}</span>
@@ -1371,7 +1373,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -1420,10 +1422,31 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   function login(email, password) {
     return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } }).then(keepSession);
   }
-  function loadRemote() {
+  // Lo que está guardado en la nube y cuándo se guardó. syncedAt = la última versión de la nube que esta pantalla conoce.
+  var syncedAt = null, dirty = {}, baseFinIds = null;
+  function getRemote() {
     return freshSession().then(function () {
-      return api('/rest/v1/estados?select=datos&user_id=eq.' + session.user.id, { auth: true });
-    }).then(function (rows) { return rows && rows[0] ? rows[0].datos : null; });
+      return api('/rest/v1/estados?select=datos,actualizado&user_id=eq.' + session.user.id, { auth: true });
+    }).then(function (rows) { return rows && rows[0] ? rows[0] : null; });
+  }
+  function loadRemote() {
+    return getRemote().then(function (row) {
+      if (!row) { syncedAt = ''; return null; }
+      syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos); return row.datos;
+    });
+  }
+  function finIds(d) { var o = {}; ((d && d.fin) || []).forEach(function (f) { if (f && f.id) o[f.id] = 1; }); return o; }
+  // Junta lo de la nube con lo que cambió en ESTA pantalla, sin borrar lo que se anotó en otra.
+  function mergeInto(remote, mine) {
+    var out = Object.assign({}, remote || {});
+    Object.keys(dirty).forEach(function (k) {
+      if (k === 'fin') {
+        var mineFin = mine.fin || [], ids = finIds({ fin: mineFin }), base = baseFinIds || {};
+        var extra = ((remote && remote.fin) || []).filter(function (f) { return f && !ids[f.id] && !base[f.id]; });
+        out.fin = mineFin.concat(extra);
+      } else if (k in mine) out[k] = mine[k];
+    });
+    return out;
   }
   function pushRemote(datos) {
     return freshSession().then(function () {
@@ -1447,8 +1470,9 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     return freshSession().then(function () { return api('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE', auth: true }); });
   };
 
-  function save(st) {
+  function save(st, keys) {
     if (!session) return;
+    (keys || Object.keys(st)).forEach(function (k) { if (!SKIP[k]) dirty[k] = 1; });
     var datos = persistable(st);
     lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos));
     clearTimeout(saveTimer);
@@ -1456,19 +1480,43 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   }
   function flush() {
     if (!session || !comp) return;
+    if (!Object.keys(dirty).length) return;          // nada nuevo: no se toca la nube
     if (saving) { again = true; return; }
     saving = true;
-    pushRemote(persistable(comp.state)).then(function () { setStatus(''); }, function () { setStatus('Sin conexión: se guarda cuando vuelva el internet.'); })
-      .then(function () { saving = false; if (again) { again = false; flush(); } });
+    var sending = dirty; dirty = {};
+    getRemote().then(function (row) {
+      var mine = persistable(comp.state), datos = mine;
+      if (row && (syncedAt === null || (row.actualizado || '') !== syncedAt)) {
+        // Otra pantalla (u otro celular) guardó algo: se junta, no se pisa.
+        var keep = dirty; dirty = sending; datos = mergeInto(row.datos, mine); dirty = keep;
+        Object.assign(comp.state, datos); lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos)); schedule();
+      }
+      var at = new Date().toISOString();
+      return api('/rest/v1/estados', { method: 'POST', auth: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: session.user.id, datos: datos, actualizado: at } }).then(function () { syncedAt = at; baseFinIds = finIds(datos); });
+    }).then(function () { setStatus(''); }, function () {
+      Object.keys(sending).forEach(function (k) { dirty[k] = 1; });
+      setStatus('Sin conexión: se guarda cuando vuelva el internet.');
+    }).then(function () { saving = false; if (again) { again = false; flush(); } });
+  }
+  // Al volver a la app: si en otro lado se guardó algo más nuevo, se trae.
+  function refresh() {
+    if (!session || !comp || saving || Object.keys(dirty).length) return;
+    getRemote().then(function (row) {
+      if (!row || !comp || Object.keys(dirty).length || (row.actualizado || '') === syncedAt) return;
+      Object.keys(persistable(comp.state)).forEach(function (k) { if (!(k in row.datos)) delete comp.state[k]; });
+      Object.assign(comp.state, row.datos); syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos);
+      lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(row.datos)); schedule();
+    }).catch(function () { /* sin internet: se queda como está */ });
   }
   window.addEventListener('online', function () { flush(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else refresh(); });
 
   // ---------- motor de pantallas ----------
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
   DCLogic.prototype.setState = function (patch) {
     Object.assign(this.state, patch);
-    save(this.state);
+    save(this.state, Object.keys(patch));
     schedule();
   };
   window.DCLogic = DCLogic;
@@ -1745,17 +1793,18 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PREFIX + uid) || 'null'); } catch (e) { cached = null; }
     loadRemote().then(function (remote) { start(remote || cached, !remote && !cached); }, function (e) {
       if (e.status === 401 || e.status === 400) { logout(true); return; }
-      start(cached, !cached);
+      start(cached, !cached, true);   // sin internet: no se manda nada a la nube hasta que la usuaria cambie algo
       setStatus('Sin conexión: verás tu último progreso guardado.');
     });
   }
-  function start(data, isNew) {
+  function start(data, isNew, offline) {
     comp = new Comp({});
     if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
     if (data) Object.assign(comp.state, data);
     lastView = '';
     render();
-    if (isNew) save(comp.state);
+    if (isNew && !offline) save(comp.state);
+    if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
   }
   function logout(expired) {
     flush();
@@ -1765,6 +1814,17 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
   }
+
+  // Al tocar una notificación: abrir el calendario en el día y la hora de esa alerta.
+  var pendingOpen = null;
+  try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
+  if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  window.zilOpenAlert = function (d, h, m) {
+    if (!comp) { pendingOpen = { d: d, h: h, m: m }; return; }
+    Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
+    lastView = ''; render();
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var o = e.data && e.data.zilOpen; if (o && o.d) window.zilOpenAlert(o.d, o.h, o.m); });
 
   window.startZil = function (Component) {
     Comp = Component;
@@ -1829,15 +1889,16 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
     Notification.requestPermission().then(function (r) { if (r === 'granted') { toast('¡Listo! Las notificaciones están activadas.'); subscribe(); } var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
   };
-  function toast(t) {
-    var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
+  function toast(t, go) {
+    var el = document.createElement(go ? 'button' : 'div'); el.setAttribute('role', 'status'); el.textContent = t;
+    if (go) { el.type = 'button'; el.addEventListener('click', function () { el.remove(); go(); }); }
     el.style.cssText = 'position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;max-width:340px;background:#33241B;color:#FBF6EE;border-radius:16px;padding:12px 16px;font:600 15px Outfit,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     document.body.appendChild(el); setTimeout(function () { el.remove(); }, 6000);
   }
-  function notify(title, body) {
+  function notify(title, body, go) {
     var ok = false;
-    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
-    toast(title + ' · ' + body);
+    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { var nt = new Notification(title, { body: body, icon: 'icon-192.png' }); if (go) nt.onclick = function () { try { window.focus(); } catch (e) { /* nada */ } go(); nt.close(); }; ok = true; } catch (e) { ok = false; } }
+    toast(title + ' · ' + body, go);
     if (navigator.vibrate) navigator.vibrate(200);
     return ok;
   }
@@ -1860,7 +1921,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
           hours.forEach(function (h) {
             var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
             var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
-            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true })); }
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; var dd = dk(d), hh = h, mm = e.m || 0; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true }), function () { window.zilOpenAlert(dd, hh, mm); }); }
           });
         }
       }); });
@@ -2231,6 +2292,7 @@ class Component extends DCLogic {
     const finVals = {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
+      finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
       finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
       finDonutAria: 'Tu rueda del mes: disponible ' + signed(libre) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
@@ -2386,7 +2448,7 @@ class Component extends DCLogic {
       ['finanzas', 'Finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5'],
       ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']
     ];
-    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null, lockMsg: null }),
+    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
@@ -2470,7 +2532,7 @@ class Component extends DCLogic {
     const wdi = (d) => (d.getDay() + 6) % 7;
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
-    const calSet = (o) => set(Object.assign({ calJump: true }, o));
+    const calSet = (o) => set(Object.assign({ calJump: true, calFocusSlot: null }, o));
     const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
@@ -2503,7 +2565,7 @@ class Component extends DCLogic {
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
-    calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
+    calCells[(typeof s.calFocusSlot === 'number' ? Math.max(0, s.calFocusSlot - 1) : isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
     const pastC = (d) => 'background: #B29985; color: #FFFFFF; border: 2px solid #B29985;';
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
@@ -2598,6 +2660,7 @@ class Component extends DCLogic {
     const qSavedTxt = s.qAns[qk][qd] || '';
     return Object.assign(calVals, finVals, {
       settingsMenu: settings,
+      subBarStyle: 'display: flex; align-items: center; gap: 8px; padding: 20px 16px 4px; box-sizing: border-box; ' + (sub === 'findet' ? 'position: sticky; top: 0; z-index: 6; height: 68px; background: #F7F0E6;' : ''),
       isSub: !!sub, back: () => set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }),
       envShow: !s.envOpen, envDone: !!s.envOpen, envClass: 'env' + (s.envOpening ? ' opening' : ''),
       envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',

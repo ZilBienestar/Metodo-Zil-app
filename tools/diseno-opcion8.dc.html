@@ -24,7 +24,7 @@ textarea,input{font-family:inherit}
   <div class="zs" style="flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column">
 
     <sc-if value="{{ isSub }}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; align-items: center; gap: 8px; padding: 20px 16px 4px">
+      <div style="{{ subBarStyle }}">
         <button type="button" onClick="{{ back }}" aria-label="Volver" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
         </button>
@@ -340,7 +340,7 @@ textarea,input{font-family:inherit}
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #C0632A">finanzas</span></h1>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span></span>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
           <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); align-items: center">
@@ -371,7 +371,8 @@ textarea,input{font-family:inherit}
 
     <!-- ============ FINANZAS · DETALLE ============ -->
     <sc-if value="{{ onFinDet }}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 0 20px 24px">
+        <div style="position: sticky; top: 68px; z-index: 5; background: #F7F0E6; margin: 0 -20px; padding: 8px 20px 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 8px -8px rgba(51,36,27,0.25)">
         <div role="group" aria-label="Tipo" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border: 2px solid #EFE4D4; border-radius: 999px; padding: 4px">
           <sc-for list="{{ finTabs }}" as="t" hint-placeholder-count="4">
             <button type="button" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" aria-label="{{ t.l }}" style="{{ t.style }}"><span aria-hidden="true" style="font-size: 22px; line-height: 1">{{ t.e }}</span><span style="font-size: 11px; font-weight: 700">{{ t.l }}</span></button>
@@ -379,8 +380,9 @@ textarea,input{font-family:inherit}
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
-          <span style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span></span>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
           <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+        </div>
         </div>
         <div style="text-align: center; display: flex; flex-direction: column; gap: 2px">
           <span style="font-size: 14px; font-weight: 700; color: #6E5A4B">{{ finDetTitle }}</span>
@@ -1571,6 +1573,7 @@ class Component extends DCLogic {
     const finVals = {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
+      finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
       finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
       finDonutAria: 'Tu rueda del mes: disponible ' + signed(libre) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
@@ -1725,7 +1728,7 @@ class Component extends DCLogic {
       ['finanzas', 'Finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5'],
       ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0']
     ];
-    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true } : { tab: n[0], sub: null, lockMsg: null }),
+    const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
@@ -1809,7 +1812,7 @@ class Component extends DCLogic {
     const wdi = (d) => (d.getDay() + 6) % 7;
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
-    const calSet = (o) => set(Object.assign({ calJump: true }, o));
+    const calSet = (o) => set(Object.assign({ calJump: true, calFocusSlot: null }, o));
     const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
@@ -1842,7 +1845,7 @@ class Component extends DCLogic {
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
-    calCells[(isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
+    calCells[(typeof s.calFocusSlot === 'number' ? Math.max(0, s.calFocusSlot - 1) : isToday ? Math.max(0, nowSlot - 2) : 14) * 2].id = 'cal-jump';
     const pastC = (d) => 'background: #B29985; color: #FFFFFF; border: 2px solid #B29985;';
     const calStrip = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(cMon, i); const k = dk(d); const sel = k === CDK; const today = k === TODAY; const has = evOn(k).length > 0;
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
@@ -1937,6 +1940,7 @@ class Component extends DCLogic {
     const qSavedTxt = s.qAns[qk][qd] || '';
     return Object.assign(calVals, finVals, {
       settingsMenu: settings,
+      subBarStyle: 'display: flex; align-items: center; gap: 8px; padding: 20px 16px 4px; box-sizing: border-box; ' + (sub === 'findet' ? 'position: sticky; top: 0; z-index: 6; height: 68px; background: #F7F0E6;' : ''),
       isSub: !!sub, back: () => set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }),
       envShow: !s.envOpen, envDone: !!s.envOpen, envClass: 'env' + (s.envOpening ? ' opening' : ''),
       envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',

@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -53,10 +53,31 @@
   function login(email, password) {
     return api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } }).then(keepSession);
   }
-  function loadRemote() {
+  // Lo que está guardado en la nube y cuándo se guardó. syncedAt = la última versión de la nube que esta pantalla conoce.
+  var syncedAt = null, dirty = {}, baseFinIds = null;
+  function getRemote() {
     return freshSession().then(function () {
-      return api('/rest/v1/estados?select=datos&user_id=eq.' + session.user.id, { auth: true });
-    }).then(function (rows) { return rows && rows[0] ? rows[0].datos : null; });
+      return api('/rest/v1/estados?select=datos,actualizado&user_id=eq.' + session.user.id, { auth: true });
+    }).then(function (rows) { return rows && rows[0] ? rows[0] : null; });
+  }
+  function loadRemote() {
+    return getRemote().then(function (row) {
+      if (!row) { syncedAt = ''; return null; }
+      syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos); return row.datos;
+    });
+  }
+  function finIds(d) { var o = {}; ((d && d.fin) || []).forEach(function (f) { if (f && f.id) o[f.id] = 1; }); return o; }
+  // Junta lo de la nube con lo que cambió en ESTA pantalla, sin borrar lo que se anotó en otra.
+  function mergeInto(remote, mine) {
+    var out = Object.assign({}, remote || {});
+    Object.keys(dirty).forEach(function (k) {
+      if (k === 'fin') {
+        var mineFin = mine.fin || [], ids = finIds({ fin: mineFin }), base = baseFinIds || {};
+        var extra = ((remote && remote.fin) || []).filter(function (f) { return f && !ids[f.id] && !base[f.id]; });
+        out.fin = mineFin.concat(extra);
+      } else if (k in mine) out[k] = mine[k];
+    });
+    return out;
   }
   function pushRemote(datos) {
     return freshSession().then(function () {
@@ -80,8 +101,9 @@
     return freshSession().then(function () { return api('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(endpoint), { method: 'DELETE', auth: true }); });
   };
 
-  function save(st) {
+  function save(st, keys) {
     if (!session) return;
+    (keys || Object.keys(st)).forEach(function (k) { if (!SKIP[k]) dirty[k] = 1; });
     var datos = persistable(st);
     lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos));
     clearTimeout(saveTimer);
@@ -89,19 +111,43 @@
   }
   function flush() {
     if (!session || !comp) return;
+    if (!Object.keys(dirty).length) return;          // nada nuevo: no se toca la nube
     if (saving) { again = true; return; }
     saving = true;
-    pushRemote(persistable(comp.state)).then(function () { setStatus(''); }, function () { setStatus('Sin conexión: se guarda cuando vuelva el internet.'); })
-      .then(function () { saving = false; if (again) { again = false; flush(); } });
+    var sending = dirty; dirty = {};
+    getRemote().then(function (row) {
+      var mine = persistable(comp.state), datos = mine;
+      if (row && (syncedAt === null || (row.actualizado || '') !== syncedAt)) {
+        // Otra pantalla (u otro celular) guardó algo: se junta, no se pisa.
+        var keep = dirty; dirty = sending; datos = mergeInto(row.datos, mine); dirty = keep;
+        Object.assign(comp.state, datos); lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(datos)); schedule();
+      }
+      var at = new Date().toISOString();
+      return api('/rest/v1/estados', { method: 'POST', auth: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: session.user.id, datos: datos, actualizado: at } }).then(function () { syncedAt = at; baseFinIds = finIds(datos); });
+    }).then(function () { setStatus(''); }, function () {
+      Object.keys(sending).forEach(function (k) { dirty[k] = 1; });
+      setStatus('Sin conexión: se guarda cuando vuelva el internet.');
+    }).then(function () { saving = false; if (again) { again = false; flush(); } });
+  }
+  // Al volver a la app: si en otro lado se guardó algo más nuevo, se trae.
+  function refresh() {
+    if (!session || !comp || saving || Object.keys(dirty).length) return;
+    getRemote().then(function (row) {
+      if (!row || !comp || Object.keys(dirty).length || (row.actualizado || '') === syncedAt) return;
+      Object.keys(persistable(comp.state)).forEach(function (k) { if (!(k in row.datos)) delete comp.state[k]; });
+      Object.assign(comp.state, row.datos); syncedAt = row.actualizado || ''; baseFinIds = finIds(row.datos);
+      lsSet(CACHE_PREFIX + session.user.id, JSON.stringify(row.datos)); schedule();
+    }).catch(function () { /* sin internet: se queda como está */ });
   }
   window.addEventListener('online', function () { flush(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else refresh(); });
 
   // ---------- motor de pantallas ----------
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
   DCLogic.prototype.setState = function (patch) {
     Object.assign(this.state, patch);
-    save(this.state);
+    save(this.state, Object.keys(patch));
     schedule();
   };
   window.DCLogic = DCLogic;
@@ -378,17 +424,18 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PREFIX + uid) || 'null'); } catch (e) { cached = null; }
     loadRemote().then(function (remote) { start(remote || cached, !remote && !cached); }, function (e) {
       if (e.status === 401 || e.status === 400) { logout(true); return; }
-      start(cached, !cached);
+      start(cached, !cached, true);   // sin internet: no se manda nada a la nube hasta que la usuaria cambie algo
       setStatus('Sin conexión: verás tu último progreso guardado.');
     });
   }
-  function start(data, isNew) {
+  function start(data, isNew, offline) {
     comp = new Comp({});
     if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
     if (data) Object.assign(comp.state, data);
     lastView = '';
     render();
-    if (isNew) save(comp.state);
+    if (isNew && !offline) save(comp.state);
+    if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
   }
   function logout(expired) {
     flush();
@@ -398,6 +445,17 @@
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
   }
+
+  // Al tocar una notificación: abrir el calendario en el día y la hora de esa alerta.
+  var pendingOpen = null;
+  try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
+  if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  window.zilOpenAlert = function (d, h, m) {
+    if (!comp) { pendingOpen = { d: d, h: h, m: m }; return; }
+    Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
+    lastView = ''; render();
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var o = e.data && e.data.zilOpen; if (o && o.d) window.zilOpenAlert(o.d, o.h, o.m); });
 
   window.startZil = function (Component) {
     Comp = Component;
@@ -462,15 +520,16 @@
     if (Notification.permission === 'denied') { window.alert('Las notificaciones están bloqueadas. Actívalas en los ajustes de tu navegador para esta página.'); return; }
     Notification.requestPermission().then(function (r) { if (r === 'granted') { toast('¡Listo! Las notificaciones están activadas.'); subscribe(); } var me = window.__zilMe; if (me) me.setState({ notifTick: Date.now() }); });
   };
-  function toast(t) {
-    var el = document.createElement('div'); el.setAttribute('role', 'status'); el.textContent = t;
+  function toast(t, go) {
+    var el = document.createElement(go ? 'button' : 'div'); el.setAttribute('role', 'status'); el.textContent = t;
+    if (go) { el.type = 'button'; el.addEventListener('click', function () { el.remove(); go(); }); }
     el.style.cssText = 'position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9999;max-width:340px;background:#33241B;color:#FBF6EE;border-radius:16px;padding:12px 16px;font:600 15px Outfit,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     document.body.appendChild(el); setTimeout(function () { el.remove(); }, 6000);
   }
-  function notify(title, body) {
+  function notify(title, body, go) {
     var ok = false;
-    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body: body, icon: 'icon-192.png' }); ok = true; } catch (e) { ok = false; } }
-    toast(title + ' · ' + body);
+    if (!window.zilPushOn() && 'Notification' in window && Notification.permission === 'granted') { try { var nt = new Notification(title, { body: body, icon: 'icon-192.png' }); if (go) nt.onclick = function () { try { window.focus(); } catch (e) { /* nada */ } go(); nt.close(); }; ok = true; } catch (e) { ok = false; } }
+    toast(title + ' · ' + body, go);
     if (navigator.vibrate) navigator.vibrate(200);
     return ok;
   }
@@ -493,7 +552,7 @@
           hours.forEach(function (h) {
             var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, e.m || 0).getTime();
             var alertAt = at - e.al * 60000; var key = e.id + '@' + at + '@' + e.al;
-            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true })); }
+            if (alertAt <= now && now - alertAt < 10 * 60000 && !fired[key]) { fired[key] = 1; changed = true; var dd = dk(d), hh = h, mm = e.m || 0; notify(e.t, when(e.al) + ' · ' + new Date(at).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true }), function () { window.zilOpenAlert(dd, hh, mm); }); }
           });
         }
       }); });
