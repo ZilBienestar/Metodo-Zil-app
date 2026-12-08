@@ -347,9 +347,10 @@ textarea,input{font-family:inherit}
           <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
             <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
               <span style="{{ finAvailStyle }}">{{ finAvail }}</span>
-              <span style="font-size: 13px; font-weight: 600; color: #8A7563">disponible</span>
+              <span style="font-size: 13px; font-weight: 600; color: #8A7563">{{ finCenterL }}</span>
             </div>
           </div>
+          <sc-if value="{{ finStartTxt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #6E5A4B; text-align: center; line-height: 1.45">{{ finStartTxt }}</span></sc-if>
           <sc-if value="{{ finNoIncome }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; line-height: 1.45">Toca Income y anota lo que te entra este mes para ver tu rueda completa.</span></sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; width: 100%">
             <sc-for list="{{ finLegend }}" as="l" hint-placeholder-count="4">
@@ -1702,6 +1703,18 @@ class Component extends DCLogic {
     const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
     const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
     const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
+    // La rueda: con lo que empezaste el mes + lo que entró, y en el centro lo mismo que Mi dinero.
+    const mStart = finMK + '-01', mEnd = finMK + '-31', prevK = dk(new Date(finD.getFullYear(), finD.getMonth(), 0));
+    const cashA = ACCTS.filter((a) => a.tipo !== 'credito');
+    const useCash = cashA.length > 0;
+    const startCash = cashA.reduce((x, a) => { const d = a.desde || '0000'; return x + (d > mEnd ? 0 : d >= mStart ? (+a.inicial || 0) : balOf(a, prevK)); }, 0);
+    const endCash = cashA.reduce((x, a) => x + ((a.desde || '0000') > mEnd ? 0 : balOf(a, mEnd)), 0);
+    const centro = useCash ? Math.round(endCash * 100) / 100 : libre;
+    const segs2 = [[useCash ? 'Mi dinero' : 'Income', Math.max(0, centro), FTY.i.tint, useCash ? 'hoy' : 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
+    const base2 = Math.max(useCash ? startCash + inT : inT, segs2.reduce((x, g) => x + g[1], 0));
+    let acc2 = 0; const stops2 = [];
+    segs2.forEach(([l, v, c]) => { if (!(base2 > 0) || !(v > 0)) return; const a = acc2; acc2 += v / base2 * 100; stops2.push(c + ' ' + a.toFixed(2) + '% ' + acc2.toFixed(2) + '%'); });
+    const pct2 = (v) => base2 > 0 ? Math.round(v / base2 * 100) + '%' : '0%';
     const AE = s.finAcctEdit || null;
     const TR = s.finTr || null;
     const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: ATIP[a.tipo][0] + ' ' + a.name, sel: a.id === sel })));
@@ -1813,11 +1826,13 @@ class Component extends DCLogic {
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
-      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
-      finDonutAria: 'Tu rueda del mes: disponible ' + signed(libre) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
-      finAvail: signed(libre), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (libre < 0 ? '#A34A30' : '#4F6B2A'),
-      finNoIncome: !(inT > 0),
-      finLegend: segs.map(([l, v, c, w]) => ({ l: l, pct: pctOf(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
+      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops2.length ? 'conic-gradient(' + stops2.join(', ') + ')' : '#EFE4D4') + ';',
+      finDonutAria: 'Tu rueda del mes: ' + (useCash ? 'empezaste con ' + money(startCash) + ' y entraron ' + money(inT) + '; tu dinero ' : 'disponible ') + signed(centro) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
+      finAvail: useCash ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : signed(centro), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (centro < 0 ? '#A34A30' : '#4F6B2A'),
+      finCenterL: useCash ? 'Mi dinero' : 'disponible',
+      finNoIncome: !useCash && !(inT > 0),
+      finStartTxt: useCash ? 'Empezaste ' + MESES[finD.getMonth()] + ' con ' + money(startCash) + ' · entraron ' + money(inT) : false,
+      finLegend: segs2.map(([l, v, c, w]) => ({ l: l, pct: pct2(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : l === 'Mi dinero' ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
       finCards: FKEYS.map((k) => { const big = k === 'i' ? signed(libre) : k === 'g' ? money(gT) : k === 'v' ? money(ahorroTot + savT) : money(faltaTot + credT);
         const n = k === 'i' ? 'de ' + money(inT) + ' que entraron' : k === 'g' ? 'Lo que gastaste' : k === 'v' ? (savT ? 'Tu ahorro + cuentas de ahorros' : 'Tu ahorro') : (credT > 0 ? 'Deudas + tarjetas' : pagoTot > 0 ? 'Lo que debes · pagaste ' + money(pagoTot) : 'Lo que debes');
         return { l: FTY[k].l, e: FTY[k].e, v: big, n: n, aria: FTY[k].l + ': ' + big + ', ' + n + '. Abrir', go: openT(k),
