@@ -435,6 +435,13 @@
     lastView = '';
     render();
     if (isNew && !offline) save(comp.state);
+    // Cuentas para empezar (se pueden editar, eliminar o agregar más). Solo si nunca se han puesto.
+    if (!Array.isArray(comp.state.finAccts) && !(offline && !data)) {
+      var t = new Date(), hoy = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+      comp.state.finAccts = [['Chime Checking', 'banco'], ['Chime Savings', 'ahorro'], ['Chase', 'banco'], ['Capital One', 'credito']]
+        .map(function (a, i) { return { id: 'a0' + i, name: a[0], tipo: a[1], inicial: 0, desde: hoy }; });
+      save(comp.state, ['finAccts']); render();
+    }
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
   }
   function logout(expired) {
