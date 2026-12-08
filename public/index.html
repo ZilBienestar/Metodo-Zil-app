@@ -492,10 +492,9 @@ button{-webkit-tap-highlight-color:transparent}
           <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
             <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
               <span style="{{ finAvailStyle }}">{{ finAvail }}</span>
-              <span style="font-size: 13px; font-weight: 600; color: #8A7563">{{ finCenterL }}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #8A7563">disponible</span>
             </div>
           </div>
-          <sc-if value="{{ finStartTxt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #6E5A4B; text-align: center; line-height: 1.45">{{ finStartTxt }}</span></sc-if>
           <sc-if value="{{ finNoIncome }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; line-height: 1.45">Toca Income y anota lo que te entra este mes para ver tu rueda completa.</span></sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; width: 100%">
             <sc-for list="{{ finLegend }}" as="l" hint-placeholder-count="4">
@@ -2438,7 +2437,7 @@ class Component extends DCLogic {
     const byCat = {}; const paidCat = {};
     barSrc.forEach((f) => { const k = f.cat || 'Otros'; if (FT === 'd' && movOf(f) === 'pague') paidCat[k] = (paidCat[k] || 0) + f.monto; else byCat[k] = (byCat[k] || 0) + f.monto; });
     if (FT === 'd') { Object.keys(paidCat).forEach((k) => { if (!(k in byCat)) byCat[k] = 0; }); Object.keys(byCat).forEach((k) => { byCat[k] = Math.max(0, byCat[k] - (paidCat[k] || 0)); }); }
-    const barMax = Math.max(1, ...Object.keys(byCat).map((k) => Math.max(byCat[k], paidCat[k] || 0)));
+    let barMax = 1;
     const pillH = (v) => Math.round(86 + v / barMax * 90);
     // lista
     const listSrc = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : finMes.filter((f) => f.tipo === FT);
@@ -2451,6 +2450,7 @@ class Component extends DCLogic {
     const defFecha = (s.finOff || 0) === 0 ? dk(NOW) : finMK + '-01';
     // ---------- cuentas ----------
     const ACCTS = s.finAccts || [];
+    const norm0 = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const ATIP = { banco: ['🏦', 'Banco'], ahorro: ['🐷', 'Ahorros'], credito: ['💳', 'Tarjeta de crédito'] };
     const acctName = (id) => { const a = ACCTS.find((x) => x.id === id); return a ? a.name : ''; };
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
@@ -2464,18 +2464,19 @@ class Component extends DCLogic {
     const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
     const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
     const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
-    // La rueda: con lo que empezaste el mes + lo que entró, y en el centro lo mismo que Mi dinero.
-    const mStart = finMK + '-01', mEnd = finMK + '-31', prevK = dk(new Date(finD.getFullYear(), finD.getMonth(), 0));
-    const cashA = ACCTS.filter((a) => a.tipo !== 'credito');
-    const useCash = cashA.length > 0;
-    const startCash = cashA.reduce((x, a) => { const d = a.desde || '0000'; return x + (d > mEnd ? 0 : d >= mStart ? (+a.inicial || 0) : balOf(a, prevK)); }, 0);
-    const endCash = cashA.reduce((x, a) => x + ((a.desde || '0000') > mEnd ? 0 : balOf(a, mEnd)), 0);
-    const centro = useCash ? Math.round(endCash * 100) / 100 : libre;
-    const segs2 = [[useCash ? 'Mi dinero' : 'Income', Math.max(0, centro), FTY.i.tint, useCash ? 'hoy' : 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
-    const base2 = Math.max(useCash ? startCash + inT : inT, segs2.reduce((x, g) => x + g[1], 0));
-    let acc2 = 0; const stops2 = [];
-    segs2.forEach(([l, v, c]) => { if (!(base2 > 0) || !(v > 0)) return; const a = acc2; acc2 += v / base2 * 100; stops2.push(c + ' ' + a.toFixed(2) + '% ' + acc2.toFixed(2) + '%'); });
-    const pct2 = (v) => base2 > 0 ? Math.round(v / base2 * 100) + '%' : '0%';
+    // En Debt: cada tarjeta de crédito sale con lo que debe (café) y lo que ya se le pagó (verde).
+    const barEmoji = {};
+    if (FT === 'd') {
+      const cards = ACCTS.filter((a) => a.tipo === 'credito');
+      const words = (n) => norm0(n).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit'].indexOf(w) < 0);
+      const pickCard = (f) => { const d = norm0(f.desc); return cards.find((a) => words(a.name).some((w) => d.indexOf(w) >= 0)) || (cards.length === 1 ? cards[0] : null); };
+      cards.forEach((a) => { const k = a.name; byCat[k] = Math.max(0, acctBal[a.id]); paidCat[k] = 0; barEmoji[k] = '💳';
+        FIN.forEach((f) => { if ((f.fecha || '') > finMK + '-31') return; if (f.tipo === 't' && f.to === a.id) paidCat[k] += f.monto; }); });
+      hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague' && /tarjeta|card/i.test(f.cat || '')).forEach((f) => { const c = pickCard(f); if (!c) return;
+        paidCat[c.name] += f.monto; const ck = f.cat || 'Otros'; if (ck in paidCat) paidCat[ck] = Math.max(0, paidCat[ck] - f.monto); });
+      Object.keys(byCat).forEach((k) => { if (!barEmoji[k] && !(byCat[k] > 0) && !(paidCat[k] > 0)) { delete byCat[k]; delete paidCat[k]; } });
+    }
+    barMax = Math.max(1, ...Object.keys(byCat).map((k) => Math.max(byCat[k], paidCat[k] || 0)));
     const AE = s.finAcctEdit || null;
     const TR = s.finTr || null;
     const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: ATIP[a.tipo][0] + ' ' + a.name, sel: a.id === sel })));
@@ -2587,13 +2588,11 @@ class Component extends DCLogic {
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
-      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops2.length ? 'conic-gradient(' + stops2.join(', ') + ')' : '#EFE4D4') + ';',
-      finDonutAria: 'Tu rueda del mes: ' + (useCash ? 'empezaste con ' + money(startCash) + ' y entraron ' + money(inT) + '; tu dinero ' : 'disponible ') + signed(centro) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
-      finAvail: useCash ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : signed(centro), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (centro < 0 ? '#A34A30' : '#4F6B2A'),
-      finCenterL: useCash ? 'Mi dinero' : 'disponible',
-      finNoIncome: !useCash && !(inT > 0),
-      finStartTxt: useCash ? 'Empezaste ' + MESES[finD.getMonth()] + ' con ' + money(startCash) + ' · entraron ' + money(inT) : false,
-      finLegend: segs2.map(([l, v, c, w]) => ({ l: l, pct: pct2(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : l === 'Mi dinero' ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
+      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
+      finDonutAria: 'Tu rueda del mes: disponible ' + signed(libre) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
+      finAvail: signed(libre), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (libre < 0 ? '#A34A30' : '#4F6B2A'),
+      finNoIncome: !(inT > 0),
+      finLegend: segs.map(([l, v, c, w]) => ({ l: l, pct: pctOf(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
       finCards: FKEYS.map((k) => { const big = k === 'i' ? signed(libre) : k === 'g' ? money(gT) : k === 'v' ? money(ahorroTot + savT) : money(faltaTot + credT);
         const n = k === 'i' ? 'de ' + money(inT) + ' que entraron' : k === 'g' ? 'Lo que gastaste' : k === 'v' ? (savT ? 'Tu ahorro + cuentas de ahorros' : 'Tu ahorro') : (credT > 0 ? 'Deudas + tarjetas' : pagoTot > 0 ? 'Lo que debes · pagaste ' + money(pagoTot) : 'Lo que debes');
         return { l: FTY[k].l, e: FTY[k].e, v: big, n: n, aria: FTY[k].l + ': ' + big + ', ' + n + '. Abrir', go: openT(k),
@@ -2608,7 +2607,7 @@ class Component extends DCLogic {
       finIsDebt: FT === 'd',
       finDetHasBars: Object.keys(byCat).length > 0,
       finBars: Object.keys(byCat).sort((a, b) => (byCat[b] + (paidCat[b] || 0)) - (byCat[a] + (paidCat[a] || 0))).map((k) => { const pd = paidCat[k] || 0;
-        return { e: catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd),
+        return { e: barEmoji[k] || catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd),
           aria: FT === 'd' ? k + ': debes ' + money(byCat[k]) + ', ya pagaste ' + money(pd) : k + ': ' + money(byCat[k]),
           style: 'width: 72px; height: ' + pillH(byCat[k]) + 'px; border-radius: 999px; background: ' + TY.tint + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box',
           paidStyle: FT === 'd' ? 'width: 60px; height: ' + pillH(pd) + 'px; border-radius: 999px; background: ' + PAID + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box' : 'display: none' }; }),
