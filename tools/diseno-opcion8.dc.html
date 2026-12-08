@@ -347,9 +347,10 @@ textarea,input{font-family:inherit}
           <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
             <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
               <span style="{{ finAvailStyle }}">{{ finAvail }}</span>
-              <span style="font-size: 13px; font-weight: 600; color: #8A7563">disponible</span>
+              <span style="font-size: 13px; font-weight: 600; color: #8A7563">{{ finCenterL }}</span>
             </div>
           </div>
+          <sc-if value="{{ finStartTxt }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #6E5A4B; text-align: center; line-height: 1.45">{{ finStartTxt }}</span></sc-if>
           <sc-if value="{{ finNoIncome }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; line-height: 1.45">Toca Income y anota lo que te entra este mes para ver tu rueda completa.</span></sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; width: 100%">
             <sc-for list="{{ finLegend }}" as="l" hint-placeholder-count="4">
@@ -409,21 +410,25 @@ textarea,input{font-family:inherit}
           <sc-if value="{{ finCanTr }}" hint-placeholder-val="{{ false }}">
             <button type="button" onClick="{{ finTrToggle }}" aria-expanded="{{ finTrOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #F7F0E6; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">⇄ Transferir entre mis cuentas</button>
           </sc-if>
-          <button type="button" onClick="{{ finPasteToggle }}" aria-expanded="{{ finPasteOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">📋 Pegar movimientos</button>
-          <sc-if value="{{ finPasteOpen }}" hint-placeholder-val="{{ false }}">
-            <div style="border-radius: 16px; background: #FFF8EA; border: 2px solid #F1D48E; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-              <span style="font-size: 15px; font-weight: 800; color: #24170F">Pegar movimientos</span>
-              <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -6px">Pega aquí el texto que te preparó Claude y toca Agregar. Todo entra de una vez, cada cosa en su cuenta, con su fecha y su categoría. Si lo pegas dos veces, no se repite.</span>
-              <textarea value="{{ finPaste }}" onChange="{{ finPasteIn }}" aria-label="Texto con los movimientos" rows="7" placeholder="gasto | 2026-12-03 | 45 | Comida | Supermercado | Chime Checking" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 10px 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea>
-              <sc-if value="{{ finPasteMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
-              <div style="display: flex; gap: 8px; justify-content: flex-end">
-                <button type="button" onClick="{{ finPasteToggle }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
-                <button type="button" onClick="{{ finPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Agregar</button>
+          
+          
+          
+          <sc-if value="{{ finHasTrs }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; font-weight: 800; color: #24170F; margin-top: 2px">Transferencias de {{ finMesLow }}</span>
+            <sc-for list="{{ finTrs }}" as="t" hint-placeholder-count="2">
+              <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #EFE4D4; padding: 4px 0 8px">
+                <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #EFE4D4; display: flex; align-items: center; justify-content: center; font-size: 18px">⇄</span>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ t.l }}</span><span style="font-size: 12px; color: #8A7563">{{ t.meta }}</span></span>
+                <span style="flex: 0 0 auto; font-size: 15px; font-weight: 800; color: #4A3226">{{ t.v }}</span>
+                <button type="button" onClick="{{ t.del }}" aria-label="{{ t.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
               </div>
-            </div>
+            </sc-for>
           </sc-if>
           <sc-if value="{{ finTrOpen }}" hint-placeholder-val="{{ false }}">
-            <div style="border-radius: 16px; background: #F7F0E6; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+              <button type="button" onClick="{{ finTrToggle }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+              <div role="dialog" aria-modal="true" style="position: relative; max-height: 62vh; overflow-y: auto; background: rgba(251,246,238,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+                <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Transferencia entre mis cuentas</span>
               <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -6px">Se resta de una y se suma a la otra. Tu total no cambia: solo la comisión cuenta como gasto. Para pagar una tarjeta, escoge la tarjeta en "A".</span>
               <sc-if value="{{ finTrNeed }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #7A2E1C; line-height: 1.45">Primero agrega por lo menos dos cuentas con "+ Agregar cuenta". Después aquí pasas dinero de una a otra.</span></sc-if>
@@ -448,17 +453,25 @@ textarea,input{font-family:inherit}
                 <button type="button" onClick="{{ finTrSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Guardar</button>
               </div>
             </div>
+            </div>
           </sc-if>
-          <sc-if value="{{ finHasTrs }}" hint-placeholder-val="{{ false }}">
-            <span style="font-size: 14px; font-weight: 800; color: #24170F; margin-top: 2px">Transferencias de {{ finMesLow }}</span>
-            <sc-for list="{{ finTrs }}" as="t" hint-placeholder-count="2">
-              <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #EFE4D4; padding: 4px 0 8px">
-                <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #EFE4D4; display: flex; align-items: center; justify-content: center; font-size: 18px">⇄</span>
-                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ t.l }}</span><span style="font-size: 12px; color: #8A7563">{{ t.meta }}</span></span>
-                <span style="flex: 0 0 auto; font-size: 15px; font-weight: 800; color: #4A3226">{{ t.v }}</span>
-                <button type="button" onClick="{{ t.del }}" aria-label="{{ t.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+          <button type="button" onClick="{{ finPasteToggle }}" aria-expanded="{{ finPasteOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">📋 Pegar movimientos</button>
+          <sc-if value="{{ finPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
+          <sc-if value="{{ finPasteOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+              <button type="button" onClick="{{ finPasteToggle }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+              <div role="dialog" aria-modal="true" style="position: relative; max-height: 62vh; overflow-y: auto; background: rgba(251,246,238,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+                <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
+              <span style="font-size: 15px; font-weight: 800; color: #24170F">Pegar movimientos</span>
+              <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -6px">Pega aquí el texto que te preparó Claude y toca Agregar. Todo entra de una vez, cada cosa en su cuenta, con su fecha y su categoría. Si lo pegas dos veces, no se repite.</span>
+              <textarea value="{{ finPaste }}" onChange="{{ finPasteIn }}" aria-label="Texto con los movimientos" rows="7" placeholder="gasto | 2026-12-03 | 45 | Comida | Supermercado | Chime Checking" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 10px 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea>
+              <sc-if value="{{ finPasteMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
+              <div style="display: flex; gap: 8px; justify-content: flex-end">
+                <button type="button" onClick="{{ finPasteToggle }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
+                <button type="button" onClick="{{ finPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Agregar</button>
               </div>
-            </sc-for>
+            </div>
+            </div>
           </sc-if>
         </div>
       </div>
@@ -1690,6 +1703,18 @@ class Component extends DCLogic {
     const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
     const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
     const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
+    // La rueda: con lo que empezaste el mes + lo que entró, y en el centro lo mismo que Mi dinero.
+    const mStart = finMK + '-01', mEnd = finMK + '-31', prevK = dk(new Date(finD.getFullYear(), finD.getMonth(), 0));
+    const cashA = ACCTS.filter((a) => a.tipo !== 'credito');
+    const useCash = cashA.length > 0;
+    const startCash = cashA.reduce((x, a) => { const d = a.desde || '0000'; return x + (d > mEnd ? 0 : d >= mStart ? (+a.inicial || 0) : balOf(a, prevK)); }, 0);
+    const endCash = cashA.reduce((x, a) => x + ((a.desde || '0000') > mEnd ? 0 : balOf(a, mEnd)), 0);
+    const centro = useCash ? Math.round(endCash * 100) / 100 : libre;
+    const segs2 = [[useCash ? 'Mi dinero' : 'Income', Math.max(0, centro), FTY.i.tint, useCash ? 'hoy' : 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
+    const base2 = Math.max(useCash ? startCash + inT : inT, segs2.reduce((x, g) => x + g[1], 0));
+    let acc2 = 0; const stops2 = [];
+    segs2.forEach(([l, v, c]) => { if (!(base2 > 0) || !(v > 0)) return; const a = acc2; acc2 += v / base2 * 100; stops2.push(c + ' ' + a.toFixed(2) + '% ' + acc2.toFixed(2) + '%'); });
+    const pct2 = (v) => base2 > 0 ? Math.round(v / base2 * 100) + '%' : '0%';
     const AE = s.finAcctEdit || null;
     const TR = s.finTr || null;
     const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: ATIP[a.tipo][0] + ' ' + a.name, sel: a.id === sel })));
@@ -1727,6 +1752,7 @@ class Component extends DCLogic {
       finPasteToggle: () => set({ finPasteOpen: !me.state.finPasteOpen, finPasteMsg: null }),
       finPaste: s.inputs['in-fin-paste'] || '', finPasteIn: setIn('in-fin-paste'),
       finPasteMsg: s.finPasteMsg ? s.finPasteMsg.t : false,
+      finPasteDone: !!(s.finPasteMsg && !s.finPasteOpen),
       finPasteMsgStyle: 'font-size: 14px; font-weight: 600; line-height: 1.45; border-radius: 12px; padding: 8px 12px; white-space: pre-line; ' + (s.finPasteMsg && s.finPasteMsg.ok ? 'background: #E3E7D1; color: #3F5A1E;' : 'background: #F2D9CE; color: #7A2E1C;'),
       finPasteGo: () => {
         const st = me.state; const txt = String(st.inputs['in-fin-paste'] || '');
@@ -1769,7 +1795,7 @@ class Component extends DCLogic {
         if (cnt.rep) msg += '\n' + cnt.rep + ' ya estaba(n), no se repitió.';
         if (bad.length) msg += '\nNo entendí la(s) línea(s) ' + bad.join(', ') + '. Revisa el nombre de la cuenta o pídele a Claude que la corrija.';
         const I = Object.assign({}, st.inputs); if (!bad.length) I['in-fin-paste'] = '';
-        set({ finAccts: accts, fin: fin, inputs: I, finPasteMsg: { ok: tot > 0 && !bad.length, t: msg } }); },
+        set({ finAccts: accts, fin: fin, inputs: I, finPasteOpen: !!bad.length, finPasteMsg: { ok: tot > 0 && !bad.length, t: msg } }); },
       finTrOpen: !!TR, finTrOpenA: TR ? 'true' : 'false',
       finTrToggle: () => set({ finTr: me.state.finTr ? null : { monto: '', from: (ACCTS.find((a) => a.tipo !== 'credito') || ACCTS[0] || {}).id || '', to: '', fee: '', fecha: dk(new Date()) }, finTrErr: false, finAcctEdit: null }),
       finTrMonto: TR ? TR.monto : '', finTrMontoIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { monto: e.target.value }) }),
@@ -1800,11 +1826,13 @@ class Component extends DCLogic {
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
-      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
-      finDonutAria: 'Tu rueda del mes: disponible ' + signed(libre) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
-      finAvail: signed(libre), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (libre < 0 ? '#A34A30' : '#4F6B2A'),
-      finNoIncome: !(inT > 0),
-      finLegend: segs.map(([l, v, c, w]) => ({ l: l, pct: pctOf(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
+      finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops2.length ? 'conic-gradient(' + stops2.join(', ') + ')' : '#EFE4D4') + ';',
+      finDonutAria: 'Tu rueda del mes: ' + (useCash ? 'empezaste con ' + money(startCash) + ' y entraron ' + money(inT) + '; tu dinero ' : 'disponible ') + signed(centro) + ', gastos ' + money(gT) + ', guardado ' + money(vGu) + ', deudas pagadas ' + money(dPa),
+      finAvail: useCash ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : signed(centro), finAvailStyle: 'font-size: 26px; font-weight: 800; color: ' + (centro < 0 ? '#A34A30' : '#4F6B2A'),
+      finCenterL: useCash ? 'Mi dinero' : 'disponible',
+      finNoIncome: !useCash && !(inT > 0),
+      finStartTxt: useCash ? 'Empezaste ' + MESES[finD.getMonth()] + ' con ' + money(startCash) + ' · entraron ' + money(inT) : false,
+      finLegend: segs2.map(([l, v, c, w]) => ({ l: l, pct: pct2(v), v: l === 'Income' ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : l === 'Mi dinero' ? (centro < 0 ? '−' : '') + money(Math.abs(centro)) : money(v) + (w ? ' ' + w : ''), dot: 'flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: ' + c })),
       finCards: FKEYS.map((k) => { const big = k === 'i' ? signed(libre) : k === 'g' ? money(gT) : k === 'v' ? money(ahorroTot + savT) : money(faltaTot + credT);
         const n = k === 'i' ? 'de ' + money(inT) + ' que entraron' : k === 'g' ? 'Lo que gastaste' : k === 'v' ? (savT ? 'Tu ahorro + cuentas de ahorros' : 'Tu ahorro') : (credT > 0 ? 'Deudas + tarjetas' : pagoTot > 0 ? 'Lo que debes · pagaste ' + money(pagoTot) : 'Lo que debes');
         return { l: FTY[k].l, e: FTY[k].e, v: big, n: n, aria: FTY[k].l + ': ' + big + ', ' + n + '. Abrir', go: openT(k),
