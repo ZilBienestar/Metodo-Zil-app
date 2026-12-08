@@ -554,6 +554,19 @@ button{-webkit-tap-highlight-color:transparent}
           <sc-if value="{{ finCanTr }}" hint-placeholder-val="{{ false }}">
             <button type="button" onClick="{{ finTrToggle }}" aria-expanded="{{ finTrOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #F7F0E6; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">⇄ Transferir entre mis cuentas</button>
           </sc-if>
+          <button type="button" onClick="{{ finPasteToggle }}" aria-expanded="{{ finPasteOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">📋 Pegar movimientos</button>
+          <sc-if value="{{ finPasteOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="border-radius: 16px; background: #FFF8EA; border: 2px solid #F1D48E; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 15px; font-weight: 800; color: #24170F">Pegar movimientos</span>
+              <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -6px">Pega aquí el texto que te preparó Claude y toca Agregar. Todo entra de una vez, cada cosa en su cuenta, con su fecha y su categoría. Si lo pegas dos veces, no se repite.</span>
+              <textarea value="{{ finPaste }}" onChange="{{ finPasteIn }}" aria-label="Texto con los movimientos" rows="7" placeholder="gasto | 2026-12-03 | 45 | Comida | Supermercado | Chime Checking" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 10px 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea>
+              <sc-if value="{{ finPasteMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
+              <div style="display: flex; gap: 8px; justify-content: flex-end">
+                <button type="button" onClick="{{ finPasteToggle }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
+                <button type="button" onClick="{{ finPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Agregar</button>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ finTrOpen }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 16px; background: #F7F0E6; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 10px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Transferencia entre mis cuentas</span>
@@ -1465,7 +1478,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2436,6 +2449,53 @@ class Component extends DCLogic {
         set({ finAccts: L, finAcctEdit: null, finAeErr: false }); },
       finAeDel: () => { const e = me.state.finAcctEdit; if (!window.confirm('¿Eliminar la cuenta "' + e.name + '"? Lo que anotaste se queda, pero ya no se suma a ninguna cuenta.')) return;
         set({ finAccts: (me.state.finAccts || []).filter((x) => x.id !== e.id), finAcctEdit: null }); },
+      finPasteOpen: !!s.finPasteOpen, finPasteOpenA: s.finPasteOpen ? 'true' : 'false',
+      finPasteToggle: () => set({ finPasteOpen: !me.state.finPasteOpen, finPasteMsg: null }),
+      finPaste: s.inputs['in-fin-paste'] || '', finPasteIn: setIn('in-fin-paste'),
+      finPasteMsg: s.finPasteMsg ? s.finPasteMsg.t : false,
+      finPasteMsgStyle: 'font-size: 14px; font-weight: 600; line-height: 1.45; border-radius: 12px; padding: 8px 12px; white-space: pre-line; ' + (s.finPasteMsg && s.finPasteMsg.ok ? 'background: #E3E7D1; color: #3F5A1E;' : 'background: #F2D9CE; color: #7A2E1C;'),
+      finPasteGo: () => {
+        const st = me.state; const txt = String(st.inputs['in-fin-paste'] || '');
+        const lines = txt.split(/\r?\n/).map((l, i) => ({ l: l.trim(), n: i + 1 })).filter((x) => x.l && !/^#/.test(x.l));
+        if (!lines.length) { set({ finPasteMsg: { ok: false, t: 'Pega primero el texto.' } }); return; }
+        const norm = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const hoy = dk(new Date());
+        const fecha = (x) => { x = String(x || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return x; const m = x.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
+          if (m) { const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : String(NOW.getFullYear()); return y + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'); } return x ? null : hoy; };
+        const num = (x) => { const n = parseFloat(String(x || '').replace(/[$\s]/g, '').replace(/,(\d{1,2})$/, '.$1').replace(/,/g, '')); return n; };
+        const hash = (x) => { let h = 0; for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+        let accts = (st.finAccts || []).slice(); let fin = (st.fin || []).slice(); const have = {}; fin.forEach((f) => { have[f.id] = 1; });
+        const findA = (n) => { const k = norm(n); return k ? accts.find((a) => norm(a.name) === k) : null; };
+        const guessT = (n) => { const k = norm(n); return /saving|ahorro/.test(k) ? 'ahorro' : /capital one|credit|credito|tarjeta|card|visa|mastercard|amex|discover/.test(k) ? 'credito' : 'banco'; };
+        const TIPOS = { gasto: 'g', gastos: 'g', income: 'i', ingreso: 'i', ingresos: 'i', ahorro: 'v', ahorros: 'v', deuda: 'd', debt: 'd' };
+        const cnt = { cuentas: 0, i: 0, g: 0, v: 0, d: 0, t: 0, rep: 0 }; const bad = [];
+        lines.forEach((ln) => { const line = ln.l, n = ln.n - 1; const p = line.split('|').map((x) => x.trim()); const kind = norm(p[0]); const id = 'p' + hash(line);
+          if (kind === 'cuenta') { const name = p[1]; const v = num(p[2]); if (!name || isNaN(v)) { bad.push(n + 1); return; }
+            const tipo = ['banco', 'ahorro', 'credito'].indexOf(norm(p[3])) >= 0 ? norm(p[3]) : null; const desde = fecha(p[4]) || hoy; const a = findA(name);
+            if (a) { const k = accts.indexOf(a); accts[k] = Object.assign({}, a, { inicial: Math.round(v * 100) / 100, desde: desde }, tipo ? { tipo: tipo } : {}); }
+            else accts.push({ id: 'a' + hash(name + Date.now()), name: name, tipo: tipo || guessT(name), inicial: Math.round(v * 100) / 100, desde: desde });
+            cnt.cuentas++; return; }
+          if (have[id]) { cnt.rep++; return; }
+          if (kind === 'transferencia' || kind === 'transfer') { const d = fecha(p[1]); const v = num(p[2]); const a1 = findA(p[3]), a2 = findA(p[4]); const fee = p[5] ? num(p[5]) : 0;
+            if (!d || !(v > 0) || !a1 || !a2 || a1 === a2) { bad.push(n + 1); return; }
+            fin.unshift({ id: id, tipo: 't', monto: Math.round(v * 100) / 100, from: a1.id, to: a2.id, fecha: d, desc: a2.tipo === 'credito' ? 'Pago de tarjeta' : 'Transferencia' });
+            if (fee > 0) fin.unshift({ id: id + 'c', tipo: 'g', monto: Math.round(fee * 100) / 100, desc: 'Comisión de transferencia', cat: 'Comisión', acct: a1.id, fecha: d, tf: id });
+            have[id] = 1; cnt.t++; return; }
+          const t = TIPOS[kind]; if (!t) { bad.push(n + 1); return; }
+          const d = fecha(p[1]); const v = num(p[2]); if (!d || !(v > 0)) { bad.push(n + 1); return; }
+          const cat = p[3] || 'Otros'; const desc = p[4] || cat; const a = p[5] ? findA(p[5]) : null; if (p[5] && !a) { bad.push(n + 1); return; }
+          const item = { id: id, tipo: t, monto: Math.round(v * 100) / 100, desc: desc, cat: cat, fecha: d };
+          if (a) item.acct = a.id;
+          if (t === 'v') item.mov = /guard/.test(norm(p[6])) ? 'guarde' : 'ya';
+          if (t === 'd') item.mov = /pag/.test(norm(p[6])) ? 'pague' : 'debo';
+          fin.unshift(item); have[id] = 1; cnt[t]++; });
+        const tot = cnt.cuentas + cnt.i + cnt.g + cnt.v + cnt.d + cnt.t;
+        const parts = [cnt.cuentas && cnt.cuentas + ' cuenta(s)', cnt.i && cnt.i + ' income', cnt.g && cnt.g + ' gasto(s)', cnt.v && cnt.v + ' ahorro(s)', cnt.d && cnt.d + ' deuda(s)', cnt.t && cnt.t + ' transferencia(s)'].filter(Boolean);
+        let msg = tot ? '¡Listo! Se agregó: ' + parts.join(', ') + '.' : 'No se agregó nada.';
+        if (cnt.rep) msg += '\n' + cnt.rep + ' ya estaba(n), no se repitió.';
+        if (bad.length) msg += '\nNo entendí la(s) línea(s) ' + bad.join(', ') + '. Revisa el nombre de la cuenta o pídele a Claude que la corrija.';
+        const I = Object.assign({}, st.inputs); if (!bad.length) I['in-fin-paste'] = '';
+        set({ finAccts: accts, fin: fin, inputs: I, finPasteMsg: { ok: tot > 0 && !bad.length, t: msg } }); },
       finTrOpen: !!TR, finTrOpenA: TR ? 'true' : 'false',
       finTrToggle: () => set({ finTr: me.state.finTr ? null : { monto: '', from: (ACCTS.find((a) => a.tipo !== 'credito') || ACCTS[0] || {}).id || '', to: '', fee: '', fecha: dk(new Date()) }, finTrErr: false, finAcctEdit: null }),
       finTrMonto: TR ? TR.monto : '', finTrMontoIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { monto: e.target.value }) }),
