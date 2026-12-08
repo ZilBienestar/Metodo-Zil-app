@@ -2263,15 +2263,16 @@ class Component extends DCLogic {
       finEmpty: listSrc.length === 0, finListHint: listSrc.length > 0,
       finList: listSrc.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.id > a.id ? 1 : -1)).map((f) => {
         const fp = (f.fecha || dk(NOW)).split('-'); const dd = new Date(+fp[0], +fp[1] - 1, +fp[2]);
-        const out = takesIncome(f); const red = FT === 'i' && out; const mv = movOf(f); const ft = FTY[f.tipo] || FTY.g;
+        const out = takesIncome(f); const inInc = FT === 'i'; const mv = movOf(f); const ft = FTY[f.tipo] || FTY.g;
+        const ROWC = { i: ['#EEF2E0', '#4F6B2A', '#C9D2A4'], g: ['#FDF0EC', '#C8553D', '#F6D3C8'], v: ['#FBF1D6', '#8A6418', '#F1D48E'], d: ['#F3E8DE', '#6B4A33', '#D9BFA6'] }[f.tipo] || ['#FFFFFF', '#33241B', '#EFE4D4'];
         const editing = !!(ED && ED.id === f.id);
-        const amtCol = red ? '#C8553D' : f.tipo === 'i' ? '#5A6036' : f.tipo === 'g' ? '#A34A30' : mv === 'pague' ? '#4F7A2E' : ft.col;
+        const amtCol = inInc ? ROWC[1] : f.tipo === 'i' ? '#5A6036' : f.tipo === 'g' ? '#A34A30' : mv === 'pague' ? '#4F7A2E' : ft.col;
         const updEd = (k) => (e) => { const o = Object.assign({}, me.state.finEdit); o[k] = e.target.value; set({ finEdit: o }); };
         return {
-          e: catEmoji(f.tipo, f.cat || 'Otros'), eStyle: 'flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: ' + (red ? '#F6D3C8' : mv === 'pague' ? PAID : ft.tint) + '; display: flex; align-items: center; justify-content: center; font-size: 20px',
+          e: catEmoji(f.tipo, f.cat || 'Otros'), eStyle: 'flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: ' + (inInc ? ROWC[2] : mv === 'pague' ? PAID : ft.tint) + '; display: flex; align-items: center; justify-content: center; font-size: 20px',
           cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
           amt: (f.tipo === 'i' ? '+' : out ? '−' : '') + money(f.monto), amtStyle: 'font-size: 16px; font-weight: 800; color: ' + amtCol,
-          rowStyle: 'border-bottom: 1px solid #EFE4D4; padding: 6px 8px 8px; margin: 0 -8px; border-radius: 14px; ' + (editing ? 'background: #FFF8EA;' : red ? 'background: #FDF0EC;' : ''),
+          rowStyle: 'border-bottom: 1px solid #EFE4D4; padding: 6px 8px 8px; margin: 0 -8px; border-radius: 14px; ' + (editing ? 'background: #FFF8EA;' : inInc ? 'background: ' + ROWC[0] + '; margin-bottom: 6px;' : ''),
           notEditing: !editing, editing: editing, tipoL: ft.l + (mv ? ' · ' + MOVL[mv] : ''),
           editAria: 'Editar ' + f.desc + ', ' + money(f.monto),
           edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros' } }),
