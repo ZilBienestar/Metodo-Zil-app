@@ -2437,7 +2437,7 @@ class Component extends DCLogic {
     const byCat = {}; const paidCat = {};
     barSrc.forEach((f) => { const k = f.cat || 'Otros'; if (FT === 'd' && movOf(f) === 'pague') paidCat[k] = (paidCat[k] || 0) + f.monto; else byCat[k] = (byCat[k] || 0) + f.monto; });
     if (FT === 'd') { Object.keys(paidCat).forEach((k) => { if (!(k in byCat)) byCat[k] = 0; }); Object.keys(byCat).forEach((k) => { byCat[k] = Math.max(0, byCat[k] - (paidCat[k] || 0)); }); }
-    const barMax = Math.max(1, ...Object.keys(byCat).map((k) => Math.max(byCat[k], paidCat[k] || 0)));
+    let barMax = 1;
     const pillH = (v) => Math.round(86 + v / barMax * 90);
     // lista
     const listSrc = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : finMes.filter((f) => f.tipo === FT);
@@ -2450,6 +2450,7 @@ class Component extends DCLogic {
     const defFecha = (s.finOff || 0) === 0 ? dk(NOW) : finMK + '-01';
     // ---------- cuentas ----------
     const ACCTS = s.finAccts || [];
+    const norm0 = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const ATIP = { banco: ['🏦', 'Banco'], ahorro: ['🐷', 'Ahorros'], credito: ['💳', 'Tarjeta de crédito'] };
     const acctName = (id) => { const a = ACCTS.find((x) => x.id === id); return a ? a.name : ''; };
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
@@ -2463,6 +2464,19 @@ class Component extends DCLogic {
     const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
     const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
     const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
+    // En Debt: cada tarjeta de crédito sale con lo que debe (café) y lo que ya se le pagó (verde).
+    const barEmoji = {};
+    if (FT === 'd') {
+      const cards = ACCTS.filter((a) => a.tipo === 'credito');
+      const words = (n) => norm0(n).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit'].indexOf(w) < 0);
+      const pickCard = (f) => { const d = norm0(f.desc); return cards.find((a) => words(a.name).some((w) => d.indexOf(w) >= 0)) || (cards.length === 1 ? cards[0] : null); };
+      cards.forEach((a) => { const k = a.name; byCat[k] = Math.max(0, acctBal[a.id]); paidCat[k] = 0; barEmoji[k] = '💳';
+        FIN.forEach((f) => { if ((f.fecha || '') > finMK + '-31') return; if (f.tipo === 't' && f.to === a.id) paidCat[k] += f.monto; }); });
+      hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague' && /tarjeta|card/i.test(f.cat || '')).forEach((f) => { const c = pickCard(f); if (!c) return;
+        paidCat[c.name] += f.monto; const ck = f.cat || 'Otros'; if (ck in paidCat) paidCat[ck] = Math.max(0, paidCat[ck] - f.monto); });
+      Object.keys(byCat).forEach((k) => { if (!barEmoji[k] && !(byCat[k] > 0) && !(paidCat[k] > 0)) { delete byCat[k]; delete paidCat[k]; } });
+    }
+    barMax = Math.max(1, ...Object.keys(byCat).map((k) => Math.max(byCat[k], paidCat[k] || 0)));
     const AE = s.finAcctEdit || null;
     const TR = s.finTr || null;
     const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: ATIP[a.tipo][0] + ' ' + a.name, sel: a.id === sel })));
@@ -2593,7 +2607,7 @@ class Component extends DCLogic {
       finIsDebt: FT === 'd',
       finDetHasBars: Object.keys(byCat).length > 0,
       finBars: Object.keys(byCat).sort((a, b) => (byCat[b] + (paidCat[b] || 0)) - (byCat[a] + (paidCat[a] || 0))).map((k) => { const pd = paidCat[k] || 0;
-        return { e: catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd),
+        return { e: barEmoji[k] || catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd),
           aria: FT === 'd' ? k + ': debes ' + money(byCat[k]) + ', ya pagaste ' + money(pd) : k + ': ' + money(byCat[k]),
           style: 'width: 72px; height: ' + pillH(byCat[k]) + 'px; border-radius: 999px; background: ' + TY.tint + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box',
           paidStyle: FT === 'd' ? 'width: 60px; height: ' + pillH(pd) + 'px; border-radius: 999px; background: ' + PAID + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box' : 'display: none' }; }),
