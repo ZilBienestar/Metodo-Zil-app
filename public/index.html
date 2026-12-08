@@ -567,7 +567,6 @@ button{-webkit-tap-highlight-color:transparent}
               </div>
             </div>
           </sc-if>
-          <button type="button" onClick="{{ finWipe }}" style="border: 0; border-radius: 999px; background: transparent; color: #A34A30; font-weight: 700; font-size: 14px; min-height: 44px; text-decoration: underline; font-family: inherit">🗑 Borrar todas mis finanzas y empezar de nuevo</button>
           <sc-if value="{{ finTrOpen }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 16px; background: #F7F0E6; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 10px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Transferencia entre mis cuentas</span>
@@ -2497,10 +2496,6 @@ class Component extends DCLogic {
         if (bad.length) msg += '\nNo entendí la(s) línea(s) ' + bad.join(', ') + '. Revisa el nombre de la cuenta o pídele a Claude que la corrija.';
         const I = Object.assign({}, st.inputs); if (!bad.length) I['in-fin-paste'] = '';
         set({ finAccts: accts, fin: fin, inputs: I, finPasteMsg: { ok: tot > 0 && !bad.length, t: msg } }); },
-      finWipe: () => { if (!window.confirm('¿Borrar TODAS tus finanzas? Se borran tus movimientos y los saldos de tus cuentas. Lo demás de la app (calendario, hábitos, notas…) no se toca. No se puede deshacer.')) return;
-        const hoy = dk(new Date()); const k = Date.now().toString(36);
-        set({ fin: [], finAccts: [['Chime Checking', 'banco'], ['Chime Savings', 'ahorro'], ['Chase', 'banco'], ['Capital One', 'credito']].map((a, i) => ({ id: 'a' + k + i, name: a[0], tipo: a[1], inicial: 0, desde: hoy })),
-          finEdit: null, finTr: null, finAcctEdit: null, finPasteOpen: true, finPasteMsg: { ok: true, t: 'Listo, tus finanzas están en blanco. Ya puedes pegar el texto otra vez.' } }); },
       finTrOpen: !!TR, finTrOpenA: TR ? 'true' : 'false',
       finTrToggle: () => set({ finTr: me.state.finTr ? null : { monto: '', from: (ACCTS.find((a) => a.tipo !== 'credito') || ACCTS[0] || {}).id || '', to: '', fee: '', fecha: dk(new Date()) }, finTrErr: false, finAcctEdit: null }),
       finTrMonto: TR ? TR.monto : '', finTrMontoIn: (e) => set({ finTr: Object.assign({}, me.state.finTr, { monto: e.target.value }) }),
