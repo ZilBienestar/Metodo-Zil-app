@@ -4,7 +4,8 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Método ZIL', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Método ZIL', {
-    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || undefined, data: abrir(d.tag)
+    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || undefined, data: abrir(d.tag),
+    requireInteraction: true, renotify: !!d.tag, silent: false, vibrate: [400, 150, 400, 150, 800]
   }));
 });
 /* La alerta viene como "usuaria|evento|hora|aviso": de ahí sale el día y la hora para abrir el calendario. */
