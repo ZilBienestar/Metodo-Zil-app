@@ -522,7 +522,12 @@ button{-webkit-tap-highlight-color:transparent}
                 <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
                 <span style="font-size: 17px; font-weight: 800; color: #24170F">🎤 Dime tus movimientos</span>
                 <sc-if value="{{ finVozWriting }}" hint-placeholder-val="{{ true }}">
-                  <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -4px">Toca el cuadro y usa el micrófono 🎙️ de tu teclado. Di, por ejemplo: <b>"Gasté 40 en gasolina, 5 en groceries con Chime y me pagaron 800 de MGM"</b>.</span>
+                  <div style="display: flex; flex-direction: column; gap: 6px; background: #FFFFFF; border-radius: 14px; padding: 10px 12px; margin-top: -4px">
+                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>1.</b> Toca el cuadro blanco.</span>
+                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>2.</b> En el teclado, toca el micrófono 🎙️ (abajo a la derecha) y habla.</span>
+                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>3.</b> Cuando termines, toca <b>Ordenar ✨</b>.</span>
+                    <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Ejemplo: "Gasté 40 en gasolina, 5 en groceries con Chime y me pagaron 800 de MGM".</span>
+                  </div>
                   <textarea value="{{ finVozText }}" onChange="{{ finVozTextIn }}" aria-label="Lo que gastaste o recibiste" rows="5" placeholder="Gasté 40 dólares en gasolina…" style="border: 2px solid #E2D2BC; border-radius: 14px; background: #FFFFFF; font-size: 17px; padding: 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; resize: vertical; line-height: 1.4"></textarea>
                   <sc-if value="{{ finVozCanMic }}" hint-placeholder-val="{{ false }}">
                     <button type="button" onClick="{{ finVozMic }}" aria-pressed="{{ finVozListeningA }}" style="{{ finVozMicStyle }}">{{ finVozMicL }}</button>
@@ -2673,11 +2678,11 @@ class Component extends DCLogic {
         set({ finAccts: accts, fin: fin, inputs: I, finPasteOpen: !!bad.length, finPasteMsg: { ok: tot > 0 && !bad.length, t: msg } }); },
       // ---------- 🎤 Dime tus movimientos ----------
       finVozOpen: !!s.finVoz, finVozWriting: !!s.finVoz && !s.finVoz.items, finVozReview: !!(s.finVoz && s.finVoz.items),
-      finVozOpenBtn: () => set({ finVoz: { text: '' }, finVozMsg: false }),
+      finVozOpenBtn: () => { set({ finVoz: { text: '' }, finVozMsg: false }); Promise.resolve().then(() => Promise.resolve()).then(() => { const t = document.querySelector('textarea[aria-label="Lo que gastaste o recibiste"]'); if (t) try { t.focus(); } catch (e) { /* nada */ } }); },
       finVozClose: () => { try { if (window.__zilRec) window.__zilRec.stop(); } catch (e) { /* nada */ } set({ finVoz: null, finVozMsg: false, finVozListening: false }); },
       finVozText: s.finVoz ? (s.finVoz.text || '') : '', finVozTextIn: (e) => set({ finVoz: Object.assign({}, me.state.finVoz, { text: e.target.value }) }),
       finVozMsg: s.finVozMsg || false,
-      finVozCanMic: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+      finVozCanMic: !!(window.SpeechRecognition || window.webkitSpeechRecognition) && !(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)),
       finVozListeningA: s.finVozListening ? 'true' : 'false',
       finVozMicL: s.finVozListening ? '⏹ Ya terminé de hablar' : '🎤 Toca y habla',
       finVozMicStyle: 'border: 0; border-radius: 999px; min-height: 52px; font-weight: 800; font-size: 16px; font-family: inherit; ' + (s.finVozListening ? 'background: #A34A30; color: #FFFFFF;' : 'background: #4A3226; color: #FBF6EE;'),
