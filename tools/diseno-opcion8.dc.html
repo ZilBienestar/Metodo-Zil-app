@@ -162,7 +162,9 @@ textarea,input{font-family:inherit}
     <!-- ============ ORDEN (día) ============ -->
     <sc-if value="{{ onOrden }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
-        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #6B7043">día</span></h1>
+        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #6B7043">2027</span></h1>
+        <span style="font-size: 14px; color: #6E5A4B; margin-top: -10px">Usa dos dedos para acercar o alejar tu mapa.</span>
+        <iframe src="/mapa-2027.html" title="Mi mapa 2027" loading="lazy" style="width: 100%; height: calc(100dvh - 240px); min-height: 380px; border: 0; border-radius: 24px; background: #FBF5EE; box-shadow: 0 4px 14px rgba(51,36,27,0.08)"></iframe>
       </div>
     </sc-if>
 
@@ -1446,7 +1448,7 @@ class Component extends DCLogic {
       conciencia: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'
     };
     const P = [
-      { id: 'orden', name: 'Orden', color: '#6B7043', tint: '#E3E1CC' },
+      { id: 'orden', name: 'Mi 2027', color: '#6B7043', tint: '#E3E1CC' },
       { id: 'habitos', name: 'Hábitos', color: '#B5543A', tint: '#F2D9CE' },
       { id: 'metas', name: 'Metas', color: '#A87A24', tint: '#F1E2C2' },
       { id: 'emociones', name: 'Emociones', color: '#7A5236', tint: '#E8D8CA' },
@@ -1455,7 +1457,7 @@ class Component extends DCLogic {
     const ST = [null, { c: '#6B7043', l: 'Completado' }, { c: '#C9973B', l: 'A medias' }, { c: '#B5543A', l: 'No completado' }];
     const go = (sub) => () => set({ sub: sub, envOpen: false, envOpening: false });
 
-    const LOCKED = { orden: 1, habitos: 1, conciencia: 1 };
+    const LOCKED = { habitos: 1, conciencia: 1 };
     const circles = P.map((p) => { const lk = !!LOCKED[p.id]; return { name: p.name, path: PATH[p.id], locked: lk,
       aria: lk ? p.name + ', con candado: todavía no está abierto' : p.name,
       pick: lk ? () => set({ lockMsg: p.name + ' todavía tiene candado. Se abre más adelante.' }) : () => set({ sub: p.id, envOpen: false, envOpening: false, lockMsg: null }),
@@ -2159,7 +2161,7 @@ class Component extends DCLogic {
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
-    const WIN = { orden: 'Mi día (Orden)', habitos: 'Mis hábitos', metas: 'Mis metas', emociones: 'Emociones', conciencia: 'Mi conciencia',
+    const WIN = { orden: 'Mi 2027', habitos: 'Mis hábitos', metas: 'Mis metas', emociones: 'Emociones', conciencia: 'Mi conciencia',
       doy: 'Me doy cuenta', descubro: 'Me descubro', querida: 'Querida yo', detonantes: 'Mis detonantes', tienda: 'Tienda', super: 'Mi lista del súper',
       bendecido: 'Mi día bendecido', notas: 'Mis notas', progreso: 'Mi progreso', ejercicios: 'Ejercicios', todos: 'Todo en un lugar' };
     const VIDS = [['Rutina en casa', '20 min'], ['Estiramiento de mañana', '10 min'], ['Respiración 4 · 6', '3 min'], ['Yoga suave', '15 min'], ['Caminata guiada', '25 min'], ['Meditación corta', '5 min'], ['Cardio sin saltos', '12 min'],
@@ -2187,7 +2189,7 @@ class Component extends DCLogic {
     const it = (k, sub) => LOCKED[k] ? ({ title: WIN[k].replace(' (Orden)', '') + ' 🔒', sub: 'Con candado · se abre más adelante', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]) + '; opacity: 0.55', go: () => {} })
       : ({ title: WIN[k].replace(' (Orden)', ''), sub: sub, path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) });
     const allGroups = [
-      { h: 'Los 5 pilares', items: [it('orden', 'Orden · tu día y tus prioridades'), it('habitos', 'Hábitos · tu semana'), it('metas', 'Metas · tu mes'), it('emociones', 'Emociones · cómo te sientes y vaciar tu mente'), it('conciencia', 'Conciencia · tu rueda del bienestar')] },
+      { h: 'Los 5 pilares', items: [it('orden', 'Tu mapa del año y tus metas'), it('habitos', 'Hábitos · tu semana'), it('metas', 'Metas · tu mes'), it('emociones', 'Emociones · cómo te sientes y vaciar tu mente'), it('conciencia', 'Conciencia · tu rueda del bienestar')] },
       { h: 'Preguntas diarias', items: [it('doy', '21 preguntas · 3 min'), it('descubro', '21 preguntas · 3 min')] },
       { h: 'Tu espacio', items: [it('bendecido', 'Las 3 mejores cosas de tu día'), it('querida', 'Tu carta para el día 21'), it('ejercicios', '21 videos'), it('super', 'Tu lista y tus listas guardadas'), it('notas', 'Tus ideas y recordatorios')] },
       { h: 'Más', items: [
