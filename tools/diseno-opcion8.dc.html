@@ -2230,7 +2230,7 @@ class Component extends DCLogic {
       if (e.rep === 'mes') return d.getDate() === o.getDate(); if (e.rep === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; };
     const evOn = (k) => { const out = (EV[k] || []).map((e) => Object.assign({ orig: k }, e));
       Object.keys(EV).forEach((ok) => { if (ok === k) return; (EV[ok] || []).forEach((e) => { if (repOn(e, ok, k)) out.push(Object.assign({}, e, { orig: ok })); }); }); return out; };
-    const AL_OPTS = [[-1, 'Ninguna'], [0, 'A la hora'], [5, '5 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 día antes'], [2880, '2 días antes'], [10080, '1 semana antes']];
+    const AL_OPTS = [[-1, 'Solo a la hora'], [0, 'A la hora'], [5, '5 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 día antes'], [2880, '2 días antes'], [10080, '1 semana antes']];
     const REP_OPTS = [['no', 'Nunca'], ['hora', 'Cada hora'], ['dia', 'Cada día'], ['semana', 'Cada semana'], ['mes', 'Cada mes'], ['ano', 'Cada año']];
     const REP_TXT = { hora: ' · cada hora', dia: ' · cada día', semana: ' · cada semana', mes: ' · cada mes', ano: ' · cada año' };
     window.__zilMe = me;
@@ -2269,7 +2269,7 @@ class Component extends DCLogic {
           doneAria: e.t + (dn === 1 ? ': completado. Toca para marcar no completado' : dn === 2 ? ': no completado. Toca para quitar la marca' : ': toca para marcar completado'),
           doneGo: (ev) => { ev.stopPropagation(); const all = Object.assign({}, me.state.evDone || {}); const nx = ((all[dkk] || 0) + 1) % 3; if (nx) all[dkk] = nx; else delete all[dkk]; set({ evDone: all }); },
           doneStyle: 'flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; margin-top: 3px; ' + (dn === 1 ? 'border: 0; background: #6B7043;' : dn === 2 ? 'border: 0; background: #A34A30;' : 'border: 2px solid #C9B49B; background: #FFFFFF;'),
-          t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + (e.al >= 0 || e.al2 >= 0 ? ' · alerta' : ''), whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
+          t: e.t, when: hLab(e.h, e.m) + (REP_TXT[e.rep] || '') + ' · alerta', whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
           open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2); },
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
@@ -2303,10 +2303,10 @@ class Component extends DCLogic {
     const NON = NP === 'granted' && !NOFF;
     const recList = [];
     for (let i = 0; i <= 7; i++) { const d = addD(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()), i); const k = dk(d);
-      evOn(k).filter((e) => (typeof e.al === 'number' && e.al >= 0) || (typeof e.al2 === 'number' && e.al2 >= 0)).sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
+      evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e) => {
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), e.h, e.m || 0); if (i === 0 && at < NOW && e.rep !== 'hora') return;
         recList.push({ t: e.t, when: (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DLONG[wdi(d)] + ' ' + d.getDate()) + ', ' + hLab(e.h, e.m),
-          extra: 'Alerta: ' + [e.al, e.al2].filter((x) => typeof x === 'number' && x >= 0).map((x) => AL_OPTS.find((o) => o[0] === x)[1].toLowerCase()).join(' y ') + (REP_TXT[e.rep] || ''),
+          extra: 'Alerta: ' + [0, e.al, e.al2].filter((x, i, A) => typeof x === 'number' && x >= 0 && A.indexOf(x) === i).map((x) => AL_OPTS.find((o) => o[0] === x)[1].toLowerCase()).join(' y ') + (REP_TXT[e.rep] || ''),
           go: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: k, calForm: null, calJump: true }) }); }); }
     const notifVals = {
       notifState: NOFF && NP !== 'denied' && NP !== 'none' ? 'Desactivadas' : NP === 'granted' ? 'Activadas' : NP === 'denied' ? 'Bloqueadas' : NP === 'none' ? 'No disponibles aquí' : 'Apagadas',
@@ -2352,15 +2352,15 @@ class Component extends DCLogic {
       calAmPm: [['a. m.', false], ['p. m.', true]].map(([l, pm]) => { const on = !!(cf && (cf.h >= 12) === pm); return { l: l, selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (f.h % 12) + (pm ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
       calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
-      calAlerts2: AL_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
+      calAlerts2: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[0] < 0 ? 'Ninguna' : o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
       calFormRep: (e) => set({ calForm: Object.assign({}, me.state.calForm, { rep: e.target.value }) }),
-      calAlerts: AL_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al === 'number' ? cf.al : -1) === o[0] ? 'selected' : false })),
+      calAlerts: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al === 'number' ? cf.al : -1) === o[0] ? 'selected' : false })),
       calReps: REP_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (cf.rep || 'no') === o[0] ? 'selected' : false })),
       calCancel: () => set({ calForm: null }),
       calSave: () => { const f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
         const all = Object.assign({}, me.state.ev || {}); const list = (all[f.date] || []).filter((e) => e.id !== f.id);
-        const al = (typeof f.al === 'number') ? f.al : -1; const al2 = (typeof f.al2 === 'number') ? f.al2 : -1; list.push({ id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, al2: al2, rep: f.rep || 'no' }); all[f.date] = list;
-        if ((al >= 0 || al2 >= 0) && window.zilAskNotif) window.zilAskNotif();
+        let al = (typeof f.al === 'number') ? f.al : -1; let al2 = (typeof f.al2 === 'number') ? f.al2 : -1; if (al !== 0 && al2 !== 0) { if (al < 0) al = 0; else if (al2 < 0) al2 = 0; } list.push({ id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, al2: al2, rep: f.rep || 'no' }); all[f.date] = list;
+        if (window.zilAskNotif) window.zilAskNotif();
         set({ ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false }); },
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
         const all = Object.assign({}, me.state.ev || {}); all[f.date] = (all[f.date] || []).filter((e) => e.id !== f.id); if (!all[f.date].length) delete all[f.date]; set({ ev: all, calForm: null }); }

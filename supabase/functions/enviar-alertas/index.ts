@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const EV: Record<string, Ev[]> = (row.datos && row.datos.ev) || {};
     const t0 = new Date(Math.floor(nowW / 86400000) * 86400000);
     const due: { key: string; title: string; body: string }[] = [];
-    for (const ok of Object.keys(EV)) for (const e0 of EV[ok] || []) for (const al of [e0.al, e0.al2]) {
+    for (const ok of Object.keys(EV)) for (const e0 of EV[ok] || []) for (const al of [...new Set([0, e0.al, e0.al2])]) {   // siempre suena a la hora del evento
       if (typeof al !== 'number' || al < 0) continue; const e = { ...e0, al };
       for (let i = 0; i <= 8; i++) {
         const d = new Date(t0.getTime() + i * 86400000); if (!occurs(e, ok, d)) continue;

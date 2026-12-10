@@ -586,7 +586,7 @@
     var EV = me.state.ev || {}, now = Date.now(), fired = get(), changed = false;
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     Object.keys(EV).forEach(function (ok) {
-      (EV[ok] || []).forEach(function (e0) { [e0.al, e0.al2].forEach(function (al) {
+      (EV[ok] || []).forEach(function (e0) { [0, e0.al, e0.al2].filter(function (x, i, A) { return A.indexOf(x) === i; }).forEach(function (al) {
         if (typeof al !== 'number' || al < 0) return; var e = Object.assign({}, e0, { al: al });
         for (var i = 0; i <= 8; i++) {
           var d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i); if (!occurs(e, ok, d)) continue;
