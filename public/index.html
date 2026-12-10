@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Método ZIL</title>
 <meta name="theme-color" content="#F7F0E6">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,8 +22,17 @@ button{font-family:inherit;cursor:pointer}
 textarea,input{font-family:inherit}
 .zs::-webkit-scrollbar{display:none}
 </style>
+<script>
+/* La app no se agranda ni se achica con los dedos; solo el mapa de Mi 2027 (que va en su propio marco). */
+(function(){var no=function(e){e.preventDefault();};
+document.addEventListener('gesturestart',no,{passive:false});document.addEventListener('gesturechange',no,{passive:false});document.addEventListener('gestureend',no,{passive:false});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault();},{passive:false});
+})();
+</script>
 <style>
-html,body{height:100%;margin:0;background:#F7F0E6;-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0;background:#F7F0E6;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
+button,a,input,select,textarea,label{touch-action:manipulation}
 #app{height:100%}
 #app>div{width:100%!important;max-width:520px;height:100%!important;margin:0 auto}
 #app .zs{padding-top:env(safe-area-inset-top,0px)}
