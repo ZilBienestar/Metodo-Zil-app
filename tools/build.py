@@ -26,6 +26,11 @@ old_btn = '<sc-for list="{{ settings }}" as="o" hint-placeholder-count="4">\n   
 assert old_btn in markup, 'no encontré el botón de Ajustes'
 markup = markup.replace(old_btn, '<sc-for list="{{ settings }}" as="o" hint-placeholder-count="4">\n            <button type="button" onClick="{{ o.go }}" style=')
 
+# Candados: los pone la coach desde su panel (public/coach.html). Sin datos, los de siempre.
+old_locked = "const LOCKED = { habitos: 1, conciencia: 1 };"
+assert old_locked in logic, 'no encontré los candados'
+logic = logic.replace(old_locked, "const LOCKED = window.zilCandados || { habitos: 1, conciencia: 1 };")
+
 # Nombre, correo y cerrar sesión de la usuaria que entró.
 for a, b in [('Hola, [NOMBRE]', 'Hola, {{ zilName }}'), ('>[NOMBRE]<', '>{{ zilName }}<'), ('[correo@ejemplo.com]', '{{ zilEmail }}')]:
     assert a in markup, a

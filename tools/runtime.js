@@ -141,7 +141,7 @@
     }).catch(function () { /* sin internet: se queda como está */ });
   }
   window.addEventListener('online', function () { flush(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else refresh(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else { refresh(); loadCandados(); } });
 
   // ---------- motor de pantallas ----------
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
@@ -418,9 +418,25 @@
     });
   }
 
+  // Candados que pone la coach desde su panel (tabla clientas). Si no hay, la app usa los de siempre.
+  var CAND_PREFIX = 'metodo-zil-candados-';
+  function loadCandados() {
+    if (!session) return;
+    var uid = session.user.id;
+    freshSession().then(function () { return api('/rest/v1/clientas?select=candados&user_id=eq.' + uid, { auth: true }); }).then(function (rows) {
+      if (!session || session.user.id !== uid) return;
+      var c = rows && rows[0] ? (rows[0].candados || {}) : null;
+      window.zilCandados = c;
+      if (c) lsSet(CAND_PREFIX + uid, JSON.stringify(c)); else lsDel(CAND_PREFIX + uid);
+      schedule();
+    }).catch(function () { /* sin internet o sin tabla: se queda como está */ });
+  }
+
   function openApp() {
     app.innerHTML = '<div class="zil-loading">Cargando tu espacio…</div>';
     var uid = session.user.id;
+    try { window.zilCandados = JSON.parse(lsGet(CAND_PREFIX + uid) || 'null'); } catch (e) { window.zilCandados = null; }
+    loadCandados();
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PREFIX + uid) || 'null'); } catch (e) { cached = null; }
     loadRemote().then(function (remote) { start(remote || cached, !remote && !cached); }, function (e) {
       if (e.status === 401 || e.status === 400) { logout(true); return; }
@@ -449,6 +465,7 @@
     var s = session;
     session = null; comp = null;
     lsDel(SESSION_KEY);
+    window.zilCandados = null;
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
   }

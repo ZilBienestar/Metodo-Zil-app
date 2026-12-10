@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel de coach · Método ZIL</title>
+<meta name="theme-color" content="#F7F0E6">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F0E6;font-family:'Outfit',system-ui,sans-serif;color:#33241B;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+input{font-family:inherit}
+h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A34A30}
+.muted{font-size:14px;color:#6E5A4B;line-height:1.4}
+.small{font-size:13px;color:#6E5A4B;line-height:1.4}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.top h1{font-size:40px;line-height:1.1}
+.btn{border:0;border-radius:999px;font-weight:700;font-size:15px;padding:0 20px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.rust{background:#A34A30;color:#fff}
+.btn.dark{background:#33241B;color:#FBF6EE}
+.btn.olive{background:#6B7043;color:#fff;font-size:13px;min-height:44px;padding:0 14px}
+.btn.ghost{background:transparent;color:#6E5A4B;border:2px solid #E2D5C3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-radius:20px;background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
+.stat b{font-family:'DM Serif Display',Georgia,serif;font-size:34px;font-weight:400;line-height:1.1}
+.stat span{font-size:14px;font-weight:600;color:#6E5A4B}
+.main{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.detail{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.card{border-radius:24px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
+.card h2{font-size:24px}
+.label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6E5A4B;margin:4px 0 0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.field input,.taskadd input{border:0;border-radius:14px;background:#F7F0E6;padding:0 12px;min-height:46px;font-size:16px;color:#33241B}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prog{border-radius:14px;font-weight:700;font-size:14px;min-height:44px;border:2px solid #EDE3D5;background:#fff;color:#6E5A4B}
+.prog.on{border-color:#A34A30;background:#F2D9CE;color:#33241B}
+.client{width:100%;border-radius:20px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;box-shadow:0 4px 14px rgba(51,36,27,.06);border:2px solid transparent;color:#33241B}
+.client.sel{border-color:#A34A30}
+.row{display:flex;align-items:center;gap:12px;width:100%}
+.av{width:44px;height:44px;border-radius:50%;background:#C9973B;color:#2E2016;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.av.big{width:56px;height:56px;font-size:24px}
+.track{display:block;width:100%;height:8px;border-radius:999px;background:#EDE3D5;overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:#A34A30}
+.badge{align-self:flex-start;border-radius:999px;background:#C9973B;color:#2E2016;font-size:12px;font-weight:700;padding:4px 10px}
+.hero{border-radius:24px;background:#3B2A20;color:#FBF6EE;padding:22px;display:flex;flex-direction:column;gap:14px}
+.hero h2{font-size:30px;line-height:1.1}
+.hero .mail{font-size:14px;color:#E9D8BE;word-break:break-all}
+.pill{margin-left:auto;border-radius:999px;background:#F7F0E6;color:#33241B;font-size:13px;font-weight:700;padding:6px 12px}
+.hero .track{height:10px;background:#5A4536}
+.hero .track i{background:#C9973B}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.pilar{min-height:68px;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;color:#33241B;background:#fff;border:2px solid var(--c)}
+.pilar.lock{background:#EDE3D5;border:2px dashed #CDB9A0}
+.pilar .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--t);color:var(--c)}
+.pilar.lock .ic{background:#F7F0E6;color:#8A7563}
+.pilar b{display:block;font-size:15px}
+.pilar small{display:block;font-size:13px;color:#6E5A4B}
+.pair{display:flex;flex-wrap:wrap;gap:20px}
+.pair>.card{flex:1 1 300px;min-width:0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px}
+.day .bx{height:96px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.day .bx i{display:block;width:70%;max-width:28px;border-radius:8px}
+.day span{font-size:12px;font-weight:700;color:#6E5A4B}
+.hb{display:flex;flex-wrap:wrap;gap:8px}
+.hb span{border-radius:999px;font-size:14px;font-weight:700;padding:8px 14px}
+.rueda{display:flex;flex-direction:column;gap:10px}
+.rueda .r{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.rueda .t{height:10px;border-radius:999px;background:#EDE3D5;overflow:hidden}
+.rueda .t i{display:block;height:100%;border-radius:999px}
+.task{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:16px;background:#FBF6EE;padding:10px 12px}
+.task .tx{flex:1 1 220px;font-size:15px;line-height:1.35}
+.chip{border-radius:999px;font-size:13px;font-weight:700;padding:6px 12px}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center}
+.taskadd{display:flex;gap:8px}
+.taskadd input{flex:1 1 auto;min-width:0}
+.msg{margin:0;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}
+.msg.ok{background:#E3E1CC;color:#3E4224}
+.msg.err{background:#F2D9CE;color:#7A2E1C}
+.box{border-radius:16px;background:#F7F0E6;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.login{width:100%;max-width:380px}
+.login .z{width:56px;height:56px;border-radius:50%;background:#C9973B;color:#fff;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
+.empty{border:2px dashed #D9C7B0;border-radius:24px;padding:24px;text-align:center}
+#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#33241B;color:#F7F0E6;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:9;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p id="status" role="status" hidden></p>
+<script>
+(function () {
+  var CFG = { url: 'https://hgsctrcjitladfisqlbj.supabase.co', key: 'sb_publishable_uuotFF_njN5nry3gc1qOpA_viX_hZSu' };
+  var APP_URL = 'https://metodo-zil-app.vercel.app';
+  var SESSION_KEY = 'metodo-zil-coach-sesion';
+  var app = document.getElementById('app');
+  var statusEl = document.getElementById('status');
+
+  var PILARES = [
+    { id: 'orden', name: 'Mi 2027', c: '#6B7043', t: '#E3E1CC', path: 'M12 22v-6M12 16c-4 0-7-2.5-7-6a7 7 0 0 1 14 0c0 3.5-3 6-7 6z' },
+    { id: 'habitos', name: 'Hábitos', c: '#B5543A', t: '#F2D9CE', path: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4' },
+    { id: 'metas', name: 'Metas', c: '#A87A24', t: '#F1E2C2', path: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0' },
+    { id: 'emociones', name: 'Emociones', c: '#7A5236', t: '#E8D8CA', path: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+    { id: 'conciencia', name: 'Conciencia', c: '#C0632A', t: '#F4DCC8', path: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }
+  ];
+  var MOODS = [['Muy mal', '#B5543A'], ['Mal', '#C0632A'], ['Regular', '#C9973B'], ['Bien', '#8C8A3E'], ['Muy bien', '#6B7043']];
+  var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  var TAREA = [
+    ['Pendiente', 'background:#EDE3D5;color:#5E4B3D'],
+    ['Hecha · por revisar', 'background:#C9973B;color:#2E2016'],
+    ['Revisada', 'background:#E3E1CC;color:#4F5330']
+  ];
+
+  var S = { session: null, clientas: [], estados: {}, tareas: [], sel: null, showNew: false, nProg: '21', creada: null, newErr: '', busy: false };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nada */ } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
+  var stT = null;
+  function status(t, ms) { statusEl.textContent = t || ''; statusEl.hidden = !t; clearTimeout(stT); if (t && ms) stT = setTimeout(function () { statusEl.hidden = true; }, ms); }
+
+  // ---------- conexión con Supabase ----------
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ apikey: CFG.key, 'Content-Type': 'application/json' }, opts.headers || {});
+    if (opts.auth && S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
+    return fetch(CFG.url + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var data = null; try { data = t ? JSON.parse(t) : null; } catch (e) { data = t; }
+          if (!r.ok) { var err = new Error((data && (data.error || data.error_description || data.msg || data.message)) || ('Error ' + r.status)); err.status = r.status; throw err; }
+          return data;
+        });
+      });
+  }
+  function keep(data) {
+    S.session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user };
+    lsSet(SESSION_KEY, JSON.stringify(S.session));
+  }
+  function fresh() {
+    if (!S.session) return Promise.reject(new Error('sin sesión'));
+    if (Date.now() < S.session.expires_at - 60000) return Promise.resolve();
+    return api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: S.session.refresh_token } }).then(keep);
+  }
+  function db(path, opts) { return fresh().then(function () { return api('/rest/v1/' + path, Object.assign({ auth: true }, opts || {})); }); }
+
+  // ---------- fechas ----------
+  function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function lunes() { var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth(), n.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+  function diaDe(c) {
+    var p = String(c.inicio || '').split('-').map(Number); if (p.length < 3) return 1;
+    var ini = new Date(p[0], p[1] - 1, p[2]); var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    return Math.max(1, Math.round((hoy - ini) / 86400000) + 1);
+  }
+  function total(c) { return c.programa === '8s' ? 56 : 21; }
+  function progTxt(c) { return c.programa === '8s' ? 'Programa de 8 semanas' : 'Reto de 21 días'; }
+  function diaTxt(c) {
+    var d = diaDe(c);
+    if (d > total(c)) return 'Programa terminado';
+    return c.programa === '8s' ? 'Semana ' + Math.ceil(d / 7) + ' de 8 · día ' + d : 'Día ' + d + ' de 21';
+  }
+  function pct(c) { return Math.min(100, Math.round(diaDe(c) / total(c) * 100)); }
+  function hace(iso) {
+    if (!iso) return 'Todavía no ha entrado a la app.';
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 2) return 'Usó la app hace un momento.';
+    if (m < 60) return 'Usó la app hace ' + m + ' minutos.';
+    var h = Math.round(m / 60); if (h < 24) return 'Usó la app hace ' + h + (h === 1 ? ' hora.' : ' horas.');
+    var d = Math.round(h / 24); return 'Usó la app hace ' + d + (d === 1 ? ' día.' : ' días.');
+  }
+  function porRevisar(id) { return S.tareas.filter(function (t) { return t.user_id === id && t.estado === 1; }).length; }
+
+  // ---------- pantallas ----------
+  function showLogin(msg) {
+    app.innerHTML = '<div class="center"><form id="lf" class="card login" novalidate>'
+      + '<span class="z" aria-hidden="true">Z</span>'
+      + '<span class="kicker">Panel de coach</span><h1 style="font-size:32px">Método ZIL</h1>'
+      + '<label class="field" for="le">Correo<input id="le" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>'
+      + '<label class="field" for="lp">Contraseña<input id="lp" type="password" autocomplete="current-password"></label>'
+      + '<p id="lerr" class="msg err" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</p>'
+      + '<button id="lb" class="btn rust" type="submit">Entrar</button>'
+      + '<p class="small">Entras con la misma cuenta de tu app.</p></form></div>';
+    document.getElementById('lf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = document.getElementById('le').value.trim(), pw = document.getElementById('lp').value;
+      var err = document.getElementById('lerr'), b = document.getElementById('lb');
+      if (!em || !pw) { err.textContent = 'Escribe tu correo y tu contraseña.'; err.hidden = false; return; }
+      b.disabled = true; b.textContent = 'Entrando…';
+      api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: em, password: pw } }).then(function (d) { keep(d); open(); }, function (e2) {
+        b.disabled = false; b.textContent = 'Entrar';
+        err.textContent = e2.status === 400 || e2.status === 401 ? 'El correo o la contraseña no coinciden.' : 'No pudimos conectar. Revisa tu internet.';
+        err.hidden = false;
+      });
+    });
+  }
+  function logout() {
+    var s = S.session; S.session = null; lsDel(SESSION_KEY);
+    if (s) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
+    showLogin('');
+  }
+
+  function open() {
+    app.innerHTML = '<div class="center"><p class="muted">Cargando tu panel…</p></div>';
+    fresh().then(function () { return api('/rest/v1/rpc/es_coach', { method: 'POST', auth: true, body: {} }); }).then(function (ok) {
+      if (!ok) { notCoach(''); return; }
+      return loadAll().then(render);
+    }, function (e) {
+      if (e.status === 401 || e.status === 400 || e.message === 'sin sesión') { logout(); return; }
+      if (e.status === 404) { notCoach('Todavía no están las tablas del panel en Supabase. Corre el texto de panel-coach.sql en el SQL Editor.'); return; }
+      notCoach('No pudimos conectar: ' + e.message);
+    });
+  }
+  function notCoach(why) {
+    app.innerHTML = '<div class="center"><div class="card login"><h1 style="font-size:28px">Solo para la coach</h1>'
+      + '<p class="muted">' + esc(why || 'Esta cuenta (' + ((S.session && S.session.user && S.session.user.email) || '') + ') todavía no está marcada como coach en Supabase.') + '</p>'
+      + '<button class="btn ghost" data-act="logout" type="button">Cerrar sesión</button></div></div>';
+  }
+
+  function loadAll() {
+    return Promise.all([
+      db('clientas?select=*&order=creado.asc'),
+      db('tareas?select=*&order=creado.asc')
+    ]).then(function (r) {
+      S.clientas = r[0] || []; S.tareas = r[1] || [];
+      if (!S.sel || !S.clientas.some(function (c) { return c.user_id === S.sel; })) S.sel = S.clientas[0] ? S.clientas[0].user_id : null;
+      if (!S.clientas.length) { S.estados = {}; return; }
+      var ids = S.clientas.map(function (c) { return c.user_id; }).join(',');
+      return db('estados?select=user_id,datos,actualizado&user_id=in.(' + ids + ')').then(function (rows) {
+        S.estados = {}; (rows || []).forEach(function (x) { S.estados[x.user_id] = x; });
+      });
+    });
+  }
+
+  function icon(path, color, size) {
+    return '<svg aria-hidden="true" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"></path></svg>';
+  }
+  var LOCK = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
+  var OPEN = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2';
+
+  function render() {
+    var focusId = document.activeElement && document.activeElement.id;
+    var focusVal = focusId && document.getElementById(focusId) ? document.getElementById(focusId).value : null;
+    var C = S.clientas;
+    var name = (S.session.user.user_metadata && S.session.user.user_metadata.nombre) || 'ZIL';
+    var h = '<div class="wrap">';
+    h += '<div class="top"><div style="display:flex;flex-direction:column;gap:4px"><span class="kicker">Panel de coach · solo tú lo ves</span>'
+      + '<h1>Hola, ' + esc(name) + '</h1><span class="muted">Aquí manejas las cuentas, los candados y el progreso de tus clientas.</span></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" data-act="logout">Cerrar sesión</button>'
+      + '<button class="btn rust" type="button" data-act="toggleNew">' + icon('M12 5v14M5 12h14', '#fff', 18) + 'Nueva clienta</button></div></div>';
+
+    var rev = S.tareas.filter(function (t) { return t.estado === 1; }).length;
+    h += '<div class="stats">'
+      + stat(C.length, 'Clientas') + stat(rev, 'Tareas por revisar')
+      + stat(C.filter(function (c) { return c.programa !== '8s'; }).length, 'En el reto de 21 días')
+      + stat(C.filter(function (c) { return c.programa === '8s'; }).length, 'En el programa de 8 semanas') + '</div>';
+
+    h += '<div class="main"><div class="side">';
+    if (S.showNew) h += newForm();
+    if (S.creada) h += creadaBox();
+    h += '<h2 class="label">Mis clientas</h2>';
+    if (!C.length) h += '<div class="empty"><p class="muted">Todavía no tienes clientas. Toca "Nueva clienta" para crear la primera cuenta.</p></div>';
+    C.forEach(function (c) {
+      var n = porRevisar(c.user_id), sel = c.user_id === S.sel;
+      h += '<button type="button" class="client' + (sel ? ' sel' : '') + '" data-act="pick" data-id="' + esc(c.user_id) + '" aria-label="Ver a ' + esc(c.nombre) + (sel ? ' (seleccionada)' : '') + '">'
+        + '<span class="row"><span class="av" aria-hidden="true">' + esc(c.nombre.charAt(0).toUpperCase()) + '</span>'
+        + '<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:16px">' + esc(c.nombre) + '</b>'
+        + '<span class="small">' + esc(progTxt(c)) + ' · ' + esc(diaTxt(c)) + '</span></span></span>'
+        + '<span class="track"><i style="width:' + pct(c) + '%"></i></span>'
+        + (n ? '<span class="badge">' + n + (n === 1 ? ' tarea por revisar' : ' tareas por revisar') + '</span>' : '')
+        + '</button>';
+    });
+    h += '</div><div class="detail">';
+    var cur = C.filter(function (c) { return c.user_id === S.sel; })[0];
+    h += cur ? detail(cur) : '<div class="empty"><p class="muted">Cuando crees una clienta, aquí verás su progreso.</p></div>';
+    h += '</div></div></div>';
+    app.innerHTML = h;
+    if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); if (focusVal !== null) el.value = focusVal; el.focus(); }
+  }
+  function stat(n, l) { return '<div class="stat"><b>' + n + '</b><span>' + esc(l) + '</span></div>'; }
+
+  function newForm() {
+    return '<form id="nf" class="card" novalidate><h2>Nueva clienta</h2>'
+      + '<label class="field" for="nn">Nombre<input id="nn" type="text" placeholder="Ej.: Ana" autocomplete="off"></label>'
+      + '<label class="field" for="ne">Correo<input id="ne" type="email" placeholder="correo@ejemplo.com" autocapitalize="off" spellcheck="false" autocomplete="off"></label>'
+      + '<span class="field">Programa</span><div class="two">'
+      + '<button type="button" class="prog' + (S.nProg === '21' ? ' on' : '') + '" data-act="prog" data-p="21" aria-pressed="' + (S.nProg === '21') + '">Reto 21 días</button>'
+      + '<button type="button" class="prog' + (S.nProg === '8s' ? ' on' : '') + '" data-act="prog" data-p="8s" aria-pressed="' + (S.nProg === '8s') + '">8 semanas</button></div>'
+      + (S.newErr ? '<p class="msg err" role="alert">' + esc(S.newErr) + '</p>' : '')
+      + '<button type="submit" class="btn dark"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Creando…' : 'Crear cuenta') + '</button>'
+      + '<span class="small">Se crea su cuenta con una contraseña temporal. Ella la puede cambiar en Mi perfil.</span></form>';
+  }
+  function mensaje(c) {
+    return 'Hola ' + c.nombre + ', ¡bienvenida al Método ZIL! 🌿\n\nYa tienes tu cuenta en la app:\n' + APP_URL + '\n\nCorreo: ' + c.correo
+      + (c.clave ? '\nContraseña temporal: ' + c.clave + '\n\nCuando entres, puedes cambiarla en Cuenta › Mi perfil.' : '\nEntra con la contraseña que ya tienes.');
+  }
+  function creadaBox() {
+    var c = S.creada;
+    return '<div class="card"><p class="msg ok">¡Listo! La cuenta de ' + esc(c.nombre) + ' quedó creada.</p>'
+      + '<span class="field">Mándale este mensaje:</span><div class="box" id="msgbox">' + esc(mensaje(c)) + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn rust" data-act="copy">Copiar mensaje</button>'
+      + '<button type="button" class="btn ghost" data-act="closeCreada">Cerrar</button></div>'
+      + (c.clave ? '<span class="small">Guarda la contraseña temporal ahora: por seguridad no se vuelve a mostrar.</span>' : '') + '</div>';
+  }
+
+  function detail(c) {
+    var est = S.estados[c.user_id] || null, d = (est && est.datos) || {};
+    var h = '<div class="hero"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">'
+      + '<span class="av big" aria-hidden="true">' + esc(c.nombre.charAt(0).toUpperCase()) + '</span>'
+      + '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><h2>' + esc(c.nombre) + '</h2><span class="mail">' + esc(c.correo || '') + '</span></div>'
+      + '<span class="pill">' + esc(progTxt(c)) + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600"><span>' + esc(diaTxt(c)) + '</span><span>' + pct(c) + '%</span></div>'
+      + '<span class="track"><i style="width:' + pct(c) + '%"></i></span>'
+      + '<span style="font-size:14px;color:#E9D8BE">' + esc(hace(est && est.actualizado)) + '</span></div>';
+
+    // Pilares
+    var cand = c.candados || {};
+    h += '<div class="card"><div><h2>Pilares</h2><p class="muted" style="margin:2px 0 0">Toca un pilar para abrirlo o cerrarlo con candado. Ella lo ve la próxima vez que abra la app.</p></div><div class="grid">';
+    PILARES.forEach(function (p) {
+      var lk = !!cand[p.id];
+      h += '<button type="button" class="pilar' + (lk ? ' lock' : '') + '" style="--c:' + p.c + ';--t:' + p.t + '" data-act="lock" data-p="' + p.id + '" aria-label="' + (lk ? 'Abrir el pilar ' : 'Cerrar con candado el pilar ') + esc(p.name) + '">'
+        + '<span class="ic">' + icon(p.path) + '</span><span style="flex:1 1 auto;min-width:0"><b>' + esc(p.name) + '</b><small>' + (lk ? 'Con candado' : 'Abierto') + '</small></span>'
+        + icon(lk ? LOCK : OPEN, lk ? '#6E5A4B' : '#6B7043', 18) + '</button>';
+    });
+    h += '</div></div>';
+
+    // Cómo se ha sentido + hábitos
+    var L = lunes(), ML = d.moodLog || {}, bars = '', reg = [];
+    for (var i = 0; i < 7; i++) {
+      var day = new Date(L.getFullYear(), L.getMonth(), L.getDate() + i), v = ML[dk(day)];
+      var has = typeof v === 'number' && v >= 0 && v <= 4; if (has) reg.push(v);
+      bars += '<div class="day" role="img" aria-label="' + DIAS[i] + ': ' + (has ? MOODS[v][0] : 'sin registro') + '"><span class="bx"><i style="height:' + (has ? (v + 1) * 18 : 6) + 'px;background:' + (has ? MOODS[v][1] : '#E2D5C3') + '"></i></span><span>' + DIAS[i] + '</span></div>';
+    }
+    var prom = reg.length ? 'Esta semana, en promedio: ' + MOODS[Math.round(reg.reduce(function (a, b) { return a + b; }, 0) / reg.length)][0] : 'Todavía no ha marcado cómo se siente esta semana.';
+    var WK = dk(L), HB = d.hbSt || {}, cnt = [0, 0, 0, 0];
+    Object.keys(HB).forEach(function (k) { if (k.indexOf(WK + ':') === 0 && HB[k] >= 1 && HB[k] <= 3) cnt[HB[k]]++; });
+    h += '<div class="pair"><div class="card"><div><h2>Cómo se ha sentido</h2><p class="muted" style="margin:2px 0 0">' + esc(prom) + '</p></div><div class="week">' + bars + '</div>'
+      + '<span class="small">Más alto y verde: mejor día. Más bajo y rojo: día difícil.</span></div>'
+      + '<div class="card"><div><h2>Hábitos de la semana</h2><p class="muted" style="margin:2px 0 0">Lo que ha marcado esta semana en Mis hábitos.</p></div>'
+      + (cnt[1] + cnt[2] + cnt[3] ? '<div class="hb"><span style="background:#6B7043;color:#fff">' + cnt[1] + ' cumplidos</span><span style="background:#C9973B;color:#2E2016">' + cnt[2] + ' a medias</span><span style="background:#B5543A;color:#fff">' + cnt[3] + ' no cumplidos</span></div>'
+        : '<p class="muted" style="margin:0">Todavía no ha marcado hábitos esta semana.</p>')
+      + '</div></div>';
+
+    // Rueda + preguntas
+    var sc = d.scores || {}, rows = '';
+    PILARES.forEach(function (p) { var v = +sc[p.id] || 0; rows += '<div class="r"><span>' + esc(p.name) + '</span><span class="t"><i style="width:' + v * 10 + '%;background:' + p.c + '"></i></span><b>' + (v || '–') + '</b></div>'; });
+    var qa = d.qAns || {}, nDoy = Object.keys(qa.doy || {}).length, nDes = Object.keys(qa.descubro || {}).length;
+    h += '<div class="pair"><div class="card"><h2>Su rueda del bienestar</h2><div class="rueda">' + rows + '</div><span class="small">Del 1 al 10, como ella la marcó en Conciencia.</span></div>'
+      + '<div class="card"><h2>Sus preguntas</h2><p class="muted" style="margin:0">Me doy cuenta: <b style="color:#33241B">' + nDoy + ' de 21</b> respondidas</p>'
+      + '<p class="muted" style="margin:0">Me descubro: <b style="color:#33241B">' + nDes + ' de 21</b> respondidas</p></div></div>';
+
+    // Tareas
+    var T = S.tareas.filter(function (t) { return t.user_id === c.user_id; });
+    h += '<div class="card"><div><h2>Tareas que le asigno</h2><p class="muted" style="margin:2px 0 0">Se guardan en su cuenta. Ella no las puede cambiar; tú las revisas.</p></div>';
+    if (!T.length) h += '<p class="muted" style="margin:0">Todavía no le has asignado tareas.</p>';
+    T.forEach(function (t) {
+      h += '<div class="task"><span class="tx">' + esc(t.texto) + '</span><span class="chip" style="' + TAREA[t.estado][1] + '">' + TAREA[t.estado][0] + '</span>'
+        + (t.estado === 1 ? '<button type="button" class="btn olive" data-act="review" data-t="' + t.id + '">Marcar revisada</button>' : '')
+        + '<button type="button" class="x" data-act="delTask" data-t="' + t.id + '" aria-label="Quitar la tarea: ' + esc(t.texto) + '">' + icon('M6 6l12 12M18 6L6 18', '#6E5A4B', 18) + '</button></div>';
+    });
+    h += '<form id="tf" class="taskadd"><input id="ti" type="text" aria-label="Nueva tarea para ' + esc(c.nombre) + '" placeholder="Escribe una tarea nueva…" autocomplete="off">'
+      + '<button type="submit" class="btn rust">Asignar</button></form></div>';
+    return h;
+  }
+
+  // ---------- acciones ----------
+  function fail(e) { status('No se pudo guardar: ' + e.message, 5000); }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'logout') return logout();
+    if (act === 'toggleNew') { S.showNew = !S.showNew; S.newErr = ''; render(); if (S.showNew) document.getElementById('nn').focus(); return; }
+    if (act === 'prog') { var nn = document.getElementById('nn').value, ne = document.getElementById('ne').value; S.nProg = b.getAttribute('data-p'); render(); document.getElementById('nn').value = nn; document.getElementById('ne').value = ne; return; }
+    if (act === 'pick') { S.sel = b.getAttribute('data-id'); render(); return; }
+    if (act === 'closeCreada') { S.creada = null; render(); return; }
+    if (act === 'copy') {
+      var txt = mensaje(S.creada);
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { status('Mensaje copiado', 2500); }, function () { status('No se pudo copiar: selecciónalo y cópialo a mano.', 4000); });
+      return;
+    }
+    var cur = S.clientas.filter(function (c) { return c.user_id === S.sel; })[0];
+    if (act === 'lock' && cur) {
+      var p = b.getAttribute('data-p'), cand = Object.assign({}, cur.candados || {});
+      if (cand[p]) delete cand[p]; else cand[p] = 1;
+      var before = cur.candados; cur.candados = cand; render();
+      db('clientas?user_id=eq.' + cur.user_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { candados: cand } })
+        .then(function () { status('Guardado', 1500); }, function (er) { cur.candados = before; render(); fail(er); });
+      return;
+    }
+    var tid = +b.getAttribute('data-t');
+    var t = S.tareas.filter(function (x) { return x.id === tid; })[0];
+    if (act === 'review' && t) {
+      t.estado = 2; render();
+      db('tareas?id=eq.' + tid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { estado: 2 } }).then(function () { status('Tarea revisada', 1500); }, function (er) { t.estado = 1; render(); fail(er); });
+      return;
+    }
+    if (act === 'delTask' && t) {
+      S.tareas = S.tareas.filter(function (x) { return x.id !== tid; }); render();
+      db('tareas?id=eq.' + tid, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).then(function () { status('Tarea quitada', 1500); }, function (er) { S.tareas.push(t); render(); fail(er); });
+    }
+  });
+  app.addEventListener('submit', function (e) {
+    if (e.target.id === 'tf') {
+      e.preventDefault();
+      var inp = document.getElementById('ti'), txt = inp.value.trim(); if (!txt || !S.sel) return;
+      inp.value = '';
+      db('tareas', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { user_id: S.sel, texto: txt } })
+        .then(function (rows) { S.tareas.push(rows[0]); render(); document.getElementById('ti').focus(); status('Tarea asignada', 1500); }, function (er) { inp.value = txt; fail(er); });
+    }
+    if (e.target.id === 'nf') {
+      e.preventDefault();
+      var nombre = document.getElementById('nn').value.trim(), correo = document.getElementById('ne').value.trim();
+      if (!nombre || !correo) { S.newErr = 'Escribe su nombre y su correo.'; render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo; return; }
+      S.busy = true; S.newErr = ''; render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo;
+      fresh().then(function () {
+        return api('/functions/v1/crear-clienta', { method: 'POST', auth: true, body: { nombre: nombre, correo: correo, programa: S.nProg } });
+      }).then(function (r) {
+        S.busy = false; S.showNew = false; S.nProg = '21';
+        S.creada = { nombre: nombre, correo: correo.toLowerCase(), clave: r.clave };
+        S.sel = r.user_id;
+        return loadAll().then(render);
+      }, function (er) {
+        S.busy = false;
+        S.newErr = er.status === 404 ? 'Falta publicar la función "crear-clienta" en Supabase (Edge Functions).' : er.message;
+        render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo;
+      });
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.session && S.clientas && app.querySelector('.wrap')) loadAll().then(render).catch(function () {});
+  });
+
+  // ---------- empezar ----------
+  try { S.session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { S.session = null; }
+  if (S.session && S.session.refresh_token) open(); else showLogin('');
+})();
+</script>
+</body>
+</html>
