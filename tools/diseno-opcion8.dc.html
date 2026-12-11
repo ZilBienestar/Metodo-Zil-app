@@ -1219,7 +1219,9 @@ textarea,input{font-family:inherit}
             </button>
           </sc-for>
         </div>
+        <sc-if value="{{ invPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 600; color: #3F5A1E; background: #E3E7D1; border-radius: 12px; padding: 8px 12px">{{ invPasteDone }}</span></sc-if>
         <button type="button" onClick="{{ invNew }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit; width: 100%">+ Agregar producto</button>
+        <button type="button" onClick="{{ invPasteOpenBtn }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; width: 100%">📋 Pegar productos</button>
         <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-size: 16px; font-weight: 800; color: #24170F">Se está acabando</span>
           <sc-for list="{{ invLow }}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><span aria-hidden="true">{{ r.e }}</span><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="{{ r.pill }}">{{ r.q }}</span></div></sc-for>
@@ -1265,6 +1267,22 @@ textarea,input{font-family:inherit}
               <sc-if value="{{ invEdCanDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ invDel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; color: #A34A30; margin-right: auto">Eliminar</button></sc-if>
               <button type="button" onClick="{{ invCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
               <button type="button" onClick="{{ invSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ invPasteOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+          <button type="button" onClick="{{ invPasteClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+          <div role="dialog" aria-modal="true" aria-label="Pegar productos" style="position: relative; max-height: 78vh; overflow-y: auto; background: rgba(251,246,238,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+            <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
+            <span style="font-size: 17px; font-weight: 800; color: #24170F">📋 Pegar productos</span>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -4px">Pega aquí el texto que te preparó Claude y toca Agregar. Si un producto ya está, se actualiza su cantidad en vez de repetirse.</span>
+            <textarea value="{{ invPasteText }}" onChange="{{ invPasteIn }}" aria-label="Texto con los productos" rows="8" placeholder="despensa | Arroz | 1 | paquetes | 0 | 🍚" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 10px 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea>
+            <sc-if value="{{ invPasteMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 600; color: #7A2E1C; background: #F2D9CE; border-radius: 12px; padding: 8px 12px; line-height: 1.4">{{ invPasteMsg }}</span></sc-if>
+            <div style="display: flex; gap: 8px; justify-content: flex-end">
+              <button type="button" onClick="{{ invPasteClose }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
+              <button type="button" onClick="{{ invPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Agregar</button>
             </div>
           </div>
         </div>
@@ -2245,6 +2263,25 @@ class Component extends DCLogic {
       invLogNone: !(s.invLog || []).length,
       invLog: (s.invLog || []).slice(0, 8).map((r) => ({ n: r.n, c: (r.c > 0 ? '+' : '') + r.c, d: r.d ? (+r.d.slice(8)) + '/' + (+r.d.slice(5, 7)) : '',
         pill: 'min-width: 34px; height: 26px; border-radius: 999px; color: #FFFFFF; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; background: ' + (r.c >= 0 ? '#5E7A2E' : '#B5543A') })),
+      invPasteOpen: !!s.invPaste, invPasteOpenBtn: () => set({ invPaste: { text: '' }, invPasteMsg: false }),
+      invPasteClose: () => set({ invPaste: null, invPasteMsg: false }),
+      invPasteText: s.invPaste ? s.invPaste.text || '' : '', invPasteIn: (e) => set({ invPaste: { text: e.target.value } }),
+      invPasteMsg: s.invPasteMsg && !s.invPasteMsg.ok ? s.invPasteMsg.t : false,
+      invPasteDone: s.invPasteMsg && s.invPasteMsg.ok && !s.invPaste ? s.invPasteMsg.t : false,
+      invPasteGo: () => { const st = me.state; const lines = String((st.invPaste || {}).text || '').split(/\r?\n/).map((l, n) => ({ l: l.trim(), n: n + 1 })).filter((x) => x.l && !/^#/.test(x.l));
+        if (!lines.length) { set({ invPasteMsg: { ok: false, t: 'Pega primero el texto.' } }); return; }
+        const PL = {}; INVP.forEach(([k, e, l]) => { PL[k] = k; PL[invNorm(l)] = k; }); PL.refrigerador = 'nevera'; PL.nevera = 'nevera'; PL.frigorifico = 'nevera'; PL.bano = 'bano'; PL.casa = 'limpieza';
+        let inv = (st.inv || []).slice(); let log = st.invLog || []; const bad = []; let nNew = 0, nUpd = 0;
+        lines.forEach((x) => { const p = x.l.split('|').map((y) => y.trim()); const pl = PL[invNorm(p[0])]; const name = p[1]; const q = p[2] === undefined || p[2] === '' ? 1 : parseFloat(String(p[2]).replace(',', '.'));
+          if (!pl || !name || isNaN(q) || q < 0) { bad.push(x.n); return; }
+          const it = { n: name.charAt(0).toUpperCase() + name.slice(1), q: q, u: p[3] || 'unidades', m: p[4] ? Math.max(0, +p[4] || 0) : 0, e: p[5] || '🥫', l: pl, v: /^\d{4}-\d{2}-\d{2}$/.test(p[6] || '') ? p[6] : '' };
+          const ix = inv.findIndex((y) => invNorm(y.n) === invNorm(it.n));
+          if (ix >= 0) { const diff = it.q - inv[ix].q; if (diff) log = invLogAdd(log, it.n, diff); inv[ix] = Object.assign({}, inv[ix], it, { v: it.v || inv[ix].v || '' }); nUpd++; }
+          else { inv.push(Object.assign({ id: 'i' + Date.now().toString(36) + x.n }, it)); log = invLogAdd(log, it.n, it.q); nNew++; } });
+        let msg = (nNew ? nNew + ' producto(s) nuevo(s)' : '') + (nNew && nUpd ? ' y ' : '') + (nUpd ? nUpd + ' actualizado(s)' : '');
+        msg = msg ? '¡Listo! Se agregó: ' + msg + '.' : 'No se agregó nada.';
+        if (bad.length) msg += ' No entendí la(s) línea(s) ' + bad.join(', ') + '.';
+        set({ inv: inv, invLog: log, lists: invSync(inv, st.lists), invPaste: bad.length ? st.invPaste : null, invPasteMsg: { ok: !bad.length && (nNew + nUpd) > 0, t: msg } }); },
       invEditing: !!IE, invEdTitle: IE && IE.id ? 'Cambiar producto' : 'Nuevo producto',
       invEdE: IE ? IE.e : '', invEdN: IE ? IE.n : '', invEdNIn: (e) => invUpd({ n: e.target.value }),
       invEdQ: IE ? String(IE.q) : '0', invPlus: () => invUpd({ q: (me.state.invEdit.q || 0) + 1 }), invMinus: () => invUpd({ q: Math.max(0, (me.state.invEdit.q || 0) - 1) }),
@@ -2261,7 +2298,8 @@ class Component extends DCLogic {
         const it = { id: e.id || ('i' + Date.now().toString(36)), n: n.charAt(0).toUpperCase() + n.slice(1), e: e.e, q: Math.max(0, +e.q || 0), u: e.u, m: +e.m || 0, v: e.v || '', l: e.l };
         const inv = old ? L.map((x) => x.id === it.id ? it : x) : L.concat([it]);
         const diff = it.q - (old ? old.q : 0); const log = diff ? invLogAdd(st.invLog, it.n, diff) : (st.invLog || []);
-        set({ inv: inv, invLog: log, invEdit: null, invEdErr: false, invPlace: it.l, invFilter: null, lists: invSync(inv, st.lists) }); },
+        set({ inv: inv, invLog: log, invEdit: null, invEdErr: false, invPlace: it.l, invFilter: null, lists: invSync(inv, st.lists) });
+        if (invLowF(it) && !(old && invLowF(old)) && window.zilToast) window.zilToast((it.q === 0 ? 'Se acabó ' : 'Queda poco de ') + it.n.toLowerCase() + ': ya está en tu lista del súper 🛒'); },
       invDel: () => { const st = me.state; const e = st.invEdit; if (!e || !e.id) return; if (!window.confirm('¿Eliminar "' + e.n + '" del inventario?')) return;
         const inv = (st.inv || []).filter((x) => x.id !== e.id); set({ inv: inv, invEdit: null, lists: invSync(inv, st.lists) }); }
     };

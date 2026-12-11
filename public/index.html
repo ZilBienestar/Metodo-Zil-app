@@ -1373,7 +1373,9 @@ button{-webkit-tap-highlight-color:transparent}
             </button>
           </sc-for>
         </div>
+        <sc-if value="{{ invPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 600; color: #3F5A1E; background: #E3E7D1; border-radius: 12px; padding: 8px 12px">{{ invPasteDone }}</span></sc-if>
         <button type="button" onClick="{{ invNew }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit; width: 100%">+ Agregar producto</button>
+        <button type="button" onClick="{{ invPasteOpenBtn }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; width: 100%">📋 Pegar productos</button>
         <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-size: 16px; font-weight: 800; color: #24170F">Se está acabando</span>
           <sc-for list="{{ invLow }}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><span aria-hidden="true">{{ r.e }}</span><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="{{ r.pill }}">{{ r.q }}</span></div></sc-for>
@@ -1419,6 +1421,22 @@ button{-webkit-tap-highlight-color:transparent}
               <sc-if value="{{ invEdCanDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ invDel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; color: #A34A30; margin-right: auto">Eliminar</button></sc-if>
               <button type="button" onClick="{{ invCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
               <button type="button" onClick="{{ invSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ invPasteOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+          <button type="button" onClick="{{ invPasteClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+          <div role="dialog" aria-modal="true" aria-label="Pegar productos" style="position: relative; max-height: 78vh; overflow-y: auto; background: rgba(251,246,238,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+            <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
+            <span style="font-size: 17px; font-weight: 800; color: #24170F">📋 Pegar productos</span>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -4px">Pega aquí el texto que te preparó Claude y toca Agregar. Si un producto ya está, se actualiza su cantidad en vez de repetirse.</span>
+            <textarea value="{{ invPasteText }}" onChange="{{ invPasteIn }}" aria-label="Texto con los productos" rows="8" placeholder="despensa | Arroz | 1 | paquetes | 0 | 🍚" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 10px 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea>
+            <sc-if value="{{ invPasteMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 600; color: #7A2E1C; background: #F2D9CE; border-radius: 12px; padding: 8px 12px; line-height: 1.4">{{ invPasteMsg }}</span></sc-if>
+            <div style="display: flex; gap: 8px; justify-content: flex-end">
+              <button type="button" onClick="{{ invPasteClose }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
+              <button type="button" onClick="{{ invPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Agregar</button>
             </div>
           </div>
         </div>
@@ -1639,7 +1657,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2109,6 +2127,9 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var pendingOpen = null;
   try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
   if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  window.zilOpenInv = function () {
+    if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
+  };
   window.zilOpenAlert = function (d, h, m) {
     if (!comp) { pendingOpen = { d: d, h: h, m: m }; return; }
     Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
@@ -2227,6 +2248,22 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 800]);
     return ok;
   }
+  window.zilToast = function (t, go) { toast(t, go); };
+  // Inventario: un aviso al día (desde las 9 a. m.) con lo que se acabó, lo que queda poco y lo que vence pronto.
+  function invCheck(me, fired) {
+    var inv = me.state.inv || []; if (!inv.length) return false;
+    var now = new Date(); if (now.getHours() < 9) return false;
+    var key = 'inv@' + dk(now); if (fired[key]) return false;
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var out = [], low = [], soon = [];
+    inv.forEach(function (i) {
+      if (i.q === 0) out.push(i.n); else if (i.q <= (i.m || 0)) low.push(i.n);
+      if (i.v && i.q > 0) { var dd = Math.round((pd(i.v) - t0) / 864e5); if (dd <= 2) soon.push(i.n + (dd < 0 ? ' (ya venció)' : dd === 0 ? ' (hoy)' : dd === 1 ? ' (mañana)' : ' (en 2 días)')); }
+    });
+    if (!out.length && !low.length && !soon.length) return false;
+    var parts = []; if (out.length) parts.push('Se acabó: ' + out.join(', ')); if (low.length) parts.push('Queda poco: ' + low.join(', ')); if (soon.length) parts.push('Vence pronto: ' + soon.join(', '));
+    fired[key] = Date.now(); notify('🛒 Mi inventario', parts.join('. ') + '.', function () { window.zilOpenInv(); }); return true;
+  }
   function pd(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
   function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function occurs(e, ok, d) { var o = pd(ok); if (d < o) return false; if (+d === +o) return true; var r = e.rep || 'no';
@@ -2251,7 +2288,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         }
       }); });
     });
-    if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
+    if (invCheck(me, fired)) changed = true;
+    if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = k.indexOf('inv@') === 0 ? fired[k] : +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
   window.zilTestNotif = function () {
     if ('Notification' in window && Notification.permission === 'granted') {
@@ -3032,6 +3070,25 @@ class Component extends DCLogic {
       invLogNone: !(s.invLog || []).length,
       invLog: (s.invLog || []).slice(0, 8).map((r) => ({ n: r.n, c: (r.c > 0 ? '+' : '') + r.c, d: r.d ? (+r.d.slice(8)) + '/' + (+r.d.slice(5, 7)) : '',
         pill: 'min-width: 34px; height: 26px; border-radius: 999px; color: #FFFFFF; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; background: ' + (r.c >= 0 ? '#5E7A2E' : '#B5543A') })),
+      invPasteOpen: !!s.invPaste, invPasteOpenBtn: () => set({ invPaste: { text: '' }, invPasteMsg: false }),
+      invPasteClose: () => set({ invPaste: null, invPasteMsg: false }),
+      invPasteText: s.invPaste ? s.invPaste.text || '' : '', invPasteIn: (e) => set({ invPaste: { text: e.target.value } }),
+      invPasteMsg: s.invPasteMsg && !s.invPasteMsg.ok ? s.invPasteMsg.t : false,
+      invPasteDone: s.invPasteMsg && s.invPasteMsg.ok && !s.invPaste ? s.invPasteMsg.t : false,
+      invPasteGo: () => { const st = me.state; const lines = String((st.invPaste || {}).text || '').split(/\r?\n/).map((l, n) => ({ l: l.trim(), n: n + 1 })).filter((x) => x.l && !/^#/.test(x.l));
+        if (!lines.length) { set({ invPasteMsg: { ok: false, t: 'Pega primero el texto.' } }); return; }
+        const PL = {}; INVP.forEach(([k, e, l]) => { PL[k] = k; PL[invNorm(l)] = k; }); PL.refrigerador = 'nevera'; PL.nevera = 'nevera'; PL.frigorifico = 'nevera'; PL.bano = 'bano'; PL.casa = 'limpieza';
+        let inv = (st.inv || []).slice(); let log = st.invLog || []; const bad = []; let nNew = 0, nUpd = 0;
+        lines.forEach((x) => { const p = x.l.split('|').map((y) => y.trim()); const pl = PL[invNorm(p[0])]; const name = p[1]; const q = p[2] === undefined || p[2] === '' ? 1 : parseFloat(String(p[2]).replace(',', '.'));
+          if (!pl || !name || isNaN(q) || q < 0) { bad.push(x.n); return; }
+          const it = { n: name.charAt(0).toUpperCase() + name.slice(1), q: q, u: p[3] || 'unidades', m: p[4] ? Math.max(0, +p[4] || 0) : 0, e: p[5] || '🥫', l: pl, v: /^\d{4}-\d{2}-\d{2}$/.test(p[6] || '') ? p[6] : '' };
+          const ix = inv.findIndex((y) => invNorm(y.n) === invNorm(it.n));
+          if (ix >= 0) { const diff = it.q - inv[ix].q; if (diff) log = invLogAdd(log, it.n, diff); inv[ix] = Object.assign({}, inv[ix], it, { v: it.v || inv[ix].v || '' }); nUpd++; }
+          else { inv.push(Object.assign({ id: 'i' + Date.now().toString(36) + x.n }, it)); log = invLogAdd(log, it.n, it.q); nNew++; } });
+        let msg = (nNew ? nNew + ' producto(s) nuevo(s)' : '') + (nNew && nUpd ? ' y ' : '') + (nUpd ? nUpd + ' actualizado(s)' : '');
+        msg = msg ? '¡Listo! Se agregó: ' + msg + '.' : 'No se agregó nada.';
+        if (bad.length) msg += ' No entendí la(s) línea(s) ' + bad.join(', ') + '.';
+        set({ inv: inv, invLog: log, lists: invSync(inv, st.lists), invPaste: bad.length ? st.invPaste : null, invPasteMsg: { ok: !bad.length && (nNew + nUpd) > 0, t: msg } }); },
       invEditing: !!IE, invEdTitle: IE && IE.id ? 'Cambiar producto' : 'Nuevo producto',
       invEdE: IE ? IE.e : '', invEdN: IE ? IE.n : '', invEdNIn: (e) => invUpd({ n: e.target.value }),
       invEdQ: IE ? String(IE.q) : '0', invPlus: () => invUpd({ q: (me.state.invEdit.q || 0) + 1 }), invMinus: () => invUpd({ q: Math.max(0, (me.state.invEdit.q || 0) - 1) }),
@@ -3048,7 +3105,8 @@ class Component extends DCLogic {
         const it = { id: e.id || ('i' + Date.now().toString(36)), n: n.charAt(0).toUpperCase() + n.slice(1), e: e.e, q: Math.max(0, +e.q || 0), u: e.u, m: +e.m || 0, v: e.v || '', l: e.l };
         const inv = old ? L.map((x) => x.id === it.id ? it : x) : L.concat([it]);
         const diff = it.q - (old ? old.q : 0); const log = diff ? invLogAdd(st.invLog, it.n, diff) : (st.invLog || []);
-        set({ inv: inv, invLog: log, invEdit: null, invEdErr: false, invPlace: it.l, invFilter: null, lists: invSync(inv, st.lists) }); },
+        set({ inv: inv, invLog: log, invEdit: null, invEdErr: false, invPlace: it.l, invFilter: null, lists: invSync(inv, st.lists) });
+        if (invLowF(it) && !(old && invLowF(old)) && window.zilToast) window.zilToast((it.q === 0 ? 'Se acabó ' : 'Queda poco de ') + it.n.toLowerCase() + ': ya está en tu lista del súper 🛒'); },
       invDel: () => { const st = me.state; const e = st.invEdit; if (!e || !e.id) return; if (!window.confirm('¿Eliminar "' + e.n + '" del inventario?')) return;
         const inv = (st.inv || []).filter((x) => x.id !== e.id); set({ inv: inv, invEdit: null, lists: invSync(inv, st.lists) }); }
     };

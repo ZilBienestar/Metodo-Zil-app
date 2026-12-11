@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -474,6 +474,9 @@
   var pendingOpen = null;
   try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
   if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  window.zilOpenInv = function () {
+    if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
+  };
   window.zilOpenAlert = function (d, h, m) {
     if (!comp) { pendingOpen = { d: d, h: h, m: m }; return; }
     Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
@@ -592,6 +595,22 @@
     if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 800]);
     return ok;
   }
+  window.zilToast = function (t, go) { toast(t, go); };
+  // Inventario: un aviso al día (desde las 9 a. m.) con lo que se acabó, lo que queda poco y lo que vence pronto.
+  function invCheck(me, fired) {
+    var inv = me.state.inv || []; if (!inv.length) return false;
+    var now = new Date(); if (now.getHours() < 9) return false;
+    var key = 'inv@' + dk(now); if (fired[key]) return false;
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var out = [], low = [], soon = [];
+    inv.forEach(function (i) {
+      if (i.q === 0) out.push(i.n); else if (i.q <= (i.m || 0)) low.push(i.n);
+      if (i.v && i.q > 0) { var dd = Math.round((pd(i.v) - t0) / 864e5); if (dd <= 2) soon.push(i.n + (dd < 0 ? ' (ya venció)' : dd === 0 ? ' (hoy)' : dd === 1 ? ' (mañana)' : ' (en 2 días)')); }
+    });
+    if (!out.length && !low.length && !soon.length) return false;
+    var parts = []; if (out.length) parts.push('Se acabó: ' + out.join(', ')); if (low.length) parts.push('Queda poco: ' + low.join(', ')); if (soon.length) parts.push('Vence pronto: ' + soon.join(', '));
+    fired[key] = Date.now(); notify('🛒 Mi inventario', parts.join('. ') + '.', function () { window.zilOpenInv(); }); return true;
+  }
   function pd(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
   function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function occurs(e, ok, d) { var o = pd(ok); if (d < o) return false; if (+d === +o) return true; var r = e.rep || 'no';
@@ -616,7 +635,8 @@
         }
       }); });
     });
-    if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
+    if (invCheck(me, fired)) changed = true;
+    if (changed) { var keep = {}; Object.keys(fired).forEach(function (k) { var at = k.indexOf('inv@') === 0 ? fired[k] : +k.split('@')[1]; if (now - at < 9 * 86400000) keep[k] = 1; }); put(keep); }
   }
   window.zilTestNotif = function () {
     if ('Notification' in window && Notification.permission === 'granted') {
