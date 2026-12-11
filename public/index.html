@@ -1352,6 +1352,80 @@ button{-webkit-tap-highlight-color:transparent}
     </sc-if>
 
     
+    <sc-if value="{{ onInv }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
+        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #C0632A">inventario</span></h1>
+        <div class="zs" role="group" aria-label="Lugar" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none">
+          <sc-for list="{{ invPlaces }}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{ p.go }}" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.l }}</button></sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px">
+          <sc-for list="{{ invSum }}" as="c" hint-placeholder-count="3"><button type="button" onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="{{ c.style }}"><span style="font-size: 24px; font-weight: 800; line-height: 1">{{ c.n }}</span><span style="font-size: 12px; font-weight: 700">{{ c.l }}</span></button></sc-for>
+        </div>
+        <sc-if value="{{ invNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #6E5A4B; text-align: center; padding: 8px">{{ invNoneTxt }}</span></sc-if>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px">
+          <sc-for list="{{ invGrid }}" as="i" hint-placeholder-count="6">
+            <button type="button" onClick="{{ i.go }}" aria-label="{{ i.aria }}" style="border: 0; background: #FFFFFF; border-radius: 20px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit">
+              <span style="{{ i.qStyle }}">{{ i.q }}</span>
+              <span aria-hidden="true" style="font-size: 40px; line-height: 1.1">{{ i.e }}</span>
+              <span style="font-weight: 700; font-size: 14px; text-align: center; line-height: 1.2; color: #33241B">{{ i.n }}</span>
+              <span style="font-size: 11px; color: #6E5A4B">{{ i.u }}</span>
+              <span style="{{ i.vStyle }}">{{ i.v }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button type="button" onClick="{{ invNew }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit; width: 100%">+ Agregar producto</button>
+        <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <span style="font-size: 16px; font-weight: 800; color: #24170F">Se está acabando</span>
+          <sc-for list="{{ invLow }}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><span aria-hidden="true">{{ r.e }}</span><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="{{ r.pill }}">{{ r.q }}</span></div></sc-for>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <span style="font-size: 16px; font-weight: 800; color: #24170F">🛒 Para comprar</span>
+          <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4; margin-bottom: 4px">Lo que llega a cero o a tu mínimo pasa solo a tu lista del súper. Al comprarlo, márcalo aquí y toca "Ya llegué del súper".</span>
+          <sc-if value="{{ invShopNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #8A7563">No te falta nada. 🎉</span></sc-if>
+          <sc-for list="{{ invShop }}" as="r" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><button type="button" role="checkbox" onClick="{{ r.go }}" aria-checked="{{ r.on }}" aria-label="{{ r.aria }}" style="{{ r.box }}">{{ r.mark }}</button><span aria-hidden="true">{{ r.e }}</span><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="font-size: 13px; color: #8A7563">quedan {{ r.q }}</span></div></sc-for>
+          <sc-if value="{{ invCanDone }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ invDone }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit; width: 100%; margin-top: 10px">Ya llegué del súper: sumar al inventario</button></sc-if>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <span style="font-size: 16px; font-weight: 800; color: #24170F">Últimos cambios</span>
+          <sc-if value="{{ invLogNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #8A7563">Aquí verás lo que sumas y restas.</span></sc-if>
+          <sc-for list="{{ invLog }}" as="r" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="font-size: 12px; color: #8A7563">{{ r.d }}</span><span style="{{ r.pill }}">{{ r.c }}</span></div></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ invEditing }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+          <button type="button" onClick="{{ invCancel }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+          <div role="dialog" aria-modal="true" aria-label="{{ invEdTitle }}" style="position: relative; max-height: 80vh; overflow-y: auto; background: rgba(251,246,238,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+            <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
+            <span style="font-size: 17px; font-weight: 800; color: #24170F">{{ invEdTitle }}</span>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="font-size: 52px; line-height: 1">{{ invEdE }}</span>
+              <input type="text" value="{{ invEdN }}" onChange="{{ invEdNIn }}" aria-label="Nombre" placeholder="¿Qué es? Ej: Leche" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit; flex: 1 1 auto; width: auto; font-weight: 700; font-size: 18px; min-height: 48px">
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+              <button type="button" onClick="{{ invMinus }}" aria-label="Uno menos" style="width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 28px; font-weight: 800; background: #FFFFFF; color: #33241B; box-shadow: 0 2px 8px rgba(51,36,27,0.1)">−</button>
+              <span aria-live="polite" style="font-size: 40px; font-weight: 800; min-width: 70px; text-align: center; color: #33241B">{{ invEdQ }}</span>
+              <button type="button" onClick="{{ invPlus }}" aria-label="Uno más" style="width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 28px; font-weight: 800; background: #FFFFFF; color: #33241B; box-shadow: 0 2px 8px rgba(51,36,27,0.1)">+</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Unidad</label><select onChange="{{ invEdUIn }}" aria-label="Unidad" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"><sc-for list="{{ invUnits }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.v }}</option></sc-for></select></div>
+            <div style="display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Avísame si queda</label><select onChange="{{ invEdMIn }}" aria-label="Avísame si queda" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"><sc-for list="{{ invMins }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
+            <div style="display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Se vence</label><input type="date" value="{{ invEdV }}" onChange="{{ invEdVIn }}" aria-label="Se vence" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"></div>
+            <div style="display: grid; grid-template-columns: 110px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Lugar</label><select onChange="{{ invEdLIn }}" aria-label="Lugar" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"><sc-for list="{{ invEdPlaces }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
+            <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">Dibujo</span>
+            <div role="group" aria-label="Escoge un dibujo" style="display: flex; flex-wrap: wrap; gap: 4px">
+              <sc-for list="{{ invEmojis }}" as="m" hint-placeholder-count="20"><button type="button" onClick="{{ m.go }}" aria-pressed="{{ m.on }}" aria-label="{{ m.aria }}" style="{{ m.style }}">{{ m.e }}</button></sc-for>
+            </div>
+            <sc-if value="{{ invEdErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ invEdErr }}</span></sc-if>
+            <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+              <sc-if value="{{ invEdCanDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ invDel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; color: #A34A30; margin-right: auto">Eliminar</button></sc-if>
+              <button type="button" onClick="{{ invCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
+              <button type="button" onClick="{{ invSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    
     <sc-if value="{{ onBendecido }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Día <span style="color: #C9973B">bendecido</span></h1>
@@ -1565,7 +1639,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2901,11 +2975,83 @@ class Component extends DCLogic {
       ['querida', 'Querida yo', '#A87A24', '#F1E2C2', 'M4 6h16v12H4zM4 7l8 6 8-6'],
       ['tienda', 'Tienda', '#C0632A', '#F4DCC8', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
       ['super', 'Mi lista del súper', '#7A5236', '#E8D8CA', 'M3 4h2l2.5 11h10L20 7H6.5M9 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
+      ['inventario', 'Mi inventario', '#A87A24', '#F1E2C2', 'M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10'],
       ['notas', 'Notas', '#6B7043', '#E3E1CC', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5']
     ];
     const tiles = TILES.map((t) => ({ label: t[1], path: t[4], go: go(t[0]),
       style: 'border: 0; border-radius: 20px; background: ' + t[3] + '; padding: 14px 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 100px',
       chip: 'width: 44px; height: 44px; border-radius: 14px; background: ' + t[2] + '; display: flex; align-items: center; justify-content: center' }));
+
+    // ---------- mi inventario ----------
+    const INVP = [['nevera', '🧊', 'Nevera'], ['congelador', '❄️', 'Congelador'], ['despensa', '🥫', 'Despensa'], ['bano', '🧴', 'Baño'], ['limpieza', '🧽', 'Limpieza']];
+    const INVE = ['🥚', '🥛', '🧀', '🍗', '🐟', '🥩', '🌭', '🥬', '🍅', '🫑', '🥦', '🥕', '🧅', '🥔', '🍌', '🍎', '🍓', '🍞', '🍚', '🍝', '🥫', '🧈', '🍦', '🧃', '☕', '💧', '🧻', '🧼', '🧴', '🪥', '🧽', '🧺', '🍼', '🥣'];
+    const INV = s.inv || [];
+    const IP = INVP.some((p) => p[0] === s.invPlace) ? s.invPlace : 'nevera';
+    const IF = s.invFilter || null;
+    const IE = s.invEdit || null;
+    const invLowF = (i) => i.q <= (i.m || 0);
+    const invDays = (v) => { if (!v) return 999; const p = v.split('-'); return Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())) / 864e5); };
+    const invNorm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    // Lo que se acaba entra solo a la lista del súper; lo que se repone sale de ella.
+    const invSync = (inv, lists) => { const L = Object.assign({}, lists); let sup = (L.super || []).slice();
+      inv.forEach((i) => { const ix = sup.findIndex((x) => x.inv === i.id || (!x.inv && invNorm(x.t) === invNorm(i.n)));
+        if (invLowF(i)) { if (ix < 0) sup.push({ t: i.n, d: false, inv: i.id }); else if (sup[ix].inv === i.id && sup[ix].t !== i.n) sup[ix] = Object.assign({}, sup[ix], { t: i.n }); }
+        else if (ix >= 0 && sup[ix].inv === i.id) sup.splice(ix, 1); });
+      const ids = {}; inv.forEach((i) => { ids[i.id] = 1; }); sup = sup.filter((x) => !x.inv || ids[x.inv]);
+      L.super = sup; return L; };
+    const invLogAdd = (log, n, c) => [{ n: n, c: c, d: dk(new Date()) }].concat(log || []).slice(0, 30);
+    const invShopL = INV.filter(invLowF);
+    const invBought = s.invBought || {};
+    const invShown = IF === 'out' ? INV.filter((i) => i.q === 0) : IF === 'soon' ? INV.filter((i) => i.q > 0 && invDays(i.v) <= 3) : IF === 'list' ? invShopL : INV.filter((i) => (i.l || 'nevera') === IP);
+    const invCount = { out: INV.filter((i) => i.q === 0).length, soon: INV.filter((i) => i.q > 0 && invDays(i.v) <= 3).length, list: invShopL.length };
+    const invUpd = (o) => set({ invEdit: Object.assign({}, me.state.invEdit, o), invEdErr: false });
+    const invVals = {
+      onInv: s.sub === 'inventario',
+      invPlaces: INVP.map(([k, e, l]) => ({ l: e + ' ' + l, on: k === IP && !IF ? 'true' : 'false', go: () => set({ invPlace: k, invFilter: null }),
+        style: 'flex: none; border: 0; border-radius: 999px; min-height: 44px; padding: 0 14px; font-weight: 700; font-size: 15px; font-family: inherit; box-shadow: 0 2px 8px rgba(51,36,27,0.06); ' + (k === IP && !IF ? 'background: #4A3226; color: #FBF6EE;' : 'background: #FFFFFF; color: #33241B;') })),
+      invSum: [['out', 'Se acabaron', '#F2D9CE'], ['soon', 'Vencen pronto', '#F1E2C2'], ['list', 'En la lista', '#E3E7D1']].map(([k, l, c]) => ({ n: String(invCount[k]), l: l, on: IF === k ? 'true' : 'false',
+        go: () => set({ invFilter: me.state.invFilter === k ? null : k }),
+        style: 'border: 0; border-radius: 18px; padding: 10px; min-height: 72px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; color: #33241B; font-family: inherit; background: ' + c + (IF === k ? '; outline: 3px solid #4A3226' : '') })),
+      invNone: invShown.length === 0, invNoneTxt: INV.length ? 'Nada aquí por ahora.' : 'Agrega lo que tienes en casa con "+ Agregar producto".',
+      invGrid: invShown.map((i) => { const dd = invDays(i.v);
+        return { e: i.e || '🥫', n: i.n, u: i.u || 'unidades', q: String(i.q), v: i.v ? 'vence ' + (+i.v.slice(8)) + '/' + (+i.v.slice(5, 7)) : '',
+          aria: i.n + ': ' + i.q + ' ' + (i.u || 'unidades') + '. Toca para cambiar',
+          qStyle: 'position: absolute; top: 6px; right: 10px; font-weight: 800; font-size: 22px; line-height: 1; color: ' + (i.q === 0 ? '#B5543A' : invLowF(i) ? '#C9973B' : '#33241B'),
+          vStyle: 'font-size: 11px; font-weight: 700; min-height: 14px; color: ' + (dd <= 3 ? '#B5543A' : '#6E5A4B'),
+          go: () => set({ invEdit: { id: i.id, n: i.n, e: i.e || '🥫', q: i.q, u: i.u || 'unidades', m: i.m || 0, v: i.v || '', l: i.l || 'nevera' }, invEdErr: false }) }; }),
+      invNew: () => set({ invEdit: { id: null, n: '', e: '🥫', q: 1, u: 'unidades', m: 0, v: '', l: IP }, invEdErr: false }),
+      invLow: INV.slice().sort((a, b) => a.q - b.q).slice(0, 5).map((i) => ({ e: i.e || '🥫', n: i.n, q: String(i.q), pill: 'min-width: 34px; height: 26px; border-radius: 999px; color: #FFFFFF; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; background: ' + (invLowF(i) ? '#B5543A' : '#5E7A2E') })),
+      invShopNone: invShopL.length === 0,
+      invShop: invShopL.map((i) => { const on = !!invBought[i.id]; return { e: i.e || '🥫', n: i.n, q: String(i.q), on: on ? 'true' : 'false', mark: on ? '✓' : '', aria: 'Ya compré ' + i.n,
+        box: 'width: 30px; height: 30px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #FFFFFF; ' + (on ? 'border: 2px solid #5E7A2E; background: #5E7A2E;' : 'border: 2px solid #D9C7B0; background: #FFFFFF;'),
+        go: () => { const B = Object.assign({}, me.state.invBought || {}); if (B[i.id]) delete B[i.id]; else B[i.id] = 1; set({ invBought: B }); } }; }),
+      invCanDone: Object.keys(invBought).some((k) => INV.some((i) => String(i.id) === k)),
+      invDone: () => { const st = me.state; const B = st.invBought || {}; let log = st.invLog || [];
+        const inv = (st.inv || []).map((i) => { if (!B[i.id]) return i; const add = Math.max((i.m || 0) + 1 - i.q, 1); log = invLogAdd(log, i.n, add); return Object.assign({}, i, { q: i.q + add }); });
+        set({ inv: inv, invLog: log, invBought: {}, lists: invSync(inv, st.lists) }); },
+      invLogNone: !(s.invLog || []).length,
+      invLog: (s.invLog || []).slice(0, 8).map((r) => ({ n: r.n, c: (r.c > 0 ? '+' : '') + r.c, d: r.d ? (+r.d.slice(8)) + '/' + (+r.d.slice(5, 7)) : '',
+        pill: 'min-width: 34px; height: 26px; border-radius: 999px; color: #FFFFFF; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; background: ' + (r.c >= 0 ? '#5E7A2E' : '#B5543A') })),
+      invEditing: !!IE, invEdTitle: IE && IE.id ? 'Cambiar producto' : 'Nuevo producto',
+      invEdE: IE ? IE.e : '', invEdN: IE ? IE.n : '', invEdNIn: (e) => invUpd({ n: e.target.value }),
+      invEdQ: IE ? String(IE.q) : '0', invPlus: () => invUpd({ q: (me.state.invEdit.q || 0) + 1 }), invMinus: () => invUpd({ q: Math.max(0, (me.state.invEdit.q || 0) - 1) }),
+      invUnits: ['unidades', 'botellas', 'paquetes', 'libras', 'cajas', 'latas', 'rollos'].map((u) => ({ v: u, sel: !!IE && IE.u === u })), invEdUIn: (e) => invUpd({ u: e.target.value }),
+      invMins: [[0, '0 (cuando se acabe)'], [1, '1 o menos'], [2, '2 o menos'], [3, '3 o menos'], [5, '5 o menos']].map(([v, l]) => ({ v: String(v), l: l, sel: !!IE && (IE.m || 0) === v })), invEdMIn: (e) => invUpd({ m: +e.target.value }),
+      invEdV: IE ? IE.v : '', invEdVIn: (e) => invUpd({ v: e.target.value }),
+      invEdPlaces: INVP.map(([k, e, l]) => ({ v: k, l: e + ' ' + l, sel: !!IE && IE.l === k })), invEdLIn: (e) => invUpd({ l: e.target.value }),
+      invEmojis: INVE.map((e) => ({ e: e, on: IE && IE.e === e ? 'true' : 'false', aria: 'Usar ' + e, go: () => invUpd({ e: e }),
+        style: 'width: 44px; height: 44px; border-radius: 12px; font-size: 24px; padding: 0; ' + (IE && IE.e === e ? 'border: 2px solid #4A3226; background: #FFFFFF;' : 'border: 2px solid transparent; background: transparent;') })),
+      invEdErr: s.invEdErr || false, invEdCanDel: !!(IE && IE.id),
+      invCancel: () => set({ invEdit: null, invEdErr: false }),
+      invSave: () => { const st = me.state; const e = st.invEdit; const n = String(e.n || '').trim(); if (!n) { set({ invEdErr: 'Escribe qué es, por ejemplo Leche' }); return; }
+        const L = (st.inv || []).slice(); const old = e.id ? L.find((x) => x.id === e.id) : null;
+        const it = { id: e.id || ('i' + Date.now().toString(36)), n: n.charAt(0).toUpperCase() + n.slice(1), e: e.e, q: Math.max(0, +e.q || 0), u: e.u, m: +e.m || 0, v: e.v || '', l: e.l };
+        const inv = old ? L.map((x) => x.id === it.id ? it : x) : L.concat([it]);
+        const diff = it.q - (old ? old.q : 0); const log = diff ? invLogAdd(st.invLog, it.n, diff) : (st.invLog || []);
+        set({ inv: inv, invLog: log, invEdit: null, invEdErr: false, invPlace: it.l, invFilter: null, lists: invSync(inv, st.lists) }); },
+      invDel: () => { const st = me.state; const e = st.invEdit; if (!e || !e.id) return; if (!window.confirm('¿Eliminar "' + e.n + '" del inventario?')) return;
+        const inv = (st.inv || []).filter((x) => x.id !== e.id); set({ inv: inv, invEdit: null, lists: invSync(inv, st.lists) }); }
+    };
     const EX = [
       ['orden', 'Plan semanal', '15 min'], ['orden', 'Vacía tu mente en papel', '8 min'],
       ['habitos', 'Elige tu hábito', '10 min'], ['habitos', 'Un hábito pequeño', '5 min'],
@@ -2954,7 +3100,7 @@ class Component extends DCLogic {
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : 'background: transparent; color: #E8D6BF;') }));
 
     const WIN = { orden: 'Mi 2027', habitos: 'Mis hábitos', metas: 'Mis metas', emociones: 'Emociones', conciencia: 'Mi conciencia',
-      doy: 'Me doy cuenta', descubro: 'Me descubro', querida: 'Querida yo', detonantes: 'Mis detonantes', tienda: 'Tienda', super: 'Mi lista del súper',
+      doy: 'Me doy cuenta', descubro: 'Me descubro', querida: 'Querida yo', detonantes: 'Mis detonantes', tienda: 'Tienda', super: 'Mi lista del súper', inventario: 'Mi inventario',
       bendecido: 'Mi día bendecido', notas: 'Mis notas', progreso: 'Mi progreso', ejercicios: 'Ejercicios', todos: 'Todo en un lugar' };
     const VIDS = [['Rutina en casa', '20 min'], ['Estiramiento de mañana', '10 min'], ['Respiración 4 · 6', '3 min'], ['Yoga suave', '15 min'], ['Caminata guiada', '25 min'], ['Meditación corta', '5 min'], ['Cardio sin saltos', '12 min'],
       ['Abdomen básico', '8 min'], ['Relajación para dormir', '10 min'], ['Piernas y glúteos', '15 min'], ['Brazos con botellas de agua', '10 min'], ['Movilidad de espalda', '8 min'], ['Baile para activarte', '10 min'], ['Respiración para la ansiedad', '5 min'],
@@ -3283,6 +3429,7 @@ class Component extends DCLogic {
       saveAdd: () => { const t = (me.state.addDraft || '').trim(); if (!t) return; const d = new Date(); const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
         set({ letterAdds: (me.state.letterAdds || []).concat([{ t: t, fecha: d.getDate() + ' de ' + M[d.getMonth()] }]), addOpen: false, addDraft: '' }); },
       detos: mkChecks('detos'), inDeto: s.inputs['in-deto'] || '', onDetoIn: setIn('in-deto'), addDeto: addTo('detos', 'in-deto'),
+      ...invVals,
       superItems: mkChecks('super'), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: addTo('super', 'in-super'),
       superEmpty: (s.lists.super || []).length === 0, superAsk: !!s.superAsk, superActions: !s.superAsk && (s.lists.super || []).length > 0, superJustSaved: !!s.superSaved,
       superAskClear: () => set({ superAsk: true, superSaved: false }), superCancel: () => set({ superAsk: false }),
