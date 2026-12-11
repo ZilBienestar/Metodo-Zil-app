@@ -10,7 +10,7 @@ self.addEventListener('push', function (e) {
 });
 /* La alerta viene como "usuaria|evento|hora|aviso": de ahí sale el día y la hora para abrir el calendario. */
 function abrir(tag) {
-  var p = String(tag || '').split('|'); var at = +p[2];
+  var p = String(tag || '').split('|'); if (p[1] === 'inv') return { url: '/?inv=1', inv: 1 }; var at = +p[2];
   if (p.length < 4 || !at) return { url: '/' };
   var t = new Date(at); var o = { d: t.toISOString().slice(0, 10), h: t.getUTCHours(), m: t.getUTCMinutes() };
   return { url: '/?zd=' + o.d + '&zh=' + o.h + '&zm=' + o.m, open: o };
@@ -19,7 +19,7 @@ self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var data = e.notification.data || { url: '/' };
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { if (data.open) list[i].postMessage({ zilOpen: data.open }); return list[i].focus(); } }
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { if (data.open) list[i].postMessage({ zilOpen: data.open }); if (data.inv) list[i].postMessage({ zilInv: 1 }); return list[i].focus(); } }
     return self.clients.openWindow(data.url || '/');
   }));
 });

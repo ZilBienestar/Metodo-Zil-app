@@ -71,6 +71,23 @@ Deno.serve(async (req) => {
         }
       }
     }
+    // Inventario: una vez al día a las 9 a. m. (de su reloj), lo que se acabó, queda poco o vence pronto.
+    const INV: { n: string; q: number; m?: number; v?: string }[] = (row.datos && row.datos.inv) || [];
+    const hoyK = new Date(nowW).toISOString().slice(0, 10);
+    const minDia = Math.floor((nowW % 86400000) / 60000);
+    if (INV.length && minDia >= 9 * 60 && minDia < 9 * 60 + 5) {
+      const out: string[] = [], low: string[] = [], soon: string[] = [];
+      for (const i of INV) {
+        if (i.q === 0) out.push(i.n); else if (i.q <= (i.m || 0)) low.push(i.n);
+        if (i.v && i.q > 0) { const [y, mo, dd] = i.v.split('-').map(Number); const dias = Math.round((Date.UTC(y, mo - 1, dd) - t0.getTime()) / 86400000);
+          if (dias <= 2) soon.push(i.n + (dias < 0 ? ' (ya venció)' : dias === 0 ? ' (hoy)' : dias === 1 ? ' (mañana)' : ' (en 2 días)')); }
+      }
+      const parts: string[] = [];
+      if (out.length) parts.push('Se acabó: ' + out.join(', '));
+      if (low.length) parts.push('Queda poco: ' + low.join(', '));
+      if (soon.length) parts.push('Vence pronto: ' + soon.join(', '));
+      if (parts.length) due.push({ key: row.user_id + '|inv|' + hoyK, title: '🛒 Mi inventario', body: parts.join('. ') + '.' });
+    }
     for (const a of due) {
       const { data: ins } = await db.from('push_enviados').upsert({ clave: a.key }, { onConflict: 'clave', ignoreDuplicates: true }).select('clave');
       if (!ins || !ins.length) continue;              // ya se mandó

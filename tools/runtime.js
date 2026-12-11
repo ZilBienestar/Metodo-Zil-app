@@ -459,6 +459,7 @@
       save(comp.state, ['finAccts']); render();
     }
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
+    if (pendingInv) { pendingInv = false; setTimeout(function () { if (window.zilOpenInv) window.zilOpenInv(); }, 0); }
   }
   function logout(expired) {
     flush();
@@ -473,7 +474,8 @@
   // Al tocar una notificación: abrir el calendario en el día y la hora de esa alerta.
   var pendingOpen = null;
   try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
-  if (pendingOpen) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  var pendingInv = /[?&]inv=1/.test(location.search);
+  if (pendingOpen || pendingInv) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
   window.zilOpenInv = function () {
     if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
   };
@@ -482,7 +484,7 @@
     Object.assign(comp.state, { tab: 'calendario', sub: null, calView: 'dia', calDate: d, calForm: null, calJump: true, calFocusSlot: (h || 0) * 2 + ((m || 0) >= 30 ? 1 : 0) });
     lastView = ''; render();
   };
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var o = e.data && e.data.zilOpen; if (o && o.d) window.zilOpenAlert(o.d, o.h, o.m); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var o = e.data && e.data.zilOpen; if (o && o.d) window.zilOpenAlert(o.d, o.h, o.m); if (e.data && e.data.zilInv && window.zilOpenInv) window.zilOpenInv(); });
 
   window.startZil = function (Component) {
     Comp = Component;
@@ -599,6 +601,7 @@
   // Inventario: un aviso al día (desde las 9 a. m.) con lo que se acabó, lo que queda poco y lo que vence pronto.
   function invCheck(me, fired) {
     var inv = me.state.inv || []; if (!inv.length) return false;
+    if (window.zilPushOn && window.zilPushOn()) return false;   // ya lo manda el servidor a las 9, aunque la app esté cerrada
     var now = new Date(); if (now.getHours() < 9) return false;
     var key = 'inv@' + dk(now); if (fired[key]) return false;
     var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
