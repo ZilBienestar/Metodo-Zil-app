@@ -771,6 +771,10 @@ textarea,input{font-family:inherit}
             <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
             <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
             <div style="display: flex; gap: 8px; align-items: center">
+              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Fecha</label>
+              <input type="date" value="{{ calFormDate }}" onChange="{{ calFormDateIn }}" aria-label="Fecha" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 10px; color: #33241B; font-family: inherit; box-sizing: border-box">
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
               <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Hora</span>
               <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 12px; color: #33241B; display: flex; align-items: center; justify-content: space-between">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
             </div>
@@ -2242,7 +2246,7 @@ class Component extends DCLogic {
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
     const calSet = (o) => set(Object.assign({ calJump: true, calFocusSlot: null }, o));
-    const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
+    const openForm = (date, h, m, id, t, al, rp, al2) => set({ calWheel: false, calForm: { date: date, orig: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no' } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
     const dayOrder = (k) => { const o = {}; evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e, i) => { o[e.id] = EVC[i % EVC.length]; }); return o; };
@@ -2341,6 +2345,8 @@ class Component extends DCLogic {
       calFormOn: !!cf, calFormEdit: !!(cf && cf.id), calFormT: cf ? cf.t : '',
       calFormTitle: cf ? (cf.id ? 'Cambiar · ' : 'Nuevo · ') + (cf.date === TODAY ? 'hoy, ' : DLONG[wdi(pd(cf.date))].toLowerCase() + ' ') + pd(cf.date).getDate() + ' de ' + MESES[pd(cf.date).getMonth()] : '',
       calFormIn: (e) => set({ calForm: Object.assign({}, me.state.calForm, { t: e.target.value }) }),
+      calFormDate: cf ? cf.date : '',
+      calFormDateIn: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) set({ calForm: Object.assign({}, me.state.calForm, { date: v }) }); },
       calFormH: (e) => set({ calForm: Object.assign({}, me.state.calForm, { h: +e.target.value }) }),
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calHours: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => { const pm = !!(cf && cf.h >= 12); const on = !!(cf && cf.h % 12 === h12 % 12); return { l: String(h12), selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (h12 % 12) + (f.h >= 12 ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
@@ -2358,12 +2364,14 @@ class Component extends DCLogic {
       calReps: REP_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (cf.rep || 'no') === o[0] ? 'selected' : false })),
       calCancel: () => set({ calForm: null }),
       calSave: () => { const f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
-        const all = Object.assign({}, me.state.ev || {}); const list = (all[f.date] || []).filter((e) => e.id !== f.id);
+        const all = Object.assign({}, me.state.ev || {}); const from = f.orig || f.date;
+        if (f.id && from !== f.date) { all[from] = (all[from] || []).filter((e) => e.id !== f.id); if (!all[from].length) delete all[from]; }
+        const list = (all[f.date] || []).filter((e) => e.id !== f.id);
         let al = (typeof f.al === 'number') ? f.al : -1; let al2 = (typeof f.al2 === 'number') ? f.al2 : -1; if (al !== 0 && al2 !== 0) { if (al < 0) al = 0; else if (al2 < 0) al2 = 0; } list.push({ id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, al2: al2, rep: f.rep || 'no' }); all[f.date] = list;
         if (window.zilAskNotif) window.zilAskNotif();
         set({ ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false }); },
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
-        const all = Object.assign({}, me.state.ev || {}); all[f.date] = (all[f.date] || []).filter((e) => e.id !== f.id); if (!all[f.date].length) delete all[f.date]; set({ ev: all, calForm: null }); }
+        const all = Object.assign({}, me.state.ev || {}); const dd = f.orig || f.date; all[dd] = (all[dd] || []).filter((e) => e.id !== f.id); if (!all[dd].length) delete all[dd]; set({ ev: all, calForm: null }); }
     });
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
