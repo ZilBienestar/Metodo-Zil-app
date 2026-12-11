@@ -316,8 +316,10 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onOrden }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
-        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #6B7043">2027</span></h1>
-        <span style="font-size: 14px; color: #6E5A4B; margin-top: -10px">Usa dos dedos para acercar o alejar tu mapa.</span>
+        <div style="display: flex; justify-content: center; padding-top: 4px">
+          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #6B7043; color: #FBF6EE; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.18), inset 0 -3px 0 rgba(0,0,0,0.12)"><span aria-hidden="true" style="font-size: 24px">🌳</span>Mi 2027</h1>
+        </div>
+        <span style="align-self: center; display: inline-flex; align-items: center; gap: 6px; margin-top: -6px; border-radius: 999px; background: #E3E1CC; color: #4F5430; padding: 6px 14px; font-size: 13px; font-weight: 700">👆 Usa dos dedos para acercar o alejar tu mapa</span>
         <iframe src="/mapa-2027.html" title="Mi mapa 2027" loading="lazy" style="width: 100%; height: calc(100dvh - 240px); min-height: 380px; border: 0; border-radius: 24px; background: #FBF5EE; box-shadow: 0 4px 14px rgba(51,36,27,0.08)"></iframe>
       </div>
     </sc-if>
@@ -1241,8 +1243,10 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onSuper }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
-        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi lista del <span style="color: #7A5236">súper</span></h1>
-        <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Ve al súper solo con tu lista. Marca lo que ya tienes en el carrito.</p>
+        <div style="display: flex; justify-content: center; padding-top: 4px">
+          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #7A5236; color: #FBF6EE; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.18), inset 0 -3px 0 rgba(0,0,0,0.12)"><span aria-hidden="true" style="font-size: 24px">🛒</span>Mi súper</h1>
+        </div>
+        <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Ve al súper solo con tu lista. Marca lo que ya tienes en el carrito.</p>
         <div style="display: flex; gap: 8px">
           <input type="text" aria-label="Nuevo producto" value="{{ inSuper }}" onChange="{{ onSuperIn }}" placeholder="Agregar a la lista…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 48px; font-size: 15px; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <button type="button" onClick="{{ addSuper }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 48px; padding: 0 16px">+ Agregar</button>
