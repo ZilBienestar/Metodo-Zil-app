@@ -522,62 +522,13 @@ button{-webkit-tap-highlight-color:transparent}
             </button>
           </sc-for>
         </div>
-        <button type="button" onClick="{{ finVozOpenBtn }}" style="border: 0; border-radius: 22px; background: #4A3226; color: #FBF6EE; min-height: 64px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; box-shadow: 0 4px 14px rgba(51,36,27,0.12)">
-          <span aria-hidden="true" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #F3C46B; display: flex; align-items: center; justify-content: center; font-size: 22px">🎤</span>
-          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800">Dime tus movimientos</span><span style="font-size: 13px; color: #E8D6BF">Habla y la app lo ordena sola</span></span>
+        <sc-if value="{{ finPasteAllowed }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ finPasteToggle }}" aria-expanded="{{ finPasteOpenA }}" style="border: 0; border-radius: 22px; background: #4A3226; color: #FBF6EE; min-height: 64px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; box-shadow: 0 4px 14px rgba(51,36,27,0.12)">
+          <span aria-hidden="true" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #F3C46B; display: flex; align-items: center; justify-content: center; font-size: 22px">📋</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800">Pegar movimientos</span><span style="font-size: 13px; color: #E8D6BF">Pega la lista que te preparó Claude y entra todo de una vez</span></span>
         </button>
-        <sc-if value="{{ finVozOpen }}" hint-placeholder-val="{{ false }}">
-          <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
-              <button type="button" onClick="{{ finVozClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
-              <div role="dialog" aria-modal="true" aria-label="Dime tus movimientos" style="position: relative; max-height: 78vh; overflow-y: auto; background: rgba(251,246,238,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
-                <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
-                <span style="font-size: 17px; font-weight: 800; color: #24170F">🎤 Dime tus movimientos</span>
-                <sc-if value="{{ finVozWriting }}" hint-placeholder-val="{{ true }}">
-                  <div style="display: flex; flex-direction: column; gap: 6px; background: #FFFFFF; border-radius: 14px; padding: 10px 12px; margin-top: -4px">
-                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>1.</b> Toca el cuadro blanco.</span>
-                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>2.</b> En el teclado, toca el micrófono 🎙️ (abajo a la derecha) y habla.</span>
-                    <span style="font-size: 14px; color: #33241B; line-height: 1.4"><b>3.</b> Cuando termines, toca <b>Ordenar ✨</b>.</span>
-                    <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Ejemplo: "Gasté 40 en gasolina, 5 en groceries con Chime y me pagaron 800 de MGM".</span>
-                  </div>
-                  <textarea value="{{ finVozText }}" onChange="{{ finVozTextIn }}" aria-label="Lo que gastaste o recibiste" rows="5" placeholder="Gasté 40 dólares en gasolina…" style="border: 2px solid #E2D2BC; border-radius: 14px; background: #FFFFFF; font-size: 17px; padding: 12px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; resize: vertical; line-height: 1.4"></textarea>
-                  <sc-if value="{{ finVozCanMic }}" hint-placeholder-val="{{ false }}">
-                    <button type="button" onClick="{{ finVozMic }}" aria-pressed="{{ finVozListeningA }}" style="{{ finVozMicStyle }}">{{ finVozMicL }}</button>
-                  </sc-if>
-                  <sc-if value="{{ finVozMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C; background: #F2D9CE; border-radius: 12px; padding: 8px 12px; line-height: 1.4">{{ finVozMsg }}</span></sc-if>
-                  <div style="display: flex; gap: 8px; justify-content: flex-end">
-                    <button type="button" onClick="{{ finVozClose }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
-                    <button type="button" onClick="{{ finVozParse }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">Ordenar ✨</button>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ finVozReview }}" hint-placeholder-val="{{ false }}">
-                  <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -4px">Revisa que esté bien. Puedes cambiar cualquier cosa o quitarla con la ✕. Cuando esté listo, toca <b>Aceptar</b>.</span>
-                  <sc-for list="{{ finVozItems }}" as="v" hint-placeholder-count="3">
-                    <div style="{{ v.style }}">
-                      <div style="display: flex; align-items: center; gap: 8px">
-                        <span aria-hidden="true" style="{{ v.eStyle }}">{{ v.e }}</span>
-                        <input type="text" value="{{ v.desc }}" onChange="{{ v.descIn }}" aria-label="Qué es" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 8px 10px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; flex: 1 1 auto; width: auto; min-width: 0; font-weight: 700">
-                        <button type="button" onClick="{{ v.del }}" aria-label="{{ v.delAria }}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #F6D3C8; color: #A34A30; font-size: 16px; font-weight: 800">✕</button>
-                      </div>
-                      <div style="display: flex; gap: 6px">
-                        <input type="text" inputmode="decimal" value="{{ v.monto }}" onChange="{{ v.montoIn }}" aria-label="Cuánto" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 8px 10px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; width: 92px; flex: 0 0 92px; font-weight: 800">
-                        <select onChange="{{ v.tipoIn }}" aria-label="Tipo" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; padding: 0 8px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit"><sc-for list="{{ v.tipos }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
-                      </div>
-                      <div style="display: flex; gap: 6px">
-                        <select onChange="{{ v.catIn }}" aria-label="Categoría" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; padding: 0 8px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit"><sc-for list="{{ v.cats }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
-                        <select onChange="{{ v.acctIn }}" aria-label="Cuenta" style="flex: 1 1 0; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; padding: 0 8px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit"><sc-for list="{{ v.accts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
-                      </div>
-                      <span style="font-size: 12px; color: #8A7563">{{ v.note }}</span>
-                    </div>
-                  </sc-for>
-                  <sc-if value="{{ finVozNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">No quedó nada en la lista.</span></sc-if>
-                  <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
-                    <button type="button" onClick="{{ finVozBack }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; margin-right: auto">← Cambiar lo que dije</button>
-                    <button type="button" onClick="{{ finVozAccept }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; font-family: inherit">{{ finVozAcceptL }}</button>
-                  </div>
-                </sc-if>
-              </div>
-            </div>
         </sc-if>
+        <sc-if value="{{ finPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
         <div style="border-radius: 24px; background: #4A3226; color: #FBF6EE; padding: 18px; display: flex; flex-direction: column; gap: 4px">
           <span style="font-size: 14px; font-weight: 700; color: #E8D6BF">Mi dinero</span>
           <span style="{{ finCashStyle }}">{{ finCash }}</span>
@@ -670,8 +621,6 @@ button{-webkit-tap-highlight-color:transparent}
             </div>
             </div>
           </sc-if>
-          <button type="button" onClick="{{ finPasteToggle }}" aria-expanded="{{ finPasteOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">📋 Pegar movimientos</button>
-          <sc-if value="{{ finPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finPasteMsgStyle }}">{{ finPasteMsg }}</span></sc-if>
           <sc-if value="{{ finPasteOpen }}" hint-placeholder-val="{{ false }}">
             <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
               <button type="button" onClick="{{ finPasteToggle }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
@@ -1375,7 +1324,7 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <sc-if value="{{ invPasteDone }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 600; color: #3F5A1E; background: #E3E7D1; border-radius: 12px; padding: 8px 12px">{{ invPasteDone }}</span></sc-if>
         <button type="button" onClick="{{ invNew }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit; width: 100%">+ Agregar producto</button>
-        <button type="button" onClick="{{ invPasteOpenBtn }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; width: 100%">📋 Pegar productos</button>
+        <sc-if value="{{ invPasteAllowed }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ invPasteOpenBtn }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; width: 100%">📋 Pegar productos</button></sc-if>
         <div style="background: #FFFFFF; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-size: 16px; font-weight: 800; color: #24170F">Se está acabando</span>
           <sc-for list="{{ invLow }}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFE4D4"><span aria-hidden="true">{{ r.e }}</span><span style="flex: 1; font-weight: 600; color: #33241B">{{ r.n }}</span><span style="{{ r.pill }}">{{ r.q }}</span></div></sc-for>
@@ -2775,6 +2724,7 @@ class Component extends DCLogic {
         set({ finAccts: L, finAcctEdit: null, finAeErr: false }); },
       finAeDel: () => { const e = me.state.finAcctEdit; if (!window.confirm('¿Eliminar la cuenta "' + e.name + '"? Lo que anotaste se queda, pero ya no se suma a ninguna cuenta.')) return;
         set({ finAccts: (me.state.finAccts || []).filter((x) => x.id !== e.id), finAcctEdit: null }); },
+      finPasteAllowed: !LOCKED.pegarFin,
       finPasteOpen: !!s.finPasteOpen, finPasteOpenA: s.finPasteOpen ? 'true' : 'false',
       finPasteToggle: () => set({ finPasteOpen: !me.state.finPasteOpen, finPasteMsg: null }),
       finPaste: s.inputs['in-fin-paste'] || '', finPasteIn: setIn('in-fin-paste'),
@@ -3073,6 +3023,7 @@ class Component extends DCLogic {
       invLogNone: !(s.invLog || []).length,
       invLog: (s.invLog || []).slice(0, 8).map((r) => ({ n: r.n, c: (r.c > 0 ? '+' : '') + r.c, d: r.d ? (+r.d.slice(8)) + '/' + (+r.d.slice(5, 7)) : '',
         pill: 'min-width: 34px; height: 26px; border-radius: 999px; color: #FFFFFF; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; background: ' + (r.c >= 0 ? '#5E7A2E' : '#B5543A') })),
+      invPasteAllowed: !LOCKED.pegarInv,
       invPasteOpen: !!s.invPaste, invPasteOpenBtn: () => set({ invPaste: { text: '' }, invPasteMsg: false }),
       invPasteClose: () => set({ invPaste: null, invPasteMsg: false }),
       invPasteText: s.invPaste ? s.invPaste.text || '' : '', invPasteIn: (e) => set({ invPaste: { text: e.target.value } }),

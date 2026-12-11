@@ -112,6 +112,10 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0}
     { id: 'emociones', name: 'Emociones', c: '#7A5236', t: '#E8D8CA', path: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
     { id: 'conciencia', name: 'Conciencia', c: '#C0632A', t: '#F4DCC8', path: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }
   ];
+  var HERR = [
+    { id: 'pegarFin', name: 'Pegar movimientos (Finanzas)', c: '#4A3226', t: '#E8D8CA', path: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5' },
+    { id: 'pegarInv', name: 'Pegar productos (Inventario)', c: '#A87A24', t: '#F1E2C2', path: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5' }
+  ];
   var MOODS = [['Muy mal', '#B5543A'], ['Mal', '#C0632A'], ['Regular', '#C9973B'], ['Bien', '#8C8A3E'], ['Muy bien', '#6B7043']];
   var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   var TAREA = [
@@ -329,6 +333,16 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0}
       var lk = !!cand[p.id];
       h += '<button type="button" class="pilar' + (lk ? ' lock' : '') + '" style="--c:' + p.c + ';--t:' + p.t + '" data-act="lock" data-p="' + p.id + '" aria-label="' + (lk ? 'Abrir el pilar ' : 'Cerrar con candado el pilar ') + esc(p.name) + '">'
         + '<span class="ic">' + icon(p.path) + '</span><span style="flex:1 1 auto;min-width:0"><b>' + esc(p.name) + '</b><small>' + (lk ? 'Con candado' : 'Abierto') + '</small></span>'
+        + icon(lk ? LOCK : OPEN, lk ? '#6E5A4B' : '#6B7043', 18) + '</button>';
+    });
+    h += '</div></div>';
+
+    // Herramientas que se pueden cerrar con candado
+    h += '<div class="card"><div><h2>Herramientas</h2><p class="muted" style="margin:2px 0 0">Ábrelas o ciérralas con candado para esta clienta.</p></div><div class="grid">';
+    HERR.forEach(function (p) {
+      var lk = !!cand[p.id];
+      h += '<button type="button" class="pilar' + (lk ? ' lock' : '') + '" style="--c:' + p.c + ';--t:' + p.t + '" data-act="lock" data-p="' + p.id + '" aria-label="' + (lk ? 'Abrir ' : 'Cerrar con candado ') + esc(p.name) + '">'
+        + '<span class="ic">' + icon(p.path) + '</span><span style="flex:1 1 auto;min-width:0"><b>' + esc(p.name) + '</b><small>' + (lk ? 'Con candado' : 'Abierta') + '</small></span>'
         + icon(lk ? LOCK : OPEN, lk ? '#6E5A4B' : '#6B7043', 18) + '</button>';
     });
     h += '</div></div>';
