@@ -71,11 +71,20 @@ Deno.serve(async (req) => {
         }
       }
     }
-    // Inventario: una vez al día a las 9 a. m. (de su reloj), lo que se acabó, queda poco o vence pronto.
+    // Inventario: a la hora, días y fecha que ella escoge en Mi inventario (9 a. m. diario si no escoge), de su reloj, lo que se acabó, queda poco o vence pronto.
     const INV: { n: string; q: number; m?: number; v?: string }[] = (row.datos && row.datos.inv) || [];
     const hoyK = new Date(nowW).toISOString().slice(0, 10);
     const minDia = Math.floor((nowW % 86400000) / 60000);
-    if (INV.length && minDia >= 9 * 60 && minDia < 9 * 60 + 5) {
+    const D = row.datos || {};
+    const invH = typeof D.invHora === 'number' ? D.invHora : 9, invM = typeof D.invMin === 'number' ? D.invMin : 0;
+    let invHoy = D.invAviso !== false;
+    if (invHoy && D.invFecha) {
+      const [fy, fm, fd] = String(D.invFecha).split('-').map(Number); const f0 = new Date(Date.UTC(fy, fm - 1, fd));
+      if (t0.getTime() < f0.getTime()) invHoy = false;
+      else if (D.invRep === 'semana' && t0.getUTCDay() !== f0.getUTCDay()) invHoy = false;
+      else if (D.invRep === 'mes' && t0.getUTCDate() !== f0.getUTCDate()) invHoy = false;
+    }
+    if (INV.length && invHoy && minDia >= invH * 60 + invM && minDia < invH * 60 + invM + 5) {
       const out: string[] = [], low: string[] = [], soon: string[] = [];
       for (const i of INV) {
         if (i.q === 0) out.push(i.n); else if (i.q <= (i.m || 0)) low.push(i.n);

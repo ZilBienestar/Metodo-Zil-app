@@ -1200,7 +1200,10 @@ textarea,input{font-family:inherit}
     <!-- ============ MI INVENTARIO ============ -->
     <sc-if value="{{ onInv }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
-        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #C0632A">inventario</span></h1>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mi <span style="color: #C0632A">inventario</span></h1>
+          <button type="button" onClick="{{ invRecOpenBtn }}" aria-label="{{ invRecAria }}" style="{{ invRecBtnStyle }}">🔔 {{ invRecBtnTxt }}</button>
+        </div>
         <div class="zs" role="group" aria-label="Lugar" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none">
           <sc-for list="{{ invPlaces }}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{ p.go }}" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.l }}</button></sc-for>
         </div>
@@ -1283,6 +1286,28 @@ textarea,input{font-family:inherit}
             <div style="display: flex; gap: 8px; justify-content: flex-end">
               <button type="button" onClick="{{ invPasteClose }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cerrar</button>
               <button type="button" onClick="{{ invPasteGo }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Agregar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ invRecOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+          <button type="button" onClick="{{ invRecClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+          <div role="dialog" aria-modal="true" aria-label="Recordatorio del inventario" style="position: relative; max-height: 78vh; overflow-y: auto; background: rgba(251,246,238,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+            <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0; margin-bottom: 4px"></span>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="flex: 1 1 auto; font-size: 17px; font-weight: 800; color: #24170F">🔔 Recordatorio del inventario</span>
+              <button type="button" role="switch" aria-checked="{{ invRecOnA }}" aria-label="Recordatorio prendido" onClick="{{ invRecToggle }}" style="{{ invRecSw }}"><span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25)"></span></button>
+            </div>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; margin-top: -6px">{{ invRecHelp }}</span>
+            <sc-if value="{{ invRecOnD }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Repetir</label><select onChange="{{ invRecRepIn }}" aria-label="Repetir" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"><sc-for list="{{ invRecReps }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
+              <div style="display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Fecha</label><input type="date" value="{{ invRecFecha }}" onChange="{{ invRecFechaIn }}" aria-label="Fecha" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"></div>
+              <div style="display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 8px"><label style="font-size: 13px; font-weight: 700; color: #6E5A4B">Hora</label><input type="time" value="{{ invRecHora }}" onChange="{{ invRecHoraIn }}" aria-label="Hora" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; color: #33241B; font-size: 16px; min-height: 44px; padding: 0 10px; width: 100%; box-sizing: border-box; font-family: inherit"></div>
+            </sc-if>
+            <div style="display: flex; gap: 8px; justify-content: flex-end">
+              <button type="button" onClick="{{ invRecClose }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit">Cancelar</button>
+              <button type="button" onClick="{{ invRecSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 20px; font-family: inherit">Guardar</button>
             </div>
           </div>
         </div>
@@ -2282,6 +2307,25 @@ class Component extends DCLogic {
         msg = msg ? '¡Listo! Se agregó: ' + msg + '.' : 'No se agregó nada.';
         if (bad.length) msg += ' No entendí la(s) línea(s) ' + bad.join(', ') + '.';
         set({ inv: inv, invLog: log, lists: invSync(inv, st.lists), invPaste: bad.length ? st.invPaste : null, invPasteMsg: { ok: !bad.length && (nNew + nUpd) > 0, t: msg } }); },
+      // recordatorio del inventario: prendido/apagado, repetir (día/semana/mes), fecha y hora
+      invRecBtnTxt: s.invAviso === false ? 'Apagado' : ({ dia: 'Diario', semana: 'Semanal', mes: 'Mensual' }[s.invRep || 'dia']),
+      invRecAria: 'Recordatorio del inventario: ' + (s.invAviso === false ? 'apagado' : 'prendido') + '. Toca para cambiarlo',
+      invRecBtnStyle: 'flex: none; border: 0; border-radius: 999px; min-height: 44px; padding: 0 14px; font-weight: 800; font-size: 14px; font-family: inherit; ' + (s.invAviso === false ? 'background: #EFE4D4; color: #6E5A4B;' : 'background: #4A3226; color: #FBF6EE;'),
+      invRecOpen: !!s.invRec,
+      invRecOpenBtn: () => { const st = me.state; set({ invRec: { on: st.invAviso !== false, rep: st.invRep || 'dia', fecha: st.invFecha || dk(new Date()), h: typeof st.invHora === 'number' ? st.invHora : 9, m: st.invMin || 0 } }); },
+      invRecClose: () => set({ invRec: null }),
+      invRecOnD: !!(s.invRec && s.invRec.on), invRecOnA: s.invRec && s.invRec.on ? 'true' : 'false',
+      invRecToggle: () => set({ invRec: Object.assign({}, me.state.invRec, { on: !me.state.invRec.on }) }),
+      invRecSw: 'flex: 0 0 auto; width: 56px; height: 32px; border-radius: 999px; border: 0; padding: 3px; display: flex; align-items: center; justify-content: ' + (s.invRec && s.invRec.on ? 'flex-end; background: #6B7043' : 'flex-start; background: #D9C7B0'),
+      invRecHelp: !s.invRec ? '' : !s.invRec.on ? 'Apagado: no te llega el resumen del inventario. Las alertas del calendario siguen igual.' : (() => { const r = s.invRec; const p = (r.fecha || dk(NOW)).split('-'); const d0 = new Date(+p[0], +p[1] - 1, +p[2]);
+        const hh = (r.h % 12 === 0 ? 12 : r.h % 12) + ':' + String(r.m || 0).padStart(2, '0') + ' ' + (r.h < 12 ? 'a. m.' : 'p. m.');
+        return (r.rep === 'semana' ? 'Cada ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d0.getDay()] : r.rep === 'mes' ? 'El día ' + d0.getDate() + ' de cada mes' : 'Todos los días') + ', a las ' + hh + ', desde el ' + d0.getDate() + ' de ' + MESES[d0.getMonth()] + ': lo que se acabó, queda poco o vence pronto. Llega aunque la app esté cerrada.'; })(),
+      invRecReps: [['dia', 'Todos los días'], ['semana', 'Una vez a la semana'], ['mes', 'Una vez al mes']].map(([v, l]) => ({ v: v, l: l, sel: !!s.invRec && s.invRec.rep === v })),
+      invRecRepIn: (e) => set({ invRec: Object.assign({}, me.state.invRec, { rep: e.target.value }) }),
+      invRecFecha: s.invRec ? s.invRec.fecha : '', invRecFechaIn: (e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) set({ invRec: Object.assign({}, me.state.invRec, { fecha: e.target.value }) }); },
+      invRecHora: s.invRec ? String(s.invRec.h).padStart(2, '0') + ':' + String(s.invRec.m || 0).padStart(2, '0') : '09:00',
+      invRecHoraIn: (e) => { const m = /^(\d{1,2}):(\d{2})/.exec(e.target.value || ''); if (m) set({ invRec: Object.assign({}, me.state.invRec, { h: +m[1], m: +m[2] }) }); },
+      invRecSave: () => { const r = me.state.invRec; if (!r) return; set({ invAviso: !!r.on, invRep: r.rep, invFecha: r.fecha, invHora: r.h, invMin: r.m || 0, invRec: null }); if (r.on && window.zilAskNotif) window.zilAskNotif(); },
       invEditing: !!IE, invEdTitle: IE && IE.id ? 'Cambiar producto' : 'Nuevo producto',
       invEdE: IE ? IE.e : '', invEdN: IE ? IE.n : '', invEdNIn: (e) => invUpd({ n: e.target.value }),
       invEdQ: IE ? String(IE.q) : '0', invPlus: () => invUpd({ q: (me.state.invEdit.q || 0) + 1 }), invMinus: () => invUpd({ q: Math.max(0, (me.state.invEdit.q || 0) - 1) }),
