@@ -13,7 +13,7 @@ const HERRAMIENTA = {
   input_schema: {
     type: 'object',
     properties: {
-      respuesta: { type: 'string', description: 'Una o dos frases cortas, cálidas, en español, diciendo qué anotaste. Si falta un dato importante (como la cantidad), pregúntalo aquí y no lo anotes.' },
+      respuesta: { type: 'string', description: 'Una frase corta y cálida, en español, diciendo qué anotaste. Si falta un dato importante (como la cantidad), pregúntalo aquí y no lo anotes.' },
       finanzas: {
         type: 'array',
         items: {
@@ -66,45 +66,37 @@ module.exports = async (req, res) => {
   if (!texto) return enviar(res, 400, { error: 'vacio' });
   const ctx = body.contexto || {};
 
-  // 1) Límite del día (lo cuenta Supabase con la sesión de la clienta; la coach no tiene límite)
-  let turno;
-  try {
-    const r = await fetch(SUPA_URL + '/rest/v1/rpc/ia_turno', {
-      method: 'POST', headers: { apikey: SUPA_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ limite: LIMITE })
-    });
-    const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (e) { d = null; }
-    if (r.status === 401 || r.status === 403) return enviar(res, 401, { error: 'sesion' });
-    if (r.status === 404 || (d && d.code === 'PGRST202')) return enviar(res, 503, { error: 'falta_sql' });
-    if (!r.ok || !d) return enviar(res, 502, { error: 'supabase' });
-    turno = d;
-  } catch (e) { return enviar(res, 502, { error: 'supabase' }); }
-  if (!turno.ok) return enviar(res, 429, { error: 'limite', usados: turno.usados, limite: turno.limite });
+  // Para que sea más rápido: el límite del día y la IA se piden al mismo tiempo.
+  const pedirTurno = fetch(SUPA_URL + '/rest/v1/rpc/ia_turno', {
+    method: 'POST', headers: { apikey: SUPA_KEY, Authorization: auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ limite: LIMITE })
+  }).then(async (r) => { const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (e) { d = null; } return { r, d }; }).catch(() => null);
 
-  // 2) Pedirle a Claude que lo acomode
   const lst = (a) => (Array.isArray(a) && a.length ? a.slice(0, 40).join(', ') : '(ninguna)');
   const cats = ctx.categorias || {};
   const sistema = [
-    'Eres la asistente de la app Método ZIL, una app de bienestar y orden personal en español. La persona te habla por voz (puede venir con errores de dictado).',
-    'Tu único trabajo es entender lo que quiere anotar y acomodarlo usando la herramienta "anotar". No inventes datos: si no dijo una cantidad de dinero, no anotes ese movimiento y pregúntala en la respuesta.',
-    'Hoy es ' + (ctx.hoyTexto || '') + ' (' + (ctx.hoy || '') + '), hora ' + (ctx.hora || '') + '. "Ayer", "el lunes", "mañana", etc. se cuentan desde hoy.',
-    'Sus cuentas: ' + lst(ctx.cuentas) + '.',
-    'Categorías de gasto: ' + lst(cats.gasto) + '. De income: ' + lst(cats.income) + '. De ahorro: ' + lst(cats.ahorro) + '. De deuda: ' + lst(cats.deuda) + '.',
-    'Metas que ya tiene — del mes: ' + lst(ctx.metasMes) + '; de la semana: ' + lst(ctx.metasSemana) + '; del día: ' + lst(ctx.metasDia) + '. No repitas una meta que ya existe.',
-    'Metas: "meta del mes" o algo para todo el mes = mes; "esta semana" o "metas de la semana" = semana; hábitos diarios o "cada día" = dia.',
-    'Calendario: cosas con día u hora (citas, recordatorios, "a las 3"). Si no dice hora, usa 9:00.',
-    'Súper: cosas para comprar en el supermercado.',
-    'Si pide algo que la app no hace, dilo amablemente en la respuesta y no anotes nada. Responde siempre en español, corto y con cariño.'
+    'Eres la asistente de la app Método ZIL (bienestar y orden personal, en español). Te hablan por voz; puede haber errores de dictado.',
+    'Acomoda lo que pide con la herramienta "anotar". No inventes datos: si falta la cantidad de dinero, no anotes ese movimiento y pregúntala.',
+    'Hoy: ' + (ctx.hoyTexto || '') + ' (' + (ctx.hoy || '') + '), ' + (ctx.hora || '') + '. "Ayer", "el lunes", "mañana" se cuentan desde hoy.',
+    'Cuentas: ' + lst(ctx.cuentas) + '. Categorías — gasto: ' + lst(cats.gasto) + '; income: ' + lst(cats.income) + '; ahorro: ' + lst(cats.ahorro) + '; deuda: ' + lst(cats.deuda) + '.',
+    'Metas actuales — mes: ' + lst(ctx.metasMes) + '; semana: ' + lst(ctx.metasSemana) + '; día: ' + lst(ctx.metasDia) + '. No repitas metas.',
+    'Metas: del mes = mes; esta semana = semana; hábitos de cada día = dia. Calendario: cosas con día u hora (sin hora: 9:00). Súper: cosas para comprar.',
+    'La respuesta: una sola frase corta y cariñosa. Si piden algo que la app no hace, dilo amable y no anotes nada.'
   ].join('\n');
-  try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODELO, max_tokens: 1200, system: sistema, tools: [HERRAMIENTA], tool_choice: { type: 'tool', name: 'anotar' }, messages: [{ role: 'user', content: texto }] })
-    });
-    const d = await r.json().catch(() => null);
-    if (!r.ok || !d) return enviar(res, 502, { error: 'ia', detalle: d && d.error ? d.error.message : 'Error ' + r.status, usados: turno.usados, limite: turno.limite });
-    const uso = (d.content || []).find((c) => c.type === 'tool_use');
-    const out = (uso && uso.input) || { respuesta: 'No entendí bien. ¿Me lo repites?' };
-    return enviar(res, 200, Object.assign({ finanzas: [], metas: [], calendario: [], super: [] }, out, { usados: turno.usados, limite: turno.limite, coach: !!turno.coach }));
-  } catch (e) { return enviar(res, 502, { error: 'ia', usados: turno.usados, limite: turno.limite }); }
+  const pedirIA = fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODELO, max_tokens: 600, system: sistema, tools: [HERRAMIENTA], tool_choice: { type: 'tool', name: 'anotar' }, messages: [{ role: 'user', content: texto }] })
+  }).then(async (r) => ({ r, d: await r.json().catch(() => null) })).catch(() => null);
+
+  const [tu, ia] = await Promise.all([pedirTurno, pedirIA]);
+  if (!tu) return enviar(res, 502, { error: 'supabase' });
+  if (tu.r.status === 401 || tu.r.status === 403) return enviar(res, 401, { error: 'sesion' });
+  if (tu.r.status === 404 || (tu.d && tu.d.code === 'PGRST202')) return enviar(res, 503, { error: 'falta_sql' });
+  if (!tu.r.ok || !tu.d) return enviar(res, 502, { error: 'supabase' });
+  const turno = tu.d;
+  if (!turno.ok) return enviar(res, 429, { error: 'limite', usados: turno.usados, limite: turno.limite });
+  if (!ia || !ia.r.ok || !ia.d) return enviar(res, 502, { error: 'ia', detalle: ia && ia.d && ia.d.error ? ia.d.error.message : 'Error ' + (ia ? ia.r.status : 'red'), usados: turno.usados, limite: turno.limite });
+  const uso = (ia.d.content || []).find((c) => c.type === 'tool_use');
+  const out = (uso && uso.input) || { respuesta: 'No entendí bien. ¿Me lo repites?' };
+  return enviar(res, 200, Object.assign({ finanzas: [], metas: [], calendario: [], super: [] }, out, { usados: turno.usados, limite: turno.limite, coach: !!turno.coach }));
 };
