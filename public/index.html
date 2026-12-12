@@ -337,14 +337,14 @@ button{-webkit-tap-highlight-color:transparent}
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #A87A24">metas</span></h1>
 
         <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
-            <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ weekRange }}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 4px">
+            <span style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ metasPrevWk }}" aria-label="Semana anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ metasWeekRange }}</span><button type="button" onClick="{{ metasNextWk }}" aria-label="Semana siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button><sc-if value="{{ metasNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ metasThisWk }}" style="border: 0; border-radius: 999px; background: #A87A24; color: #FFFFFF; font-size: 12px; font-weight: 700; min-height: 28px; padding: 0 10px">Hoy</button></sc-if></span>
             <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">{{ doneTodayTxt }}</span>
           </div>
           <sc-for list="{{ tblGroups }}" as="g" hint-placeholder-count="3">
             <sc-if value="{{ g.weekTop }}" hint-placeholder-val="{{ false }}">
-              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px">
-                <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; color: #33241B">{{ weekRange }}</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 4px">
+                <span style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ metasPrevWk }}" aria-label="Semana anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px; color: #33241B">{{ metasWeekRange }}</span><button type="button" onClick="{{ metasNextWk }}" aria-label="Semana siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button><sc-if value="{{ metasNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ metasThisWk }}" style="border: 0; border-radius: 999px; background: #A87A24; color: #FFFFFF; font-size: 12px; font-weight: 700; min-height: 28px; padding: 0 10px">Hoy</button></sc-if></span>
                 <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">{{ doneTodayTxt }}</span>
               </div>
               <sc-if value="{{ metasViewing }}" hint-placeholder-val="{{ true }}">
@@ -1632,7 +1632,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2476,7 +2476,10 @@ class Component extends DCLogic {
           + (has ? 'border: 0; background: ' + COLS[ci][0] + '; color: ' + (ci === 1 ? '#33241B' : '#FFFFFF') + ';' : 'border: 0; background: #F7F0E6; color: #33241B;')
           + (n === NOW.getDate() ? ' box-shadow: inset 0 0 0 2px #33241B;' : '') }); }
     const TODAY_COL = TI;
-    const tblHead = WD.map((w, i) => ({ l: w[2], n: w[3], style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (i === TODAY_COL ? 'color: #9C4A2F;' : 'color: #8A7563;') }));
+    const WKO = s.metasWk || 0;
+    const VDAYS = DAYS.map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + WKO * 7));
+    const VWK = dk(VDAYS[0]);
+    const tblHead = WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (WKO === 0 && i === TODAY_COL ? 'color: #9C4A2F;' : 'color: #8A7563;') }));
     const GROUPS = [
       { h: 'Meta del mes', rows: [['m1', 'Entrenar 4 días por semana']] },
       { h: 'Metas de la semana', rows: [['s1', 'Planear comidas'], ['s2', 'Ordenar mi cuarto'], ['s3', 'Limpiar 15 min'], ['s4', 'Súper con lista']] },
@@ -2498,8 +2501,8 @@ class Component extends DCLogic {
     const nWeeks = Math.ceil(DIM / 7), curWeek = Math.floor((NOW.getDate() - 1) / 7), YR = NOW.getFullYear();
     const headStyle = (cur) => 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (cur ? 'color: #9C4A2F;' : 'color: #8A7563;');
     const COLS_OF = {
-      d: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i })),
-      s: WD.map((w, i) => ({ l: w[2], n: w[3], full: w[1], cur: i === TODAY_COL, key: (id) => WK + ':' + id + '-' + i })),
+      d: WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
+      s: WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
       m: (() => { const out = []; const f = new Date(YR, SEL_M, 1); const last = new Date(YR, SEL_M + 1, 0);
         const st = new Date(YR, SEL_M, 1 - ((f.getDay() + 6) % 7)); const td = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
         for (let k = 0; st <= last; k++) { const en = new Date(st.getFullYear(), st.getMonth(), st.getDate() + 6);
@@ -2536,7 +2539,7 @@ class Component extends DCLogic {
         cells: COLS_OF[gk].map((c) => {
           const key = c.key(rw.id); const st = s.tbl[key] || 0; const isM = gk === 'm';
           if (gk === 'd' && c.cur && st === 1) doneToday++;
-          const lockd = isM && !!(c.past || c.fut);
+          const lockd = isM && !!c.fut;
           return { done: st === 1, half: st === 2, no: st === 3, cap: '', lockd: lockd, dis: lockd ? 'true' : 'false',
             aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar') + (lockd ? (c.past ? ', ya pasó, cerrada' : ', todavía no llega, cerrada') : ''),
             cycle: () => { if (lockd) return; const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
@@ -3426,6 +3429,8 @@ class Component extends DCLogic {
       ordChips, ordDayName: ordW[1] + ' ' + ordW[3], ordTop: mkChecks('p-' + ODK), ordTopOpen: ordTopList.length < 3,
       inOrdTop: s.inputs['in-ordtop'] || '', onOrdTop: setIn('in-ordtop'), addOrdTop: addTo('p-' + ODK, 'in-ordtop', 3), slots,
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
+      metasWeekRange: rng(VDAYS[0], VDAYS[6]), metasNotNow: WKO !== 0,
+      metasPrevWk: () => set({ metasWk: (me.state.metasWk || 0) - 1 }), metasNextWk: () => set({ metasWk: (me.state.metasWk || 0) + 1 }), metasThisWk: () => set({ metasWk: 0 }),
       palette, monthHead, monthCells, tblHead, tblGroups, tblGroupsTop: tblGroups.slice(0, 1), tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: doneToday + ' de ' + LISTS.d.length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
       metasEditing, metasViewing: !metasEditing,
       toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
