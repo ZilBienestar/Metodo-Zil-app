@@ -182,6 +182,8 @@
           var fn = one ? lookup(one[1], scope) : null;
           if (typeof fn === 'function') {
             if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; f(ev); }; })(fn));
+            // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
+            else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
             else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
           }
           continue;

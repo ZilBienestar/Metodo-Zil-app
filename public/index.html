@@ -197,7 +197,7 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="display: flex; justify-content: space-between; align-items: center">
           <div style="display: flex; flex-direction: column; gap: 2px">
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
-            <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
+            <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #EFBCA9">paso a paso</span></h1>
           </div>
         </div>
 
@@ -210,9 +210,9 @@ button{-webkit-tap-highlight-color:transparent}
           <svg aria-hidden="true" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#FFF6E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 15c0-4 3-7 8-7 0 4-3 7-8 7z"></path></svg>
         </div>
 
-        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #A34A30; border-radius: 999px; overflow: hidden">
-          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #A34A30; color: #FFFFFF">Todos</button>
-          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: transparent; color: #A34A30">Favoritos</button>
+        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #EFBCA9; border-radius: 999px; overflow: hidden">
+          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #EFBCA9; color: #4A2418">Todos</button>
+          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: transparent; color: #4A2418">Favoritos</button>
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 6px">
@@ -795,7 +795,7 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="display: flex; justify-content: space-between; align-items: center">
           <div style="display: flex; flex-direction: column; gap: 2px">
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
-            <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
+            <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #EFBCA9">paso a paso</span></h1>
           </div>
         </div>
 
@@ -1606,8 +1606,8 @@ button{-webkit-tap-highlight-color:transparent}
   </div>
 
   <sc-if value="{{ iaShowBtn }}" hint-placeholder-val="{{ true }}">
-    <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Hablar con tu asistente" style="position: absolute; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
-      <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 23px; line-height: 1">Z</span>
+    <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Hablar con tu asistente" style="position: absolute; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #F7F0E6; background: #EFBCA9; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
+      <span aria-hidden="true" style="color: #A34A30; font-weight: 700; font-size: 23px; line-height: 1">Z</span>
       <span aria-hidden="true" style="position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #A87A24; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
     </button>
   </sc-if>
@@ -1615,7 +1615,7 @@ button{-webkit-tap-highlight-color:transparent}
     <div style="position: absolute; inset: 0; z-index: 40; background: rgba(36,23,15,0.45); display: flex; align-items: flex-end">
       <div role="dialog" aria-modal="true" aria-label="Tu asistente" style="width: 100%; box-sizing: border-box; max-height: 88%; overflow-y: auto; border-radius: 26px 26px 0 0; background: #F7F0E6; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; gap: 12px">
-          <span aria-hidden="true" style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #6B7043; color: #FFFFFF; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center">Z</span>
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #EFBCA9; color: #A34A30; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center">Z</span>
           <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 23px; line-height: 1.1; color: #24170F">Tu asistente</span>
             <span style="font-size: 13px; color: #6E5A4B">{{ iaUsoTxt }}</span>
@@ -1843,6 +1843,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
           var fn = one ? lookup(one[1], scope) : null;
           if (typeof fn === 'function') {
             if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; f(ev); }; })(fn));
+            // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
+            else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
             else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
           }
           continue;
