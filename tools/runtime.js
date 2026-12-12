@@ -181,7 +181,7 @@
         if (name === 'onclick' || name === 'onchange' || name === 'oninput') {
           var fn = one ? lookup(one[1], scope) : null;
           if (typeof fn === 'function') {
-            if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; f(ev); }; })(fn));
+            if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
             // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
             else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
             else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
@@ -210,9 +210,19 @@
   function setStatus(t) { if (statusEl) { statusEl.textContent = t; statusEl.hidden = !t; } }
   // Mientras se escribe en un cuadro, la pantalla no se vuelve a dibujar con cada letra (eso la ponía lenta
   // y cortaba el dictado); se dibuja cuando la persona hace una pausa corta o toca un botón.
-  var typingAt = 0, typingTimer = null, TYPING_PAUSE = 400;
+  // Y mientras el cuadro sigue activo (con el teclado abierto) no se redibuja nada por lo que se escribe:
+  // si se redibuja, el iPhone pierde el cuadro y no funcionan las palabras sugeridas de arriba del teclado.
+  // Se redibuja al salir del cuadro o al tocar un botón. (El buscador sí filtra mientras escribes.)
+  var typingAt = 0, typingTimer = null, TYPING_PAUSE = 400, heldForField = false;
+  function textFieldActive() {
+    var ae = document.activeElement;
+    if (!ae || !app || !app.contains(ae)) return false;
+    if (ae.tagName === 'TEXTAREA') return true;
+    return ae.tagName === 'INPUT' && !/^(checkbox|radio|range|file|date|time|color|search|button|submit)$/i.test(ae.type || '');
+  }
   function schedule() {
     if (pending || !comp) return;
+    if (typingAt && textFieldActive()) { heldForField = true; return; }
     var wait = typingAt ? TYPING_PAUSE - (Date.now() - typingAt) : 0;
     if (wait > 0) { if (!typingTimer) typingTimer = setTimeout(function () { typingTimer = null; schedule(); }, wait); return; }
     pending = true; Promise.resolve().then(render);
@@ -511,6 +521,11 @@
     app = document.getElementById('app');
     tpl = document.getElementById('tpl').content;
     statusEl = document.getElementById('zil-status');
+    app.addEventListener('focusout', function () {
+      if (!heldForField) return;
+      // Un poquito después, para que si tocaste un botón, el toque llegue antes de redibujar.
+      setTimeout(function () { if (!heldForField || textFieldActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
+    });
     try { session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { session = null; }
     if (session && session.user) openApp(); else showLogin();
     var day = new Date().toDateString();
