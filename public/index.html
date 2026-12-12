@@ -1841,7 +1841,10 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         var one = ONLY.exec(a.value);
         if (name === 'onclick' || name === 'onchange' || name === 'oninput') {
           var fn = one ? lookup(one[1], scope) : null;
-          if (typeof fn === 'function') el.addEventListener(name === 'onclick' ? 'click' : 'input', fn);
+          if (typeof fn === 'function') {
+            if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; f(ev); }; })(fn));
+            else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
+          }
           continue;
         }
         if (name === 'value' && (tag === 'input' || tag === 'textarea')) {
@@ -1864,7 +1867,15 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
 
   var app, tpl, comp, Comp, pending = false, lastView = '', statusEl;
   function setStatus(t) { if (statusEl) { statusEl.textContent = t; statusEl.hidden = !t; } }
-  function schedule() { if (pending || !comp) return; pending = true; Promise.resolve().then(render); }
+  // Mientras se escribe en un cuadro, la pantalla no se vuelve a dibujar con cada letra (eso la ponía lenta
+  // y cortaba el dictado); se dibuja cuando la persona hace una pausa corta o toca un botón.
+  var typingAt = 0, typingTimer = null, TYPING_PAUSE = 400;
+  function schedule() {
+    if (pending || !comp) return;
+    var wait = typingAt ? TYPING_PAUSE - (Date.now() - typingAt) : 0;
+    if (wait > 0) { if (!typingTimer) typingTimer = setTimeout(function () { typingTimer = null; schedule(); }, wait); return; }
+    pending = true; Promise.resolve().then(render);
+  }
 
   function who() {
     var email = (session && session.user && session.user.email) || '';
