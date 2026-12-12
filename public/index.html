@@ -313,11 +313,8 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onOrden }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px">
-        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; padding-top: 4px">
+        <div style="display: flex; justify-content: center; padding-top: 4px">
           <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #E3E1CC; color: #4F5430; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">🌳</span>Mi 2027</h1>
-          <button type="button" onClick="{{ toggleWinFav }}" aria-label="{{ winFavLabel }}" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F6EBC9; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(51,36,27,0.08)">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ winStarSoft }}" stroke="#C9A24A" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>
-          </button>
         </div>
         <span style="align-self: center; display: inline-flex; align-items: center; gap: 6px; margin-top: -6px; border-radius: 999px; background: #E3E1CC; color: #4F5430; padding: 6px 14px; font-size: 13px; font-weight: 700">👆 Usa dos dedos para acercar o alejar tu mapa</span>
         <iframe src="/mapa-2027.html" title="Mi mapa 2027" loading="lazy" style="width: 100%; height: calc(100dvh - 240px); min-height: 380px; border: 0; border-radius: 24px; background: #FBF5EE; box-shadow: 0 4px 14px rgba(51,36,27,0.08)"></iframe>
@@ -495,9 +492,8 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onFinanzas }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 24px">
-        <div style="display: flex; justify-content: center; align-items: center; gap: 8px; padding: 4px 58px 0 0">
-          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F1E2C2; color: #7A5236; padding: 9px 18px 9px 14px; font-family: 'DM Serif Display', Georgia, serif; font-size: 25px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">💰</span>Mis finanzas</h1>
-          <button type="button" onClick="{{ finTabFavTog }}" aria-label="{{ finTabFavLabel }}" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F6EBC9; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ finTabFavFill }}" stroke="#C9A24A" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
+        <div style="display: flex; justify-content: center; align-items: center; margin-top: 52px">
+          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F1E2C2; color: #7A5236; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">💰</span>Mis finanzas</h1>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
@@ -824,9 +820,8 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onCalendario }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 28px 20px 24px">
-        <div style="display: flex; align-items: center; gap: 10px; padding-right: 64px">
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 40px">
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Mi <span style="color: #A34A30">calendario</span></h1>
-          <button type="button" onClick="{{ calTabFavTog }}" aria-label="{{ calTabFavLabel }}" style="width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F6EBC9; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ calTabFavFill }}" stroke="#C9A24A" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
         </div>
 
         <div style="border-radius: 24px; background: #4A3226; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 14px; color: #E8D6BF">
@@ -1614,6 +1609,11 @@ button{-webkit-tap-highlight-color:transparent}
     </sc-if>
   </div>
 
+  <sc-if value="{{ tabStarOn }}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{ tabStarTog }}" aria-label="{{ tabStarLabel }}" style="position: absolute; right: 76px; top: calc(26px + env(safe-area-inset-top, 0px)); z-index: 30; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #F6EBC9; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(51,36,27,0.08); padding: 0">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ tabStarFill }}" stroke="#C9A24A" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>
+    </button>
+  </sc-if>
   <sc-if value="{{ iaShowBtn }}" hint-placeholder-val="{{ true }}">
     <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Hablar con tu asistente" style="position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top, 0px)); z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
       <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 22px; line-height: 1">Z</span>
@@ -3590,9 +3590,12 @@ class Component extends DCLogic {
         card: 'border-radius: 20px; background: ' + p[3] + '; color: #FFFFFF; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px',
         bar: 'height: 12px; border-radius: 999px; background: #FFFFFF; width: ' + Math.max(pc, 6) + '%;' }; }),
       goTodos: go('todos'), goFavoritos: go('favoritos'),
+      tabStarOn: !s.iaOpen && !sub && (s.tab === 'calendario' || s.tab === 'finanzas'),
+      tabStarTog: togFav('tab:' + s.tab), tabStarFill: isFav('tab:' + s.tab) ? '#E9C46A' : 'none',
+      tabStarLabel: (isFav('tab:' + s.tab) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + (s.tab === 'finanzas' ? 'Mis finanzas' : 'Mi calendario'),
       calTabFavTog: togFav('tab:calendario'), calTabFavFill: isFav('tab:calendario') ? '#E9C46A' : 'none', calTabFavLabel: isFav('tab:calendario') ? 'Quitar de favoritos: Mi calendario' : 'Guardar en favoritos: Mi calendario',
       finTabFavTog: togFav('tab:finanzas'), finTabFavFill: isFav('tab:finanzas') ? '#E9C46A' : 'none', finTabFavLabel: isFav('tab:finanzas') ? 'Quitar de favoritos: Mis finanzas' : 'Guardar en favoritos: Mis finanzas',
-      canFav: !!sub && !!WIN[sub] && sub !== 'orden', winStarSoft: isFav('win:' + sub) ? '#E9C46A' : 'none', toggleWinFav: togFav('win:' + sub), winStarFill: isFav('win:' + sub) ? '#FFFFFF' : 'none',
+      canFav: !!sub && !!WIN[sub], winStarSoft: isFav('win:' + sub) ? '#E9C46A' : 'none', toggleWinFav: togFav('win:' + sub), winStarFill: isFav('win:' + sub) ? '#FFFFFF' : 'none',
       winFavLabel: (isFav('win:' + sub) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + (WIN[sub] || ''),
       exTitle: 'Ejercicios', videos: VIDS.map((v, i) => vid(i)), favVideos: favVids.map(vid), hasFavVideos: favVids.length > 0,
       favItems, favEmpty: favItems.length === 0, onFavoritos: sub === 'favoritos',
