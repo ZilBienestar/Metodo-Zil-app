@@ -1626,6 +1626,7 @@ button{-webkit-tap-highlight-color:transparent}
         <textarea value="{{ iaText }}" onChange="{{ iaTextIn }}" aria-label="Lo que quieres anotar" placeholder="Habla o escribe aquí…" style="min-height: 104px; resize: none; border: 2px solid #E2D2BC; border-radius: 16px; background: #FFFFFF; padding: 12px 14px; font-size: 16px; line-height: 1.45; color: #24170F; box-sizing: border-box; width: 100%"></textarea>
         <sc-if value="{{ iaCanMic }}" hint-placeholder-val="{{ true }}">
           <button type="button" onClick="{{ iaMic }}" aria-pressed="{{ iaListeningA }}" style="{{ iaMicStyle }}">{{ iaMicL }}</button>
+          <sc-if value="{{ iaListeningNow }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; font-weight: 700; color: #A34A30; text-align: center">Te estoy escuchando… habla con calma.</span></sc-if>
         </sc-if>
         <sc-if value="{{ iaNoMic }}" hint-placeholder-val="{{ false }}">
           <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; background: #EFE6DA; border-radius: 12px; padding: 8px 12px">Para hablar: toca el cuadro y usa el micrófono 🎙️ de tu teclado.</span>
@@ -3416,7 +3417,7 @@ class Component extends DCLogic {
     // ---------- 🎙️ asistente (bolita Z) ----------
     const iaSR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const iaIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const iaCanMic = !!iaSR && !iaIOS;
+    const iaCanMic = !!iaSR;
     const IAM = s.iaMsg || null;
     const iaTipo = { gasto: ['g'], income: ['i'], ahorro: ['v', 'guarde'], deuda: ['d', 'debo'], pago_deuda: ['d', 'pague'] };
     const iaNorm = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -3465,23 +3466,26 @@ class Component extends DCLogic {
       return { items: items, patch: patch, undo: items.length ? undo : null };
     };
     const iaVals = {
+      iaListeningNow: !!s.iaListening,
       iaShowBtn: !s.iaOpen, iaOpen: !!s.iaOpen,
       iaOpenBtn: () => set({ iaOpen: true, iaMsg: null, iaUndo: null }),
       iaClose: () => { try { if (window.__zilIaRec) window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaOpen: false, iaListening: false }); },
-      iaText: s.iaText || '', iaTextIn: (e) => set({ iaText: e.target.value }),
+      iaText: s.iaText || '', iaTextIn: (e) => { me.state.iaText = e.target.value; },
       iaCanMic: iaCanMic, iaNoMic: !iaCanMic,
       iaListeningA: s.iaListening ? 'true' : 'false',
-      iaMicL: s.iaListening ? '⏹ Ya terminé de hablar' : '🎤 Toca y habla',
+      iaMicL: s.iaListening ? '⏹ Ya terminé (enviar)' : '🎤 Toca y habla',
       iaMicStyle: 'border: 0; border-radius: 999px; min-height: 52px; font-weight: 800; font-size: 16px; font-family: inherit; ' + (s.iaListening ? 'background: #A34A30; color: #FFFFFF;' : 'background: #4A3226; color: #FBF6EE;'),
       iaMic: () => {
-        if (me.state.iaListening) { try { window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaListening: false }); return; }
+        if (me.state.iaListening) { window.__zilIaSendOnEnd = true; try { window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaListening: false }); return; }
         if (!iaSR) return;
         try {
           const rec = new iaSR(); window.__zilIaRec = rec; rec.lang = 'es-US'; rec.continuous = true; rec.interimResults = false;
           const base0 = String(me.state.iaText || ''); let said = '';
+          window.__zilIaSendOnEnd = false; let fallo = false;
           rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) said += (said ? ' ' : '') + ev.results[i][0].transcript; set({ iaText: (base0 ? base0 + ' ' : '') + said }); };
-          rec.onerror = () => set({ iaListening: false, iaMsg: { ok: false, t: 'No pude usar el micrófono aquí. Toca el cuadro y usa el micrófono 🎙️ del teclado.' } });
-          rec.onend = () => set({ iaListening: false });
+          rec.onerror = (ev) => { fallo = true; window.__zilIaSendOnEnd = false; const no = ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed');
+            set({ iaListening: false, iaMsg: { ok: false, t: no ? 'Tu teléfono no dejó usar el micrófono. En Ajustes del iPhone › Safari (o la app) permite el Micrófono y el Reconocimiento de voz, y vuelve a intentar.' : ev && ev.error === 'no-speech' ? 'No te escuché. Toca «Toca y habla» y habla cerquita del teléfono.' : 'No pude usar el micrófono aquí (' + (ev && ev.error || 'error') + '). Toca el cuadro y usa el micrófono 🎙️ del teclado.' } }); };
+          rec.onend = () => { set({ iaListening: false }); if (window.__zilIaSendOnEnd && !fallo) { window.__zilIaSendOnEnd = false; setTimeout(() => { if (window.__zilIaSend) window.__zilIaSend(); }, 150); } };
           rec.start(); set({ iaListening: true, iaMsg: null });
         } catch (e) { set({ iaListening: false, iaMsg: { ok: false, t: 'No pude usar el micrófono aquí. Toca el cuadro y usa el micrófono 🎙️ del teclado.' } }); }
       },
@@ -3520,6 +3524,7 @@ class Component extends DCLogic {
       iaUndoBtn: () => { const u = me.state.iaUndo; if (!u) return; set({ fin: u.fin, metasRows: u.metasRows, ev: u.ev, lists: u.lists, iaUndo: null, iaMsg: { ok: false, t: 'Listo, lo quité.' } }); },
       iaUsoTxt: s.iaUso && !s.iaUso.coach ? 'Hoy llevas ' + s.iaUso.usados + ' de ' + s.iaUso.limite + ' usos' : 'Habla o escribe, yo lo acomodo'
     };
+    window.__zilIaSend = iaVals.iaSend;
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
     return Object.assign(calVals, finVals, iaVals, {
