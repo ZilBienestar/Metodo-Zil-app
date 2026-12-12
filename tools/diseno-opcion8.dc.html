@@ -2682,7 +2682,8 @@ class Component extends DCLogic {
               : d.error === 'sin_clave' ? 'Falta poner la clave de la IA en Vercel.'
               : r.status === 401 ? 'Tu sesión se venció. Cierra sesión y vuelve a entrar.'
               : 'No pude conectarme ahora. Revisa tu internet e inténtalo otra vez.';
-            set({ iaBusy: false, iaMsg: { ok: false, t: t }, iaUso: uso }); return;
+            const cod = ' (código: ' + (r.status || 'sin red') + (d.error ? ' · ' + d.error : '') + (d.detalle ? ' · ' + String(d.detalle).slice(0, 140) : '') + ')';
+            set({ iaBusy: false, iaMsg: { ok: false, t: t + cod }, iaUso: uso }); return;
           }
           const res = iaApply(d);
           set(Object.assign({}, res.patch, { iaBusy: false, iaText: res.items.length ? '' : me.state.iaText, iaUndo: res.undo, iaUso: uso,
