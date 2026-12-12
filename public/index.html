@@ -199,9 +199,6 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
             <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
           </div>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
-            <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
-          </button>
         </div>
 
         <div style="border-radius: 24px; background: #C9973B; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
@@ -800,9 +797,6 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
             <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
           </div>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
-            <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
-          </button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 12px">
@@ -1508,9 +1502,6 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 28px 20px 24px">
         <div style="display: flex; justify-content: space-between; align-items: center">
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Tienda</h1>
-          <button type="button" onClick="{{ goPerfil }}" aria-label="Mi cuenta: perfil y cerrar sesión" style="width: 50px; height: 50px; border-radius: 50%; border: 0; background: #6B7043; display: flex; align-items: center; justify-content: center">
-            <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 21px; line-height: 1">Z</span>
-          </button>
         </div>
         <p style="margin: -6px 0 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Sigue tu camino con el Método ZIL.</p>
         <sc-for list="{{ products }}" as="p" hint-placeholder-count="3">
@@ -1614,6 +1605,47 @@ button{-webkit-tap-highlight-color:transparent}
     </sc-if>
   </div>
 
+  <sc-if value="{{ iaShowBtn }}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Hablar con tu asistente" style="position: absolute; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
+      <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 23px; line-height: 1">Z</span>
+      <span aria-hidden="true" style="position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #A87A24; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+    </button>
+  </sc-if>
+  <sc-if value="{{ iaOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 40; background: rgba(36,23,15,0.45); display: flex; align-items: flex-end">
+      <div role="dialog" aria-modal="true" aria-label="Tu asistente" style="width: 100%; box-sizing: border-box; max-height: 88%; overflow-y: auto; border-radius: 26px 26px 0 0; background: #F7F0E6; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #6B7043; color: #FFFFFF; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center">Z</span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 23px; line-height: 1.1; color: #24170F">Tu asistente</span>
+            <span style="font-size: 13px; color: #6E5A4B">{{ iaUsoTxt }}</span>
+          </span>
+          <button type="button" onClick="{{ iaClose }}" aria-label="Cerrar" style="width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #EADFD0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <span style="font-size: 14px; color: #5B4739; line-height: 1.45">Dime qué quieres anotar y yo lo pongo en su lugar. Por ejemplo: «Hoy gasté 40 dólares de gasolina con mi Chime y me depositaron 150 del trabajo», o «Agrega en metas de la semana correr 10 minutos».</span>
+        <textarea value="{{ iaText }}" onChange="{{ iaTextIn }}" aria-label="Lo que quieres anotar" placeholder="Habla o escribe aquí…" style="min-height: 104px; resize: none; border: 2px solid #E2D2BC; border-radius: 16px; background: #FFFFFF; padding: 12px 14px; font-size: 16px; line-height: 1.45; color: #24170F; box-sizing: border-box; width: 100%"></textarea>
+        <sc-if value="{{ iaCanMic }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ iaMic }}" aria-pressed="{{ iaListeningA }}" style="{{ iaMicStyle }}">{{ iaMicL }}</button>
+        </sc-if>
+        <sc-if value="{{ iaNoMic }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; color: #6E5A4B; line-height: 1.45; background: #EFE6DA; border-radius: 12px; padding: 8px 12px">Para hablar: toca el cuadro y usa el micrófono 🎙️ de tu teclado.</span>
+        </sc-if>
+        <button type="button" onClick="{{ iaSend }}" aria-disabled="{{ iaBusyA }}" style="{{ iaSendStyle }}">{{ iaSendL }}</button>
+        <sc-if value="{{ iaMsgOn }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="{{ iaMsgStyle }}">
+            <span style="font-size: 15px; font-weight: 700; line-height: 1.45; white-space: pre-line">{{ iaMsgT }}</span>
+            <sc-for list="{{ iaMsgItems }}" as="it" hint-placeholder-count="2">
+              <span style="font-size: 14px; line-height: 1.4">{{ it }}</span>
+            </sc-for>
+            <sc-if value="{{ iaCanUndo }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ iaUndoBtn }}" style="align-self: flex-start; margin-top: 4px; border: 2px solid #4A3226; border-radius: 999px; background: transparent; color: #4A3226; font-weight: 700; font-size: 14px; min-height: 38px; padding: 0 14px">Deshacer</button>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
   <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #4A3226; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px">
     <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
       <button type="button" onClick="{{ n.go }}" style="{{ n.style }}">
@@ -1632,7 +1664,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -2104,6 +2136,13 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   try { var qs = new URLSearchParams(location.search); if (/^\d{4}-\d{2}-\d{2}$/.test(qs.get('zd') || '')) pendingOpen = { d: qs.get('zd'), h: +qs.get('zh') || 0, m: +qs.get('zm') || 0 }; } catch (e) { pendingOpen = null; }
   var pendingInv = /[?&]inv=1/.test(location.search);
   if (pendingOpen || pendingInv) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }
+  // Asistente de voz: manda lo dicho a /api/ia con la sesión al día. Devuelve { ok, status, data }.
+  window.zilIA = function (texto, contexto) {
+    return freshSession().then(function (ses) {
+      return fetch('/api/ia', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ses.access_token }, body: JSON.stringify({ texto: texto, contexto: contexto }) })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; }); });
+    }).catch(function () { return { ok: false, status: 0, data: {} }; });
+  };
   window.zilOpenInv = function () {
     if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
   };
@@ -2999,7 +3038,7 @@ class Component extends DCLogic {
     const TILES = [
       ['bendecido', 'Mi día bendecido', '#6B7043', '#E3E1CC', 'M12 3v3M5 6l2 2M19 6l-2 2M4 13h2M18 13h2M8 17a4 4 0 0 1 8 0M3 20h18'],
       ['querida', 'Querida yo', '#A87A24', '#F1E2C2', 'M4 6h16v12H4zM4 7l8 6 8-6'],
-      ['tienda', 'Tienda', '#C0632A', '#F4DCC8', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
+      ['perfil', 'Ajustes', '#C0632A', '#F4DCC8', 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
       ['super', 'Mi lista del súper', '#7A5236', '#E8D8CA', 'M3 4h2l2.5 11h10L20 7H6.5M9 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
       ['inventario', 'Mi inventario', '#A87A24', '#F1E2C2', 'M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10'],
       ['notas', 'Notas', '#6B7043', '#E3E1CC', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5']
@@ -3197,7 +3236,7 @@ class Component extends DCLogic {
       { h: 'Preguntas diarias', items: [it('doy', '21 preguntas · 3 min'), it('descubro', '21 preguntas · 3 min')] },
       { h: 'Tu espacio', items: [it('bendecido', 'Las 3 mejores cosas de tu día'), it('querida', 'Tu carta para el día 21'), it('ejercicios', '21 videos'), it('super', 'Tu lista y tus listas guardadas'), it('notas', 'Tus ideas y recordatorios')] },
       { h: 'Más', items: [
-        { title: 'Tienda', sub: 'Reto, programa y sesiones', path: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', chip: chipOf('#9C4A2F'), go: () => set({ sub: 'tienda' }) },
+        { title: 'Ajustes', sub: 'Mi perfil, notificaciones y cerrar sesión', path: 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', chip: chipOf('#9C4A2F'), go: () => set({ sub: 'perfil' }) },
         { title: 'Ajustes', sub: 'Notificaciones, recordatorios y más', path: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1', chip: chipOf('#C9973B'), go: () => set({ sub: 'perfil' }) }] }
     ];
     const tblDone = (k) => WD.some((w, i) => (s.tbl[WK + ':' + k + '-' + i] || 0) === 1);
@@ -3373,9 +3412,116 @@ class Component extends DCLogic {
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
         const all = Object.assign({}, me.state.ev || {}); const dd = f.orig || f.date; all[dd] = (all[dd] || []).filter((e) => e.id !== f.id); if (!all[dd].length) delete all[dd]; set({ ev: all, calForm: null }); }
     });
+
+    // ---------- 🎙️ asistente (bolita Z) ----------
+    const iaSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const iaIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const iaCanMic = !!iaSR && !iaIOS;
+    const IAM = s.iaMsg || null;
+    const iaTipo = { gasto: ['g'], income: ['i'], ahorro: ['v', 'guarde'], deuda: ['d', 'debo'], pago_deuda: ['d', 'pague'] };
+    const iaNorm = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const iaFecha = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? x : dk(new Date());
+    const iaFechaTxt = (f) => f === dk(new Date()) ? 'hoy' : (+f.slice(8)) + '/' + (+f.slice(5, 7));
+    const iaHora = (h, m) => { const hh = h % 12 === 0 ? 12 : h % 12; return hh + ':' + String(m || 0).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.'); };
+    const iaApply = (d) => {
+      const st = me.state; const undo = { fin: st.fin || [], metasRows: st.metasRows, ev: st.ev || {}, lists: st.lists };
+      const items = []; const patch = {};
+      const fins = Array.isArray(d.finanzas) ? d.finanzas : [];
+      if (fins.length) {
+        const fin = (st.fin || []).slice(); const accts = st.finAccts || [];
+        fins.forEach((f, k) => { const tm = iaTipo[f.tipo]; const v = Math.round(Number(f.monto) * 100) / 100; if (!tm || !(v > 0)) return;
+          const t = tm[0]; const cs = catsOf(t); const cn = iaNorm(f.categoria); const cat = (cs.find((c) => iaNorm(c[0]) === cn) || cs.find((c) => cn && (iaNorm(c[0]).indexOf(cn) >= 0 || cn.indexOf(iaNorm(c[0])) >= 0)) || ['Otros'])[0];
+          const an = iaNorm(f.cuenta); const a = an ? (accts.find((x) => iaNorm(x.name) === an) || accts.find((x) => iaNorm(x.name).indexOf(an) >= 0 || an.indexOf(iaNorm(x.name)) >= 0)) : null;
+          const item = { id: 'ia' + Date.now().toString(36) + k, tipo: t, monto: v, desc: String(f.descripcion || cat).slice(0, 60), cat: cat, fecha: iaFecha(f.fecha) };
+          if (tm[1]) item.mov = tm[1]; if (a) item.acct = a.id;
+          fin.unshift(item);
+          items.push(FTY[t].e + ' ' + (t === 'v' ? 'Ahorro' : t === 'd' ? (tm[1] === 'pague' ? 'Pago de deuda' : 'Deuda') : t === 'i' ? 'Income' : 'Gasto') + ' ' + money(v) + ' · ' + item.desc + (a ? ' (' + a.name + ')' : '') + ' · ' + iaFechaTxt(item.fecha)); });
+        patch.fin = fin;
+      }
+      const mts = Array.isArray(d.metas) ? d.metas : [];
+      if (mts.length) {
+        const cur = st.metasRows || MR; const mm = Object.assign({}, cur.mm || (() => { const o = {}; o[CUR_MK] = (cur.m || []).slice(); return o; })());
+        const nx = { m: [], mm: mm, s: (cur.s || []).slice(), d: (cur.d || []).slice() };
+        mts.forEach((m, k) => { const t = String(m.texto || '').trim().slice(0, 80); if (!t) return; const id = (m.grupo === 'mes' ? 'm' : m.grupo === 'dia' ? 'd' : 's') + Date.now().toString(36) + k;
+          if (m.grupo === 'mes') { mm[CUR_MK] = (mm[CUR_MK] || []).concat([{ id: id, t: t }]); items.push('🎯 Meta del mes: ' + t); }
+          else if (m.grupo === 'dia') { nx.d.push({ id: id, t: t }); items.push('🎯 Meta del día: ' + t); }
+          else { nx.s.push({ id: id, t: t }); items.push('🎯 Meta de la semana: ' + t); } });
+        patch.metasRows = nx;
+      }
+      const cal = Array.isArray(d.calendario) ? d.calendario : [];
+      if (cal.length) {
+        const all = Object.assign({}, st.ev || {});
+        cal.forEach((c, k) => { const t = String(c.texto || '').trim().slice(0, 80); if (!t) return; const f = iaFecha(c.fecha); const h = Math.max(0, Math.min(23, parseInt(c.hora, 10) || 0)); const m = Math.max(0, Math.min(59, parseInt(c.minuto, 10) || 0));
+          all[f] = (all[f] || []).concat([{ id: 'ia' + Date.now().toString(36) + k, h: h, m: m, t: t, al: -1, al2: -1, rep: 'no' }]);
+          items.push('📅 ' + t + ' · ' + iaFechaTxt(f) + ', ' + iaHora(h, m)); });
+        patch.ev = all;
+      }
+      const sup = Array.isArray(d.super) ? d.super : [];
+      if (sup.length) {
+        const L = Object.assign({}, st.lists); const cur = (L.super || []).slice();
+        sup.forEach((x) => { const t = String(x || '').trim().slice(0, 60); if (!t) return; cur.push({ t: t, d: false }); items.push('🛒 ' + t); });
+        L.super = cur; patch.lists = L;
+      }
+      return { items: items, patch: patch, undo: items.length ? undo : null };
+    };
+    const iaVals = {
+      iaShowBtn: !s.iaOpen, iaOpen: !!s.iaOpen,
+      iaOpenBtn: () => set({ iaOpen: true, iaMsg: null, iaUndo: null }),
+      iaClose: () => { try { if (window.__zilIaRec) window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaOpen: false, iaListening: false }); },
+      iaText: s.iaText || '', iaTextIn: (e) => set({ iaText: e.target.value }),
+      iaCanMic: iaCanMic, iaNoMic: !iaCanMic,
+      iaListeningA: s.iaListening ? 'true' : 'false',
+      iaMicL: s.iaListening ? '⏹ Ya terminé de hablar' : '🎤 Toca y habla',
+      iaMicStyle: 'border: 0; border-radius: 999px; min-height: 52px; font-weight: 800; font-size: 16px; font-family: inherit; ' + (s.iaListening ? 'background: #A34A30; color: #FFFFFF;' : 'background: #4A3226; color: #FBF6EE;'),
+      iaMic: () => {
+        if (me.state.iaListening) { try { window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaListening: false }); return; }
+        if (!iaSR) return;
+        try {
+          const rec = new iaSR(); window.__zilIaRec = rec; rec.lang = 'es-US'; rec.continuous = true; rec.interimResults = false;
+          const base0 = String(me.state.iaText || ''); let said = '';
+          rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) said += (said ? ' ' : '') + ev.results[i][0].transcript; set({ iaText: (base0 ? base0 + ' ' : '') + said }); };
+          rec.onerror = () => set({ iaListening: false, iaMsg: { ok: false, t: 'No pude usar el micrófono aquí. Toca el cuadro y usa el micrófono 🎙️ del teclado.' } });
+          rec.onend = () => set({ iaListening: false });
+          rec.start(); set({ iaListening: true, iaMsg: null });
+        } catch (e) { set({ iaListening: false, iaMsg: { ok: false, t: 'No pude usar el micrófono aquí. Toca el cuadro y usa el micrófono 🎙️ del teclado.' } }); }
+      },
+      iaBusyA: s.iaBusy ? 'true' : 'false',
+      iaSendL: s.iaBusy ? 'Pensando…' : 'Enviar',
+      iaSendStyle: 'border: 0; border-radius: 999px; min-height: 52px; font-weight: 800; font-size: 16px; font-family: inherit; background: #6B7043; color: #FFFFFF;' + (s.iaBusy ? ' opacity: 0.6; cursor: default;' : ''),
+      iaSend: () => {
+        const st = me.state; if (st.iaBusy) return; const texto = String(st.iaText || '').trim();
+        if (!texto) { set({ iaMsg: { ok: false, t: 'Primero dime o escribe qué quieres anotar.' } }); return; }
+        try { if (window.__zilIaRec) window.__zilIaRec.stop(); } catch (e) { /* nada */ }
+        const hoy = new Date(); const DLG = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+        const cur = st.metasRows || MR; const mmC = (cur.mm && cur.mm[CUR_MK]) || (cur.mm ? [] : (cur.m || []));
+        const contexto = { hoy: dk(hoy), hoyTexto: DLG[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()] + ' de ' + hoy.getFullYear(), hora: iaHora(hoy.getHours(), hoy.getMinutes()),
+          cuentas: (st.finAccts || []).map((a) => a.name), categorias: { gasto: catsOf('g').map((c) => c[0]), income: catsOf('i').map((c) => c[0]), ahorro: catsOf('v').map((c) => c[0]), deuda: catsOf('d').map((c) => c[0]) },
+          metasMes: mmC.map((x) => x.t), metasSemana: (cur.s || []).map((x) => x.t), metasDia: (cur.d || []).map((x) => x.t) };
+        set({ iaBusy: true, iaListening: false, iaMsg: null, iaUndo: null });
+        (window.zilIA ? window.zilIA(texto, contexto) : Promise.resolve({ ok: false, status: 0, data: {} })).then((r) => {
+          const d = r.data || {}; const uso = d.limite ? { usados: d.usados, limite: d.limite, coach: !!d.coach } : (me.state.iaUso || null);
+          if (!r.ok) {
+            const t = d.error === 'limite' ? 'Ya usaste tu asistente ' + d.limite + ' veces hoy. Mañana se renueva. 💛'
+              : d.error === 'falta_sql' ? 'Falta activar el asistente en Supabase (pegar el código del límite). Avísale a tu coach.'
+              : d.error === 'sin_clave' ? 'Falta poner la clave de la IA en Vercel.'
+              : r.status === 401 ? 'Tu sesión se venció. Cierra sesión y vuelve a entrar.'
+              : 'No pude conectarme ahora. Revisa tu internet e inténtalo otra vez.';
+            set({ iaBusy: false, iaMsg: { ok: false, t: t }, iaUso: uso }); return;
+          }
+          const res = iaApply(d);
+          set(Object.assign({}, res.patch, { iaBusy: false, iaText: res.items.length ? '' : me.state.iaText, iaUndo: res.undo, iaUso: uso,
+            iaMsg: { ok: !!res.items.length, t: String(d.respuesta || (res.items.length ? '¡Listo!' : 'No encontré nada para anotar.')), items: res.items } }));
+        });
+      },
+      iaMsgOn: !!IAM, iaMsgT: IAM ? IAM.t : '', iaMsgItems: IAM && IAM.items ? IAM.items : [],
+      iaMsgStyle: 'border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; ' + (IAM && IAM.ok ? 'background: #E3E7D1; color: #2F4417;' : 'background: #F2D9CE; color: #7A2E1C;'),
+      iaCanUndo: !!s.iaUndo,
+      iaUndoBtn: () => { const u = me.state.iaUndo; if (!u) return; set({ fin: u.fin, metasRows: u.metasRows, ev: u.ev, lists: u.lists, iaUndo: null, iaMsg: { ok: false, t: 'Listo, lo quité.' } }); },
+      iaUsoTxt: s.iaUso && !s.iaUso.coach ? 'Hoy llevas ' + s.iaUso.usados + ' de ' + s.iaUso.limite + ' usos' : 'Habla o escribe, yo lo acomodo'
+    };
     const sub = s.sub;
     const qSavedTxt = s.qAns[qk][qd] || '';
-    return Object.assign(calVals, finVals, {
+    return Object.assign(calVals, finVals, iaVals, {
       settingsMenu: settings,
       subBarStyle: 'display: flex; align-items: center; gap: 8px; padding: 20px 16px 4px; box-sizing: border-box; ' + (sub === 'findet' ? 'position: sticky; top: 0; z-index: 6; height: 68px; background: #F7F0E6;' : ''),
       isSub: !!sub, back: () => set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }),
