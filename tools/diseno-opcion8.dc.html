@@ -521,7 +521,7 @@ textarea,input{font-family:inherit}
           </sc-if>
           <div class="zs" style="display: flex; align-items: flex-end; gap: 14px; overflow-x: auto; padding: 4px 2px 8px; min-height: 190px">
             <sc-for list="{{ finBars }}" as="b" hint-placeholder-count="3">
-              <div role="img" aria-label="{{ b.aria }}" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px">
+              <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" aria-label="{{ b.aria }}" style="{{ b.btnStyle }}">
                 <div style="display: flex; align-items: flex-end; gap: 6px">
                   <div style="{{ b.style }}">
                     <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 20px">{{ b.e }}</span>
@@ -532,8 +532,8 @@ textarea,input{font-family:inherit}
                     <span style="font-size: 12px; font-weight: 800; color: #2F4A1B">{{ b.paid }}</span>
                   </div>
                 </div>
-                <span style="font-size: 12px; font-weight: 700; color: #5B4739; max-width: 140px; text-align: center">{{ b.l }}</span>
-              </div>
+                <span style="{{ b.lStyle }}">{{ b.l }}</span>
+              </button>
             </sc-for>
           </div>
         </sc-if>
@@ -594,7 +594,13 @@ textarea,input{font-family:inherit}
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-size: 17px; font-weight: 800; color: #24170F">{{ finListTitle }}</span>
+          <sc-if value="{{ finVerShow }}" hint-placeholder-val="{{ false }}">
+            <div class="zs" role="group" aria-label="Ver por categoría" style="display: flex; gap: 6px; overflow-x: auto; margin: -4px -4px 0; padding: 2px 4px">
+              <sc-for list="{{ finVerChips }}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.l }}</button></sc-for>
+            </div>
+          </sc-if>
           <sc-if value="{{ finListHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E5A4B; margin-top: -6px">Toca cualquier cosa para editarla.</span></sc-if>
+          <sc-if value="{{ finVerEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">{{ finVerEmptyT }}</span></sc-if>
           <sc-if value="{{ finEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">Todavía no anotaste nada aquí este mes.</span></sc-if>
           <sc-for list="{{ finList }}" as="f" hint-placeholder-count="3">
             <div style="{{ f.rowStyle }}">
@@ -1864,7 +1870,12 @@ class Component extends DCLogic {
     let barMax = 1;
     const pillH = (v) => Math.round(86 + v / barMax * 90);
     // lista
-    const listSrc = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : finMes.filter((f) => f.tipo === FT);
+    const listAll = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : finMes.filter((f) => f.tipo === FT);
+    // Ver por categoría: al tocar una barra (o un botón de arriba de la lista) se ven solo esos movimientos. "Todo" los muestra todos.
+    const acctByName = (n) => (s.finAccts || []).find((a) => a.name === n);
+    const inVer = (f, k) => { if ((f.cat || 'Otros') === k) return true; const a = acctByName(k); return !!a && (f.acct === a.id || f.from === a.id || f.to === a.id); };
+    const VER = s.finVer && s.finVer.t === FT ? s.finVer.k : '';
+    const listSrc = VER ? listAll.filter((f) => inVer(f, VER)) : listAll;
     const ED = s.finEdit || null;
     const MOVL = { ya: 'Ya tengo', guarde: 'Guardé', debo: 'Debo', pague: 'Pagué' };
     const openT = (k) => () => set({ sub: 'findet', finTipo: k, finCat: '', finErr: false, finAddOpen: false, finDelOpen: false, finEdit: null });
@@ -2158,7 +2169,11 @@ class Component extends DCLogic {
       finIsDebt: FT === 'd',
       finDetHasBars: Object.keys(byCat).length > 0,
       finBars: Object.keys(byCat).sort((a, b) => (byCat[b] + (paidCat[b] || 0)) - (byCat[a] + (paidCat[a] || 0))).map((k) => { const pd = paidCat[k] || 0;
-        return { e: barEmoji[k] || catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd),
+        const on = VER === k;
+        return { e: barEmoji[k] || catEmoji(FT, k), l: k, v: money(byCat[k]), paid: money(pd), on: on ? 'true' : 'false',
+          pick: () => set({ finVer: on ? null : { t: FT, k: k } }),
+          btnStyle: 'flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; padding: 4px; border-radius: 22px; font-family: inherit; ' + (on ? 'outline: 3px solid #4A3226; outline-offset: 2px;' : VER ? 'opacity: 0.45;' : ''),
+          lStyle: 'font-size: 12px; font-weight: ' + (on ? '800' : '700') + '; color: ' + (on ? '#24170F' : '#5B4739') + '; max-width: 140px; text-align: center',
           aria: FT === 'd' ? k + ': debes ' + money(byCat[k]) + ', ya pagaste ' + money(pd) : k + ': ' + money(byCat[k]),
           style: 'width: 72px; height: ' + pillH(byCat[k]) + 'px; border-radius: 999px; background: ' + TY.tint + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box',
           paidStyle: FT === 'd' ? 'width: 60px; height: ' + pillH(pd) + 'px; border-radius: 999px; background: ' + PAID + '; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 14px; box-sizing: border-box' : 'display: none' }; }),
@@ -2203,7 +2218,13 @@ class Component extends DCLogic {
         if ((st.finAccts || []).some((a) => a.id === st.finAcctSel)) item.acct = st.finAcctSel;
         const I = Object.assign({}, st.inputs); I['in-fin-monto'] = ''; I['in-fin-desc'] = ''; I['in-fin-fecha'] = '';
         set({ fin: [item].concat(st.fin || []), inputs: I, finErr: false, finCat: '' }); },
-      finEmpty: listSrc.length === 0, finListHint: listSrc.length > 0,
+      finEmpty: listAll.length === 0, finListHint: listSrc.length > 0,
+      finVerShow: listAll.length > 0 || !!VER,
+      finVerEmpty: !!VER && listSrc.length === 0, finVerEmptyT: 'No hay nada de ' + VER + ' este mes.',
+      finVerChips: (() => { const ks = []; const add = (k) => { if (k && ks.indexOf(k) < 0) ks.push(k); };
+        Object.keys(byCat).forEach(add); listAll.forEach((f) => add(f.cat || 'Otros')); if (VER) add(VER);
+        const chipS = (on) => 'flex: 0 0 auto; border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700; font-family: inherit; white-space: nowrap; ' + (on ? 'border: 2px solid #4A3226; background: #4A3226; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;');
+        return [{ l: 'Todo', on: !VER ? 'true' : 'false', go: () => set({ finVer: null }), style: chipS(!VER) }].concat(ks.map((k) => ({ l: (barEmoji[k] || catEmoji(FT, k)) + ' ' + k, on: VER === k ? 'true' : 'false', go: () => set({ finVer: VER === k ? null : { t: FT, k: k } }), style: chipS(VER === k) }))); })(),
       finList: listSrc.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.id > a.id ? 1 : -1)).map((f) => {
         const fp = (f.fecha || dk(NOW)).split('-'); const dd = new Date(+fp[0], +fp[1] - 1, +fp[2]);
         const out = takesIncome(f); const inInc = FT === 'i'; const mv = movOf(f); const ft = FTY[f.tipo] || FTY.g;
