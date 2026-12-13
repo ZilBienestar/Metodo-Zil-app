@@ -3448,7 +3448,7 @@ class Component extends DCLogic {
       return { l: WD[i][2], n: d.getDate(), past: k < TODAY && !sel, cur: sel ? 'date' : false, aria: DLONG[i] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? ', tiene cosas' : ''),
         go: () => calSet({ calDate: k, calForm: null }),
         sq: 'position: relative; width: 100%; aspect-ratio: 1; min-height: 38px; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; '
-          + (sel ? 'border: 0; background: #C0632A; color: #FFFFFF;' : today ? 'border: 2px solid #F3C46B; background: #FFFFFF; color: #33241B;' : k < TODAY ? pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;') }; });
+          + (sel ? 'border: 0; background: #EFBCA9; color: #4A3226;' : today ? 'border: 2px solid #F3C46B; background: #FFFFFF; color: #33241B;' : k < TODAY ? pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;') }; });
     const mFirst = new Date(CD.getFullYear(), CD.getMonth(), 1);
     const mDays = new Date(CD.getFullYear(), CD.getMonth() + 1, 0).getDate();
     const calMonthCells = [];
@@ -3462,7 +3462,7 @@ class Component extends DCLogic {
         aria: n + ' de ' + MESES[d.getMonth()] + (today ? ', hoy' : '') + (c ? ', ' + c + (c === 1 ? ' cosa' : ' cosas') : '') + '. Toca para ver el día',
         go: () => calSet({ calView: 'dia', calDate: k, calForm: null }),
         style: 'aspect-ratio: 1; min-height: 40px; box-sizing: border-box; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; font-size: 14px; font-weight: 700; '
-          + (today ? 'border: 0; background: #C0632A; color: #FFFFFF;' : k < TODAY ? 'position: relative; ' + pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
+          + (today ? 'border: 0; background: #EFBCA9; color: #4A3226;' : k < TODAY ? 'position: relative; ' + pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
         dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#C0632A') });
     }
     const cf = s.calForm;
