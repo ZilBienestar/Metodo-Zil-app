@@ -506,6 +506,51 @@
         .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; }); });
     }).catch(function () { return { ok: false, status: 0, data: {} }; });
   };
+  // Ordenar con el dedo: mantén presionado algo con data-reorder-id y arrástralo a otro lugar de su lista.
+  // data-reorder-key dice qué lista del estado se reordena (por ejemplo finAccts).
+  (function () {
+    var HOLD = 450, hold = null, drag = null, startX = 0, startY = 0, skipClick = false;
+    function items(el) { return Array.prototype.filter.call(el.parentNode.children, function (x) { return x.hasAttribute('data-reorder-id'); }); }
+    function clear() { if (hold) { clearTimeout(hold.t); hold = null; } }
+    function targetAt(x, y) {
+      if (!drag.el.isConnected) return null;
+      var best = null; items(drag.el).forEach(function (it) { if (it === drag.el) return; var r = it.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) best = it; });
+      return best;
+    }
+    function mark(t) { if (drag.over && drag.over !== t) drag.over.style.outline = drag.overOutline; if (t && drag.over !== t) { drag.overOutline = t.style.outline; t.style.outline = '3px dashed #C9973B'; } drag.over = t; }
+    function start(el) {
+      drag = { el: el, over: null, overOutline: '', tr: el.style.transform, z: el.style.zIndex, sh: el.style.boxShadow, pos: el.style.position };
+      el.style.position = 'relative'; el.style.zIndex = '50'; el.style.boxShadow = '0 10px 24px rgba(51,36,27,0.30)'; el.style.transform = 'scale(1.05)';
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* nada */ }
+    }
+    function end(drop) {
+      if (!drag) return; var d = drag; drag = null; var t = d.over;
+      if (t) t.style.outline = d.overOutline;
+      d.el.style.transform = d.tr; d.el.style.zIndex = d.z; d.el.style.boxShadow = d.sh; d.el.style.position = d.pos;
+      skipClick = true; setTimeout(function () { skipClick = false; }, 400);
+      if (!drop || !t || !comp) return;
+      var key = d.el.getAttribute('data-reorder-key'), from = d.el.getAttribute('data-reorder-id'), to = t.getAttribute('data-reorder-id');
+      var L = (comp.state[key] || []).slice(); var i = L.findIndex(function (x) { return x && x.id === from; }), j = L.findIndex(function (x) { return x && x.id === to; });
+      if (i < 0 || j < 0) return; var moved = L.splice(i, 1)[0]; L.splice(j, 0, moved);
+      var patch = {}; patch[key] = L; comp.setState(patch);
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-reorder-id]') : null; if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      clear(); startX = e.clientX; startY = e.clientY; hold = { t: setTimeout(function () { hold = null; start(el); }, HOLD) };
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (hold && (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8)) clear();
+      if (!drag) return;
+      drag.el.style.transform = 'translate(' + (e.clientX - startX) + 'px,' + (e.clientY - startY) + 'px) scale(1.05)';
+      mark(targetAt(e.clientX, e.clientY));
+    }, true);
+    document.addEventListener('pointerup', function () { clear(); if (drag) end(true); }, true);
+    document.addEventListener('pointercancel', function () { clear(); if (drag) end(false); }, true);
+    document.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false, capture: true });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.closest && e.target.closest('[data-reorder-id]')) e.preventDefault(); }, true);
+    document.addEventListener('click', function (e) { if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   window.zilOpenInv = function () {
     if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
   };

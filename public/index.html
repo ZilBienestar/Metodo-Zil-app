@@ -540,13 +540,14 @@ button{-webkit-tap-highlight-color:transparent}
           <sc-if value="{{ finNoAccts }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">Agrega tus cuentas de banco, de ahorros y tus tarjetas de crédito con lo que tienen hoy. Así ves cuánto tienes y dónde.</span></sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
             <sc-for list="{{ finAccts }}" as="a" hint-placeholder-count="4">
-              <button type="button" onClick="{{ a.go }}" aria-label="{{ a.aria }}" style="{{ a.style }}">
+              <button type="button" onClick="{{ a.go }}" aria-label="{{ a.aria }}" data-reorder-id="{{ a.id }}" data-reorder-key="finAccts" style="{{ a.style }}">
                 <span style="display: flex; align-items: center; gap: 6px; width: 100%"><span aria-hidden="true" style="font-size: 18px">{{ a.e }}</span><span style="font-size: 14px; font-weight: 800; color: #24170F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ a.name }}</span></span>
                 <span style="{{ a.vStyle }}">{{ a.v }}</span>
                 <span style="font-size: 11px; font-weight: 700; color: #6E5A4B">{{ a.tipoL }}</span>
               </button>
             </sc-for>
           </div>
+          <sc-if value="{{ finCanSort }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">Para cambiar el orden, mantén presionada una cuenta y muévela a otro lugar.</span></sc-if>
           <sc-if value="{{ finAcctEditing }}" hint-placeholder-val="{{ false }}">
             <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
               <button type="button" onClick="{{ finAeCancel }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
@@ -2182,6 +2183,51 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; }); });
     }).catch(function () { return { ok: false, status: 0, data: {} }; });
   };
+  // Ordenar con el dedo: mantén presionado algo con data-reorder-id y arrástralo a otro lugar de su lista.
+  // data-reorder-key dice qué lista del estado se reordena (por ejemplo finAccts).
+  (function () {
+    var HOLD = 450, hold = null, drag = null, startX = 0, startY = 0, skipClick = false;
+    function items(el) { return Array.prototype.filter.call(el.parentNode.children, function (x) { return x.hasAttribute('data-reorder-id'); }); }
+    function clear() { if (hold) { clearTimeout(hold.t); hold = null; } }
+    function targetAt(x, y) {
+      if (!drag.el.isConnected) return null;
+      var best = null; items(drag.el).forEach(function (it) { if (it === drag.el) return; var r = it.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) best = it; });
+      return best;
+    }
+    function mark(t) { if (drag.over && drag.over !== t) drag.over.style.outline = drag.overOutline; if (t && drag.over !== t) { drag.overOutline = t.style.outline; t.style.outline = '3px dashed #C9973B'; } drag.over = t; }
+    function start(el) {
+      drag = { el: el, over: null, overOutline: '', tr: el.style.transform, z: el.style.zIndex, sh: el.style.boxShadow, pos: el.style.position };
+      el.style.position = 'relative'; el.style.zIndex = '50'; el.style.boxShadow = '0 10px 24px rgba(51,36,27,0.30)'; el.style.transform = 'scale(1.05)';
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* nada */ }
+    }
+    function end(drop) {
+      if (!drag) return; var d = drag; drag = null; var t = d.over;
+      if (t) t.style.outline = d.overOutline;
+      d.el.style.transform = d.tr; d.el.style.zIndex = d.z; d.el.style.boxShadow = d.sh; d.el.style.position = d.pos;
+      skipClick = true; setTimeout(function () { skipClick = false; }, 400);
+      if (!drop || !t || !comp) return;
+      var key = d.el.getAttribute('data-reorder-key'), from = d.el.getAttribute('data-reorder-id'), to = t.getAttribute('data-reorder-id');
+      var L = (comp.state[key] || []).slice(); var i = L.findIndex(function (x) { return x && x.id === from; }), j = L.findIndex(function (x) { return x && x.id === to; });
+      if (i < 0 || j < 0) return; var moved = L.splice(i, 1)[0]; L.splice(j, 0, moved);
+      var patch = {}; patch[key] = L; comp.setState(patch);
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-reorder-id]') : null; if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      clear(); startX = e.clientX; startY = e.clientY; hold = { t: setTimeout(function () { hold = null; start(el); }, HOLD) };
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (hold && (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8)) clear();
+      if (!drag) return;
+      drag.el.style.transform = 'translate(' + (e.clientX - startX) + 'px,' + (e.clientY - startY) + 'px) scale(1.05)';
+      mark(targetAt(e.clientX, e.clientY));
+    }, true);
+    document.addEventListener('pointerup', function () { clear(); if (drag) end(true); }, true);
+    document.addEventListener('pointercancel', function () { clear(); if (drag) end(false); }, true);
+    document.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false, capture: true });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.closest && e.target.closest('[data-reorder-id]')) e.preventDefault(); }, true);
+    document.addEventListener('click', function (e) { if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   window.zilOpenInv = function () {
     if (!comp) return; Object.assign(comp.state, { tab: 'cuenta', sub: 'inventario', invFilter: 'list', invEdit: null }); lastView = ''; render();
   };
@@ -2818,13 +2864,13 @@ class Component extends DCLogic {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
       finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
-      finNoAccts: !ACCTS.length, finHasAccts: ACCTS.length > 0, finCanTr: !TR, finTrNeed: !!TR && ACCTS.length < 2, finTrReady: !!TR && ACCTS.length >= 2, finMesLow: MESES[finD.getMonth()],
+      finNoAccts: !ACCTS.length, finCanSort: ACCTS.length > 1, finHasAccts: ACCTS.length > 0, finCanTr: !TR, finTrNeed: !!TR && ACCTS.length < 2, finTrReady: !!TR && ACCTS.length >= 2, finMesLow: MESES[finD.getMonth()],
       finAccts: ACCTS.map((a) => { const b = acctBal[a.id]; const cr = a.tipo === 'credito';
-        return { e: acctEm(a), name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
+        return { id: a.id, e: acctEm(a), name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
           aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
           go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, emoji: a.emoji || '', inicial: String(a.inicial || 0) }, finAeErr: false }),
-          style: 'border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
+          style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
       finAeName: AE ? AE.name : '', finAeNameIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { name: e.target.value }) }),
