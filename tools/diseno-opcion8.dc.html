@@ -1820,7 +1820,7 @@ class Component extends DCLogic {
       v: { l: 'Ahorros', e: '🐷', col: '#8A6418', tint: '#F1D48E', lista: 'Lista de ahorros', nuevo: 'Anotar ahorro', ph: '¿Para qué? Ej: Fondo de emergencia',
         cats: [['Ahorro', '🐷'], ['Emergencias', '🆘'], ['Inversión', '📈'], ['Retiro', '🏦']],
         modes: [['ya', 'Ya tengo', 'Lo que ya tenías ahorrado. No toca tu Income.'], ['guarde', 'Guardé', 'Lo que apartas de tu Income para ahorrar. Sigue siendo tuyo.']] },
-      d: { l: 'Debt', e: '🌱', col: '#6B4A33', tint: '#D9BFA6', lista: 'Lista de deudas', nuevo: 'Anotar deuda', ph: '¿Cuál deuda? Ej: Visa',
+      d: { l: 'Deudas', e: '🌱', col: '#6B4A33', tint: '#D9BFA6', lista: 'Lista de deudas', nuevo: 'Anotar deuda', ph: '¿Cuál deuda? Ej: Visa',
         cats: [['Tarjeta', '💳'], ['Carro', '🚗'], ['Préstamo', '🎓'], ['Casa', '🏠'], ['Otros', '📦']],
         modes: [['debo', 'Debo', 'Lo que debes. No toca tu Income.'], ['pague', 'Pagué', 'Lo que pagaste. Se resta de tu Income y baja tu deuda.']] }
     };
@@ -1846,7 +1846,7 @@ class Component extends DCLogic {
     const pagoTot = sum(hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
     const faltaTot = Math.max(0, debeTot - pagoTot);
     const base = Math.max(inT, gT + vGu + dPa);
-    const segs = [['Income', Math.max(0, libre), FTY.i.tint, 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Debt', dPa, FTY.d.tint, 'pagado']];
+    const segs = [['Income', Math.max(0, libre), FTY.i.tint, 'disponible'], ['Gastos', gT, FTY.g.tint, ''], ['Ahorros', vGu, FTY.v.tint, 'guardado'], ['Deudas', dPa, FTY.d.tint, 'pagado']];
     let acc = 0; const stops = [];
     segs.forEach(([l, v, c]) => { if (!(base > 0) || !(v > 0)) return; const a = acc; acc += v / base * 100; stops.push(c + ' ' + a.toFixed(2) + '% ' + acc.toFixed(2) + '%'); });
     const pctOf = (v) => base > 0 ? Math.round(v / base * 100) + '%' : '0%';
@@ -1889,8 +1889,10 @@ class Component extends DCLogic {
     const cashT = ACCTS.filter((a) => a.tipo !== 'credito').reduce((x, a) => x + acctBal[a.id], 0);
     const credT = ACCTS.filter((a) => a.tipo === 'credito').reduce((x, a) => x + Math.max(0, acctBal[a.id]), 0);
     const savT = ACCTS.filter((a) => a.tipo === 'ahorro').reduce((x, a) => x + acctBal[a.id], 0);
-    // En Debt: cada tarjeta de crédito sale con lo que debe (café) y lo que ya se le pagó (verde).
+    // En Deudas: cada tarjeta de crédito sale con lo que debe (café) y lo que ya se le pagó (verde).
     const barEmoji = {};
+    // En Ahorros: cada cuenta de ahorros (savings) sale con lo que tiene hoy.
+    if (FT === 'v') ACCTS.filter((a) => a.tipo === 'ahorro').forEach((a) => { const k = a.name; byCat[k] = (byCat[k] || 0) + Math.max(0, acctBal[a.id]); barEmoji[k] = acctEm(a); });
     if (FT === 'd') {
       const cards = ACCTS.filter((a) => a.tipo === 'credito');
       const words = (n) => norm0(n).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit'].indexOf(w) < 0);
