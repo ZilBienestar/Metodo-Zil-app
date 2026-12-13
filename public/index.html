@@ -563,6 +563,8 @@ button{-webkit-tap-highlight-color:transparent}
               <div role="group" aria-label="Emoji de la cuenta" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px">
                 <sc-for list="{{ finAeEmojis }}" as="m" hint-placeholder-count="16"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" aria-label="{{ m.aria }}" style="{{ m.style }}">{{ m.em }}</button></sc-for>
               </div>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #6E5A4B">O cualquier emoji de tu teclado:
+                <input type="text" value="{{ finAeEmojiOwn }}" onChange="{{ finAeEmojiIn }}" aria-label="Escribe cualquier emoji" placeholder="😊" style="width: 64px; flex: 0 0 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 22px; text-align: center; padding: 6px; min-height: 44px; box-sizing: border-box; font-family: inherit"></label>
               <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ finAeSaldoL }}</span>
               <input type="text" inputmode="decimal" value="{{ finAeSaldo }}" onChange="{{ finAeSaldoIn }}" aria-label="{{ finAeSaldoL }}" placeholder="Ej: 350.75" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
               <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">Es tu punto de partida. Desde ahí la app suma y resta sola, y el saldo pasa al mes siguiente.</span>
@@ -2833,6 +2835,10 @@ class Component extends DCLogic {
         return L.map((em) => { const on = em === cur; return { em: em, on: on ? 'true' : 'false', aria: 'Usar ' + em,
           pick: () => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { emoji: em }) }),
           style: 'width: 44px; height: 44px; border-radius: 12px; font-size: 22px; padding: 0; display: flex; align-items: center; justify-content: center; font-family: inherit; ' + (on ? 'border: 3px solid #C9973B; background: #F6E7C4;' : 'border: 2px solid #E2D2BC; background: #FFFFFF;') }; }); })(),
+      finAeEmojiOwn: AE && AE.emoji && ['🏦', '🐷', '💳', '💰', '💵', '🏠', '🛒', '🚗', '👦', '🎓', '✈️', '💼', '🎁', '❤️', '⭐', '🌱'].indexOf(AE.emoji) < 0 ? AE.emoji : '',
+      finAeEmojiIn: (e) => { const raw = String(e.target.value || '').trim(); if (!raw) return;
+        let em = raw; try { if (window.Intl && Intl.Segmenter) { const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(raw)[Symbol.iterator]().next(); if (it.value) em = it.value.segment; } else em = Array.from(raw)[0]; } catch (x) { em = Array.from(raw)[0]; }
+        set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { emoji: em }) }); },
       finAeTipoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: e.target.value }) }),
       finAeSaldoL: AE && AE.tipo === 'credito' ? (AE.id ? '¿Cuánto debías al agregarla?' : '¿Cuánto debes hoy en esta tarjeta?') : (AE && AE.id ? '¿Cuánto tenías al agregarla?' : '¿Cuánto tienes hoy en esta cuenta?'),
       finAeSaldo: AE ? AE.inicial : '', finAeSaldoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { inicial: e.target.value }) }),
