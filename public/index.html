@@ -883,13 +883,14 @@ button{-webkit-tap-highlight-color:transparent}
           <div style="border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; color: #33241B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
             <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
             <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
-            <div style="display: flex; gap: 8px; align-items: center">
-              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Fecha</label>
-              <input type="date" value="{{ calFormDate }}" onChange="{{ calFormDateIn }}" aria-label="Fecha" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 10px; color: #33241B; font-family: inherit; box-sizing: border-box">
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center">
-              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Hora</span>
-              <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 12px; color: #33241B; display: flex; align-items: center; justify-content: space-between">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Fecha
+                <input type="date" value="{{ calFormDate }}" onChange="{{ calFormDateIn }}" aria-label="Fecha" style="width: 100%; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box">
+              </label>
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
+                <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="width: 100%; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; font-weight: 700; min-height: 44px; padding: 0 10px; color: #33241B; display: flex; align-items: center; justify-content: space-between; font-family: inherit; box-sizing: border-box">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+              </div>
             </div>
             <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; flex-direction: column; gap: 6px">
