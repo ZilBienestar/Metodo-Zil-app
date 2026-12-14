@@ -703,7 +703,7 @@
   function pd(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
   function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function occurs(e, ok, d) { var o = pd(ok); if (d < o) return false; if (+d === +o) return true; var r = e.rep || 'no';
-    if (r === 'hora' || r === 'dia') return true; if (r === 'semana') return d.getDay() === o.getDay();
+    if (r === 'hora' || r === 'dia') return true; if (r === 'semana') return d.getDay() === o.getDay(); if (r === 'dias') return (e.dias || []).indexOf(d.getDay()) >= 0;
     if (r === 'mes') return d.getDate() === o.getDate(); if (r === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; }
   function when(min) { return min === 0 ? 'Ahora' : min < 60 ? 'En ' + min + ' minutos' : min < 1440 ? 'En ' + (min / 60) + (min === 60 ? ' hora' : ' horas') : min < 10080 ? 'En ' + (min / 1440) + (min === 1440 ? ' día' : ' días') : 'En 1 semana'; }
   function check() {
