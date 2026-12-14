@@ -3458,12 +3458,12 @@ class Component extends DCLogic {
       const d = new Date(CD.getFullYear(), CD.getMonth(), n); const k = dk(d); const c = evOn(k).length; monthEv += c;
       const today = k === TODAY;
       const ord = dayOrder(k); const cols3 = evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).slice(0, 3);
-      calMonthCells.push({ blank: false, past: k < TODAY, n: n, dots: cols3.map((e) => 'width: 6px; height: 6px; border-radius: 50%; background: ' + ord[e.id][1] + (today ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '')),
+      calMonthCells.push({ blank: false, past: k < TODAY, n: n, dots: cols3.map((e) => 'width: 6px; height: 6px; border-radius: 50%; background: ' + ({ '#C0632A': '#E8A28A', '#A34A30': '#E8A28A' }[ord[e.id][1]] || ord[e.id][1]) + (today ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '')),
         aria: n + ' de ' + MESES[d.getMonth()] + (today ? ', hoy' : '') + (c ? ', ' + c + (c === 1 ? ' cosa' : ' cosas') : '') + '. Toca para ver el día',
         go: () => calSet({ calView: 'dia', calDate: k, calForm: null }),
         style: 'aspect-ratio: 1; min-height: 40px; box-sizing: border-box; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; font-size: 14px; font-weight: 700; '
           + (today ? 'border: 0; background: #EFBCA9; color: #4A3226;' : k < TODAY ? 'position: relative; ' + pastC(d) : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
-        dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#C0632A') });
+        dotStyle: 'width: 5px; height: 5px; border-radius: 50%; background: ' + (today ? '#FFFFFF' : '#E8A28A') });
     }
     const cf = s.calForm;
     const NP = (typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : 'none';
