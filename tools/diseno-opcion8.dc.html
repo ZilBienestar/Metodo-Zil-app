@@ -754,17 +754,17 @@ textarea,input{font-family:inherit}
             </div>
               <button type="button" onClick="{{ calWheelToggle }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #4A3226; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px">Listo</button>
             </sc-if>
-            <div style="display: flex; gap: 8px; align-items: center">
-              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Alerta</label>
-              <select onChange="{{ calFormAl }}" aria-label="Alerta" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
-                <sc-for list="{{ calAlerts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
-              </select>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center">
-              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">2ª alerta</label>
-              <select onChange="{{ calFormAl2 }}" aria-label="Segunda alerta" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
-                <sc-for list="{{ calAlerts2 }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
-              </select>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 1
+                <select onChange="{{ calFormAl }}" aria-label="Alerta 1" style="width: 100%; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 6px; color: #33241B; font-family: inherit">
+                  <sc-for list="{{ calAlerts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 2
+                <select onChange="{{ calFormAl2 }}" aria-label="Alerta 2" style="width: 100%; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 6px; color: #33241B; font-family: inherit">
+                  <sc-for list="{{ calAlerts2 }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
             </div>
             <div style="display: flex; gap: 8px; align-items: center">
               <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Repetir</label>
