@@ -773,6 +773,7 @@ textarea,input{font-family:inherit}
               </select>
             </div>
             <sc-if value="{{ calFormDiasOn }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; margin-bottom: -4px">Días de la semana</span>
               <div role="group" aria-label="Qué días" style="display: flex; gap: 5px">
                 <sc-for list="{{ calDiasBtns }}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{ d.go }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="{{ d.style }}">{{ d.l }}</button></sc-for>
               </div>
@@ -2633,11 +2634,11 @@ class Component extends DCLogic {
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
       calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
       calAlerts2: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[0] < 0 ? 'Ninguna' : o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
-      calFormRep: (e) => { const f = me.state.calForm; const v = e.target.value; const dias = v === 'dias' && !(f.dias || []).length ? [pd(f.date).getDay()] : (f.dias || []); set({ calForm: Object.assign({}, f, { rep: v, dias: dias }) }); },
-      calFormDiasOn: !!(cf && cf.rep === 'dias'),
+      calFormRep: (e) => { const f = me.state.calForm; const v = e.target.value; const dias = v === 'dias' ? ((f.dias || []).length ? f.dias : [pd(f.date).getDay()]) : []; set({ calForm: Object.assign({}, f, { rep: v, dias: dias }) }); },
+      calFormDiasOn: !!cf,
       calDiasBtns: [[1, 'L', 'Lunes'], [2, 'M', 'Martes'], [3, 'X', 'Miércoles'], [4, 'J', 'Jueves'], [5, 'V', 'Viernes'], [6, 'S', 'Sábado'], [0, 'D', 'Domingo']].map((d) => { const on = !!(cf && (cf.dias || []).indexOf(d[0]) >= 0);
         return { l: d[1], aria: d[2], on: on ? 'true' : 'false',
-          go: () => { const f = me.state.calForm; const L = (f.dias || []).filter((x) => x !== d[0]); if (!on) L.push(d[0]); set({ calForm: Object.assign({}, f, { dias: L }) }); },
+          go: () => { const f = me.state.calForm; const L = (f.dias || []).filter((x) => x !== d[0]); if (!on) L.push(d[0]); set({ calForm: Object.assign({}, f, { dias: L, rep: L.length ? 'dias' : (f.rep === 'dias' ? 'no' : f.rep) }) }); },
           style: 'flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 800; font-family: inherit; ' + (on ? 'border: 0; background: #4A3226; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;') }; }),
       calAlerts: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al === 'number' ? cf.al : -1) === o[0] ? 'selected' : false })),
       calReps: REP_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (cf.rep || 'no') === o[0] ? 'selected' : false })),
