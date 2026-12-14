@@ -57,6 +57,20 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 .dot{width:40px;height:40px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:19px;background:#FBEFD3;border:3px solid var(--mustard)}
 .step b{display:block;font-size:13px}
 .step span{font-size:12px;color:var(--soft)}
+.rel .item{border-left:5px solid var(--rose)} .rel .chip{background:var(--rose)}
+.add{display:block;width:100%;border:2px dashed var(--line);background:transparent;color:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;font:800 14px 'Nunito',sans-serif;cursor:pointer;position:relative;min-height:44px}
+.add::before{content:'';position:absolute;left:-20px;top:22px;width:18px;border-top:2.5px solid var(--line)}
+.item.mine{cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(74,52,40,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;padding:8px}
+.sheet.on{display:flex}
+.card{background:#FBF5EE;width:100%;max-width:520px;border-radius:24px;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto}
+.card h3{font-family:'Fraunces',serif;margin:0 0 4px;font-size:20px}
+.card label{font-size:13px;font-weight:800;color:var(--soft);display:flex;flex-direction:column;gap:4px}
+.card input{font:600 16px 'Nunito',sans-serif;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;min-height:44px}
+.row{display:flex;gap:8px;margin-top:6px}
+.row button{flex:1;min-height:48px;border-radius:999px;border:0;font:800 15px 'Nunito',sans-serif;cursor:pointer}
+.b-save{background:#4A3428;color:#fff} .b-cancel{background:#EDE2D4;color:var(--ink)} .b-del{background:transparent;color:#A34A30;border:2px solid #E2C3B8!important}
+.hint{font-size:12px;color:var(--soft);margin:-4px 0 0}
 </style>
 </head>
 <body>
@@ -67,7 +81,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 
   <div class="cols">
     <!-- SALUD -->
-    <div class="col salud">
+    <div class="col salud" data-area="salud">
       <div class="area"><div class="icon">🌿</div><div class="t">Salud</div><div class="s">cuerpo y energía</div></div>
       <div class="list">
         <div class="item"><span class="e">💪</span>Cuerpo lean y definido</div>
@@ -86,7 +100,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
     </div>
 
     <!-- PROFESIONAL -->
-    <div class="col prof">
+    <div class="col prof" data-area="prof">
       <div class="area"><div class="icon">💼</div><div class="t">Profesional</div><div class="s">trabajo y dinero</div></div>
       <div class="list">
         <div class="group">💰 Dinero</div>
@@ -117,15 +131,14 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
     </div>
 
     <!-- RELACIONES -->
-    <div class="col rel">
+    <div class="col rel" data-area="rel">
       <div class="area"><div class="icon">💛</div><div class="t">Relaciones</div><div class="s">familia y hogar</div></div>
       <div class="list">
-        <div class="item empty">＋ por llenar</div>
-      </div>
+              </div>
     </div>
 
     <!-- CRECIMIENTO -->
-    <div class="col crec">
+    <div class="col crec" data-area="crec">
       <div class="area"><div class="icon">🌻</div><div class="t">Crecimiento personal</div><div class="s">yo, mi paz y mi alegría</div></div>
       <div class="list">
         <div class="item"><span class="e">🧠</span>Aprender de todo un poquito
@@ -147,6 +160,16 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
     </div>
   </div>
 </div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><form class="card" id="form">
+  <div class="row" style="margin:0 0 4px"><button type="button" class="b-cancel" id="b-cancel">Cancelar</button><button type="submit" class="b-save">Guardar</button></div>
+  <h3 id="sh-t">Agregar a mi 2027</h3>
+  <label>¿Qué quieres lograr?<input id="f-t" required placeholder="Ej.: Viajar con mi hijo" autocomplete="off"></label>
+  <label>Emoji (opcional)<input id="f-e" placeholder="🌟" autocomplete="off" style="width:90px;text-align:center"></label>
+  <label>Detalle (opcional)<input id="f-s" placeholder="Ej.: Primero ahorrar para el boleto" autocomplete="off"></label>
+  <label>Etiquetas (opcional)<input id="f-c" placeholder="Ej.: $1,200, Marzo" autocomplete="off"></label>
+  <p class="hint">Separa las etiquetas con coma.</p>
+  <div class="row" id="del-row"><button type="button" class="b-del" id="b-del">Borrar</button></div>
+</form></div>
 <div class="zoom"><button id="out" aria-label="Alejar">−</button><button class="fit" id="fit">Ver todo</button><button id="in" aria-label="Acercar">+</button></div>
 <script>
 (function(){
@@ -161,7 +184,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   function fitScale(){return Math.min(1,wrap.clientWidth/el.offsetWidth,wrap.clientHeight/el.offsetHeight);}
   function zoomAt(ns,cx,cy){MIN=fitScale();ns=Math.min(MAX,Math.max(MIN,ns));x=cx-(cx-x)*ns/s;y=cy-(cy-y)*ns/s;s=ns;if(s<=MIN+1e-6){x=(wrap.clientWidth-el.offsetWidth*s)/2;}apply();}
   function fit(){var w=wrap.clientWidth;MIN=fitScale();s=MIN;x=(w-el.offsetWidth*s)/2;y=0;apply();}
-  wrap.addEventListener('pointerdown',function(e){wrap.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;});
+  wrap.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('button'))return;wrap.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;});
   wrap.addEventListener('pointermove',function(e){
     if(!pts.has(e.pointerId))return;
     var prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -183,6 +206,45 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   document.querySelectorAll('.zoom button').forEach(function(b){b.addEventListener('pointerdown',function(e){e.stopPropagation();});});
   window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);} fit();
+})();
+</script>
+<script>
+(function(){
+  // Lo que agregas a tu 2027 se guarda con el resto de tu app (y en este teléfono si la abres sola).
+  var KEY='mapa2027', LS='zil-mapa2027';
+  function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
+  function load(){ var h=host(); if(h) return Object.assign({salud:[],prof:[],rel:[],crec:[]}, h.state[KEY]||{});
+    try { return Object.assign({salud:[],prof:[],rel:[],crec:[]}, JSON.parse(localStorage.getItem(LS)||'{}')); } catch(e){ return {salud:[],prof:[],rel:[],crec:[]}; } }
+  function store(d){ var h=host(); if(h){ var p={}; p[KEY]=d; h.setState(p); } try { localStorage.setItem(LS, JSON.stringify(d)); } catch(e){} }
+  function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+  var data=load(), cur=null;
+  function render(){
+    document.querySelectorAll('[data-area]').forEach(function(col){
+      var a=col.getAttribute('data-area'), list=col.querySelector('.list');
+      list.querySelectorAll('.mine,.add').forEach(function(n){ n.remove(); });
+      (data[a]||[]).forEach(function(it,i){
+        var b=document.createElement('button'); b.type='button'; b.className='item mine'; b.style.cssText='display:block;width:100%;text-align:left;font-family:inherit;color:inherit;border-top:0;border-right:0;border-bottom:0';
+        b.setAttribute('aria-label', it.t+'. Toca para cambiarlo');
+        b.innerHTML=(it.e?'<span class="e">'+esc(it.e)+'</span>':'')+esc(it.t)+(it.s?'<div class="sub">'+esc(it.s)+'</div>':'')+((it.c||[]).length?'<div class="chips">'+it.c.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('')+'</div>':'');
+        b.onclick=function(){ open(a,i); }; list.appendChild(b);
+      });
+      var add=document.createElement('button'); add.type='button'; add.className='add'; add.textContent='＋ Agregar'; add.onclick=function(){ open(a,-1); }; list.appendChild(add);
+    });
+  }
+  var sheet=document.getElementById('sheet'), f={t:document.getElementById('f-t'),e:document.getElementById('f-e'),s:document.getElementById('f-s'),c:document.getElementById('f-c')};
+  var NAMES={salud:'Salud',prof:'Profesional',rel:'Relaciones',crec:'Crecimiento personal'};
+  function open(a,i){ cur={a:a,i:i}; var it=i>=0?data[a][i]:{t:'',e:'',s:'',c:[]};
+    document.getElementById('sh-t').textContent=(i>=0?'Cambiar en ':'Agregar a ')+NAMES[a];
+    f.t.value=it.t||''; f.e.value=it.e||''; f.s.value=it.s||''; f.c.value=(it.c||[]).join(', ');
+    document.getElementById('del-row').style.display=i>=0?'flex':'none'; sheet.classList.add('on'); setTimeout(function(){ f.t.focus(); },50); }
+  function close(){ sheet.classList.remove('on'); cur=null; }
+  document.getElementById('b-cancel').onclick=close;
+  sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
+  document.getElementById('form').onsubmit=function(e){ e.preventDefault(); if(!cur) return; var t=f.t.value.trim(); if(!t){ f.t.focus(); return; }
+    var it={t:t,e:Array.from(f.e.value.trim())[0]?f.e.value.trim().slice(0,8):'',s:f.s.value.trim(),c:f.c.value.split(/,(?!\d{3}\b)/).map(function(x){return x.trim();}).filter(Boolean)};
+    var L=(data[cur.a]||[]).slice(); if(cur.i>=0) L[cur.i]=it; else L.push(it); data=Object.assign({},data); data[cur.a]=L; store(data); close(); render(); };
+  document.getElementById('b-del').onclick=function(){ if(!cur||cur.i<0) return; var L=data[cur.a].slice(); L.splice(cur.i,1); data=Object.assign({},data); data[cur.a]=L; store(data); close(); render(); };
+  render();
 })();
 </script>
 </body>
