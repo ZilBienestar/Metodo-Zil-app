@@ -714,6 +714,12 @@ button{-webkit-tap-highlight-color:transparent}
               <sc-for list="{{ finAcctOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
             </select>
           </sc-if>
+          <sc-if value="{{ finCardAsk }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; font-weight: 700; color: #6E5A4B; margin-bottom: -4px">¿A qué tarjeta le pagaste?</span>
+            <select onChange="{{ finCardSelIn }}" aria-label="¿A qué tarjeta le pagaste?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+              <sc-for list="{{ finCardOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+            </select>
+          </sc-if>
           <sc-if value="{{ finCardTip }}" hint-placeholder-val="{{ false }}">
             <div role="note" style="border-radius: 16px; background: #FFF6E3; border: 2px solid #F1D48E; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">💳 {{ finCardTipT }}</span>
@@ -2809,7 +2815,7 @@ class Component extends DCLogic {
     const cardWords = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit', 'pago', 'pague'].indexOf(w) < 0);
     // ¿A qué tarjeta se le pagó? La que se escogió como cuenta, o la que se nombra en la descripción, o la única que haya.
     const isCardPay = (f) => f.tipo === 'g' && /tarjeta|card/i.test(f.cat || '');
-    const cardOfPay = (f) => { const own = CARDS0.find((a) => a.id === f.acct); if (own) return own; if (!/tarjeta|card/i.test(f.cat || '') && !/tarjeta|card/i.test(f.desc || '')) return null;
+    const cardOfPay = (f) => { if (f.card) { const k = CARDS0.find((a) => a.id === f.card); if (k) return k; } const own = CARDS0.find((a) => a.id === f.acct); if (own) return own; if (!/tarjeta|card/i.test(f.cat || '') && !/tarjeta|card/i.test(f.desc || '')) return null;
       const d = String(f.desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return CARDS0.find((a) => cardWords(a.name).some((w) => d.indexOf(w) >= 0)) || (CARDS0.length === 1 ? CARDS0[0] : null); };
     // Pagos a la tarjeta anotados en Deudas › Pagué desde el 15 dic 2026 (11:31): bajan la deuda. Los de antes se quedan como estaban.
     const PAY_CUT = Date.UTC(2026, 11, 15, 16, 31, 0);
@@ -2833,10 +2839,10 @@ class Component extends DCLogic {
     if (FT === 'd') {
       const cards = ACCTS.filter((a) => a.tipo === 'credito');
       const words = (n) => norm0(n).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit'].indexOf(w) < 0);
-      const pickCard = (f) => { const d = norm0(f.desc); return cards.find((a) => words(a.name).some((w) => d.indexOf(w) >= 0)) || (cards.length === 1 ? cards[0] : null); };
+      const pickCard = (f) => { if (f.card) { const k = cards.find((a) => a.id === f.card); if (k) return k; } const d = norm0(f.desc); return cards.find((a) => words(a.name).some((w) => d.indexOf(w) >= 0)) || (cards.length === 1 ? cards[0] : null); };
       cards.forEach((a) => { const k = a.name; byCat[k] = Math.max(0, acctBal[a.id]); paidCat[k] = 0; barEmoji[k] = '💳';
         FIN.forEach((f) => { if ((f.fecha || '') > finMK + '-31') return; if (f.tipo === 't' && f.to === a.id) paidCat[k] += f.monto; }); });
-      hasta.filter((f) => (f.tipo === 'd' && movOf(f) === 'pague' && /tarjeta|card/i.test(f.cat || '')) || isCardPay(f)).forEach((f) => { const c = pickCard(f); if (!c) return;
+      hasta.filter((f) => (f.tipo === 'd' && movOf(f) === 'pague' && (f.card || /tarjeta|card/i.test(f.cat || ''))) || isCardPay(f)).forEach((f) => { const c = pickCard(f); if (!c) return;
         paidCat[c.name] += f.monto; const ck = f.cat || 'Otros'; if (ck in paidCat) paidCat[ck] = Math.max(0, paidCat[ck] - f.monto); });
       Object.keys(byCat).forEach((k) => { if (!barEmoji[k] && !(byCat[k] > 0) && !(paidCat[k] > 0)) { delete byCat[k]; delete paidCat[k]; } });
     }
@@ -3074,6 +3080,9 @@ class Component extends DCLogic {
           del: () => { if (!window.confirm('¿Borrar esta transferencia de ' + money(t.monto) + '?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== t.id && x.tf !== t.id) }); } }; }),
       finAcctOpts: acctOpts(ACCTS.some((a) => a.id === s.finAcctSel) ? s.finAcctSel : '', 'Sin cuenta'),
       finAcctSelIn: (e) => set({ finAcctSel: e.target.value }),
+      finCardAsk: FT === 'd' && MODE === 'pague' && CARDS0.length > 0 && /tarjeta|card/i.test(FCAT || ''),
+      finCardOpts: CARDS0.map((a, i) => ({ v: a.id, l: '💳 ' + a.name, sel: CARDS0.some((x) => x.id === s.finCardSel) ? a.id === s.finCardSel : i === 0 })),
+      finCardSelIn: (e) => set({ finCardSel: e.target.value }),
 
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
@@ -3156,6 +3165,7 @@ class Component extends DCLogic {
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(st.inputs['in-fin-fecha'] || '') ? st.inputs['in-fin-fecha'] : (sameMonth ? dk(new Date()) : finMK + '-01');
         const item = { id: 'f' + Date.now().toString(36), pc: 1, tipo: t, monto: Math.round(n * 100) / 100, desc: String(st.inputs['in-fin-desc'] || '').trim() || FCAT || FTY[t].l, cat: FCAT || 'Otros', fecha: fecha };
         if (MODE) item.mov = MODE;
+        if (t === 'd' && MODE === 'pague' && CARDS0.length && /tarjeta|card/i.test(FCAT || '')) item.card = CARDS0.some((x) => x.id === st.finCardSel) ? st.finCardSel : CARDS0[0].id;
         if ((st.finAccts || []).some((a) => a.id === st.finAcctSel)) item.acct = st.finAcctSel;
         const I = Object.assign({}, st.inputs); I['in-fin-monto'] = ''; I['in-fin-desc'] = ''; I['in-fin-fecha'] = '';
         set({ fin: [item].concat(st.fin || []), inputs: I, finErr: false, finCat: '' }); },
