@@ -578,12 +578,27 @@ textarea,input{font-family:inherit}
           <sc-if value="{{ finDelOpen }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 16px; background: #FDF0EC; border: 2px solid #EFBCA9; padding: 12px; display: flex; flex-direction: column; gap: 8px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Eliminar categorías</span>
-              <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Toca la X para quitarla. Lo que ya anotaste no se borra.</span>
+              <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Toca el nombre para cambiar la palabra o el emoji. Toca la X para quitarla. Lo que ya anotaste no se borra.</span>
               <sc-for list="{{ finDelList }}" as="c" hint-placeholder-count="4">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 4px 4px 4px 12px">
-                  <span style="font-size: 15px; font-weight: 700; color: #33241B">{{ c.l }}</span>
-                  <button type="button" onClick="{{ c.del }}" aria-label="{{ c.aria }}" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: #F6D3C8; color: #A34A30; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center">✕</button>
+                <sc-if value="{{ c.notEd }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 4px 4px 4px 4px">
+                  <button type="button" onClick="{{ c.edit }}" aria-label="{{ c.edAria }}" style="flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: transparent; font-size: 15px; font-weight: 700; color: #33241B; min-height: 40px; padding: 0 8px; font-family: inherit; display: flex; align-items: center; gap: 8px"><span>{{ c.l }}</span><span aria-hidden="true" style="font-size: 13px; color: #A08A78">✏️</span></button>
+                  <button type="button" onClick="{{ c.del }}" aria-label="{{ c.aria }}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #F6D3C8; color: #A34A30; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center">✕</button>
                 </div>
+                </sc-if>
+                <sc-if value="{{ c.ed }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 10px; border: 2px solid #F1D48E">
+                  <div style="display: flex; gap: 8px">
+                    <input type="text" value="{{ c.edE }}" onChange="{{ c.edEIn }}" aria-label="Emoji de la categoría" style="width: 56px; flex: 0 0 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 22px; text-align: center; padding: 4px; min-height: 44px; box-sizing: border-box; font-family: inherit">
+                    <input type="text" value="{{ c.edN }}" onChange="{{ c.edNIn }}" aria-label="Nombre de la categoría" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 0 12px; min-height: 44px; box-sizing: border-box; color: #33241B; font-family: inherit">
+                  </div>
+                  <sc-if value="{{ c.edErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ c.edErr }}</span></sc-if>
+                  <div style="display: flex; gap: 8px; justify-content: flex-end">
+                    <button type="button" onClick="{{ c.edCancel }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #33241B; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 16px; font-family: inherit">Cancelar</button>
+                    <button type="button" onClick="{{ c.edSave }}" style="border: 0; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-weight: 800; font-size: 15px; min-height: 44px; padding: 0 18px; font-family: inherit">Guardar</button>
+                  </div>
+                </div>
+                </sc-if>
               </sc-for>
               <button type="button" onClick="{{ finDelClose }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; align-self: flex-end">Listo</button>
             </div>
@@ -1858,7 +1873,7 @@ class Component extends DCLogic {
     const PAID = '#CFE6B8';
     const CUST = s.finCustom || {};
     const HID = s.finHidden || {};
-    const allCats = (t) => FTY[t].cats.concat((CUST[t] || []).filter((c) => !FTY[t].cats.some((x) => x[0] === c[0])));
+    const allCats = (t) => FTY[t].cats.map((c) => (CUST[t] || []).find((x) => x[0] === c[0]) || c).concat((CUST[t] || []).filter((c) => !FTY[t].cats.some((x) => x[0] === c[0])));
     const catsOf = (t) => allCats(t).filter((c) => (HID[t] || []).indexOf(c[0]) < 0);
     const catEmoji = (t, c) => { const f = allCats(t).find((x) => x[0] === c); return f ? f[1] : (c === 'Ahorro' ? '🐷' : c === 'Deudas' ? '💳' : '📦'); };
     const movOf = (f) => f.tipo === 'v' ? (f.mov === 'guarde' ? 'guarde' : 'ya') : f.tipo === 'd' ? (f.mov === 'debo' ? 'debo' : 'pague') : '';
@@ -2243,11 +2258,24 @@ class Component extends DCLogic {
       finCatOpts: [{ v: '', l: 'Categoría…', sel: !FCAT }].concat(CATS.map(([c, e]) => ({ v: c, l: e + ' ' + c, sel: c === FCAT }))).concat([{ v: '__add', l: '+ Agregar categoría', sel: false }, { v: '__del', l: '✕ Eliminar categorías', sel: false }]),
       finCatSel: (e) => { const v = e.target.value; if (v === '__add') { const I = Object.assign({}, me.state.inputs); I['in-fin-emoji'] = ''; I['in-fin-cat'] = ''; set({ finAddOpen: true, finDelOpen: false, finAddErr: false, inputs: I }); } else if (v === '__del') set({ finDelOpen: true, finAddOpen: false }); else set({ finCat: v }); },
       finDelOpen: !!s.finDelOpen, finDelClose: () => set({ finDelOpen: false }),
-      finDelList: CATS.filter((c) => c[0] !== 'Otros').map(([c, e]) => ({ l: e + ' ' + c, aria: 'Eliminar ' + c,
+      finDelList: CATS.filter((c) => c[0] !== 'Otros').map(([c, e]) => { const CE = s.finCatEd && s.finCatEd.t === FT && s.finCatEd.old === c ? s.finCatEd : null; const updCE = (k) => (ev) => { const o = Object.assign({}, me.state.finCatEd); o[k] = ev.target.value; o.err = false; set({ finCatEd: o }); }; return { l: e + ' ' + c, aria: 'Eliminar ' + c,
+        edAria: 'Cambiar ' + c, ed: !!CE, notEd: !CE, edE: CE ? CE.e : '', edN: CE ? CE.n : '', edErr: CE ? CE.err || false : false,
+        edit: () => set({ finCatEd: { t: FT, old: c, n: c, e: e, err: false } }), edEIn: updCE('e'), edNIn: updCE('n'), edCancel: () => set({ finCatEd: null }),
+        edSave: () => { const st = me.state; const ce = st.finCatEd; const raw = String(ce.n || '').trim(); if (!raw) { set({ finCatEd: Object.assign({}, ce, { err: 'Escribe el nombre' }) }); return; }
+          const nn = raw.charAt(0).toUpperCase() + raw.slice(1); let em = String(ce.e || '').trim() || e;
+          try { if (window.Intl && Intl.Segmenter) { const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(em)[Symbol.iterator]().next(); if (it.value) em = it.value.segment; } else em = Array.from(em)[0]; } catch (x) { em = Array.from(em)[0]; }
+          if (nn.toLowerCase() !== c.toLowerCase() && catsOf(FT).some((x) => x[0].toLowerCase() === nn.toLowerCase())) { set({ finCatEd: Object.assign({}, ce, { err: 'Ya tienes esa categoría' }) }); return; }
+          const Cu = Object.assign({}, st.finCustom || {}); const H = Object.assign({}, st.finHidden || {});
+          let L = (Cu[FT] || []).filter((x) => x[0] !== c && x[0] !== nn);
+          if (nn !== c && FTY[FT].cats.some((x) => x[0] === c)) H[FT] = (H[FT] || []).filter((x) => x !== c).concat([c]);
+          H[FT] = (H[FT] || []).filter((x) => x !== nn);
+          L = L.concat([[nn, em]]); Cu[FT] = L;
+          const fin = nn !== c ? (st.fin || []).map((f) => (f.tipo === FT && (f.cat || 'Otros') === c ? Object.assign({}, f, { cat: nn }) : f)) : st.fin;
+          set({ finCustom: Cu, finHidden: H, fin: fin, finCatEd: null, finCat: st.finCat === c ? nn : st.finCat }); },
         del: () => { if (!window.confirm('¿Eliminar la categoría "' + c + '"? Lo que ya anotaste no se borra.')) return; const st = me.state;
           const Cu = Object.assign({}, st.finCustom || {}); Cu[FT] = (Cu[FT] || []).filter((x) => x[0] !== c);
           const H = Object.assign({}, st.finHidden || {}); if (FTY[FT].cats.some((x) => x[0] === c)) H[FT] = (H[FT] || []).concat([c]);
-          set({ finCustom: Cu, finHidden: H, finCat: st.finCat === c ? '' : st.finCat }); } })),
+          set({ finCustom: Cu, finHidden: H, finCat: st.finCat === c ? '' : st.finCat }); } }; }),
       finFecha: s.inputs['in-fin-fecha'] || defFecha, finFechaIn: setIn('in-fin-fecha'),
       finAddOpen: !!s.finAddOpen, finAddOpenA: s.finAddOpen ? 'true' : 'false',
       finAddToggle: () => { const I = Object.assign({}, me.state.inputs); I['in-fin-emoji'] = ''; I['in-fin-cat'] = ''; set({ finAddOpen: !me.state.finAddOpen, finAddErr: false, inputs: I }); },
