@@ -560,6 +560,15 @@ textarea,input{font-family:inherit}
               <sc-for list="{{ finAcctOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
             </select>
           </sc-if>
+          <sc-if value="{{ finCardTip }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="border-radius: 16px; background: #FFF6E3; border: 2px solid #F1D48E; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 15px; font-weight: 800; color: #24170F">💳 {{ finCardTipT }}</span>
+              <span style="font-size: 14px; color: #5B4739; line-height: 1.45">{{ finCardTipD }}</span>
+              <sc-if value="{{ finCardTipGo }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ finCardTipGo }}" style="align-self: flex-start; border: 0; border-radius: 999px; background: #4F7A2E; color: #FFFFFF; font-weight: 800; font-size: 14px; min-height: 42px; padding: 0 16px; font-family: inherit">Anotarlo en Deudas › Pagué</button>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ finDelOpen }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 16px; background: #FDF0EC; border: 2px solid #EFBCA9; padding: 12px; display: flex; flex-direction: column; gap: 8px">
               <span style="font-size: 15px; font-weight: 800; color: #24170F">Eliminar categorías</span>
@@ -1903,12 +1912,13 @@ class Component extends DCLogic {
     const CARDS0 = (s.finAccts || []).filter((a) => a.tipo === 'credito');
     const cardWords = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit', 'pago', 'pague'].indexOf(w) < 0);
     // ¿A qué tarjeta se le pagó? La que se escogió como cuenta, o la que se nombra en la descripción, o la única que haya.
+    const isCardPay = (f) => f.tipo === 'g' && /tarjeta|card/i.test(f.cat || '');
     const cardOfPay = (f) => { const own = CARDS0.find((a) => a.id === f.acct); if (own) return own; if (!/tarjeta|card/i.test(f.cat || '') && !/tarjeta|card/i.test(f.desc || '')) return null;
       const d = String(f.desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return CARDS0.find((a) => cardWords(a.name).some((w) => d.indexOf(w) >= 0)) || (CARDS0.length === 1 ? CARDS0[0] : null); };
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
       FIN.forEach((f) => { const fk = f.fecha || ''; if (fk < desde || fk > hastaK) return; let d = 0;
         if (f.tipo === 't') { if (f.from === a.id) d -= f.monto; if (f.to === a.id) d += f.monto; }
-        else if (cr && f.tipo === 'd' && movOf(f) === 'pague') { const c = cardOfPay(f); if (c && c.id === a.id) d += f.monto; }
+        else if (cr && ((f.tipo === 'd' && movOf(f) === 'pague') || isCardPay(f))) { const c = cardOfPay(f); if (c && c.id === a.id) d += f.monto; }
         else if (f.acct === a.id) { if (f.tipo === 'i') d += f.monto; else if (takesIncome(f)) d -= f.monto; }
         b += cr ? -d : d; });
       return Math.round(b * 100) / 100; };
@@ -1927,7 +1937,7 @@ class Component extends DCLogic {
       const pickCard = (f) => { const d = norm0(f.desc); return cards.find((a) => words(a.name).some((w) => d.indexOf(w) >= 0)) || (cards.length === 1 ? cards[0] : null); };
       cards.forEach((a) => { const k = a.name; byCat[k] = Math.max(0, acctBal[a.id]); paidCat[k] = 0; barEmoji[k] = '💳';
         FIN.forEach((f) => { if ((f.fecha || '') > finMK + '-31') return; if (f.tipo === 't' && f.to === a.id) paidCat[k] += f.monto; }); });
-      hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague' && /tarjeta|card/i.test(f.cat || '')).forEach((f) => { const c = pickCard(f); if (!c) return;
+      hasta.filter((f) => (f.tipo === 'd' && movOf(f) === 'pague' && /tarjeta|card/i.test(f.cat || '')) || isCardPay(f)).forEach((f) => { const c = pickCard(f); if (!c) return;
         paidCat[c.name] += f.monto; const ck = f.cat || 'Otros'; if (ck in paidCat) paidCat[ck] = Math.max(0, paidCat[ck] - f.monto); });
       Object.keys(byCat).forEach((k) => { if (!barEmoji[k] && !(byCat[k] > 0) && !(paidCat[k] > 0)) { delete byCat[k]; delete paidCat[k]; } });
     }
@@ -2199,6 +2209,19 @@ class Component extends DCLogic {
       finModes: (TY.modes || []).map((m) => ({ l: m[1], on: m[0] === MODE ? 'true' : 'false', go: () => { const o = Object.assign({}, me.state.finMode || {}); o[FT] = m[0]; set({ finMode: o, finErr: false }); },
         style: 'border: 0; border-radius: 999px; min-height: 44px; font-size: 15px; font-weight: 800; font-family: inherit; ' + (m[0] === MODE ? 'background: ' + (m[0] === 'pague' ? PAID : TY.tint) + '; color: #24170F;' : 'background: transparent; color: #6E5A4B;') })),
       finModeHelp: TY.modes ? TY.modes.find((m) => m[0] === MODE)[2] : '',
+      ...(() => {
+        // Aviso en Gastos: pagarle a la tarjeta va en Deudas › Pagué; comprar con la tarjeta sube la deuda.
+        if (FT !== 'g') return { finCardTip: false };
+        const selCard = ACCTS.find((a) => a.id === s.finAcctSel && a.tipo === 'credito');
+        const dsc = String(s.inputs['in-fin-desc'] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const pagoTxt = /pag(o|ue|uè)\b.*(tarjeta|card|credito)|(tarjeta|card).*pag(o|ue)/.test(dsc);
+        const catCard = /tarjeta|card|credito/i.test(FCAT || '');
+        const go = () => { const fm = Object.assign({}, me.state.finMode || {}); fm.d = 'pague'; set({ finTipo: 'd', finMode: fm, finCat: 'Tarjeta', finAddOpen: false, finDelOpen: false, finErr: false }); };
+        if (catCard) return { finCardTip: true, finCardTipT: 'Pago a tu tarjeta', finCardTipD: 'Con la categoría ' + FCAT + ' esto cuenta como pago a tu tarjeta: se resta de tu dinero y tu deuda de la tarjeta baja.', finCardTipGo: false };
+        if (pagoTxt) return { finCardTip: true, finCardTipT: '¿Le pagaste a tu tarjeta?', finCardTipD: 'Escoge la categoría Tarjeta para que tu deuda baje. Si no, aquí cuenta como una compra.', finCardTipGo: false };
+        if (selCard) return { finCardTip: true, finCardTipT: 'Compra con ' + selCard.name, finCardTipD: 'Si escoges la tarjeta como cuenta, cuenta como una compra y tu deuda sube. Si le pagaste a la tarjeta, escoge la categoría Tarjeta.', finCardTipGo: false };
+        return { finCardTip: false };
+      })(),
       finMonto: s.inputs['in-fin-monto'] || '', finMontoIn: setIn('in-fin-monto'),
       finDesc: s.inputs['in-fin-desc'] || '', finDescIn: setIn('in-fin-desc'),
       finCatOpts: [{ v: '', l: 'Categoría…', sel: !FCAT }].concat(CATS.map(([c, e]) => ({ v: c, l: e + ' ' + c, sel: c === FCAT }))).concat([{ v: '__add', l: '+ Agregar categoría', sel: false }, { v: '__del', l: '✕ Eliminar categorías', sel: false }]),
