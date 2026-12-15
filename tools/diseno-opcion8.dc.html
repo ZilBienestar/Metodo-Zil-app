@@ -1854,7 +1854,9 @@ class Component extends DCLogic {
     const inT = sum(finMes.filter((f) => f.tipo === 'i'));
     const gT = sum(finMes.filter((f) => f.tipo === 'g'));
     const vGu = sum(finMes.filter((f) => f.tipo === 'v' && movOf(f) === 'guarde'));
-    const dPa = sum(finMes.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
+    const isCardId = (id) => (s.finAccts || []).some((a) => a.id === id && a.tipo === 'credito');
+    const trCard = sum(finMes.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)));
+    const dPa = sum(finMes.filter((f) => f.tipo === 'd' && movOf(f) === 'pague')) + trCard;
     const libre = inT - gT - vGu - dPa;
     const ahorroTot = sum(hasta.filter((f) => f.tipo === 'v'));
     const debeTot = sum(hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'debo'));
@@ -1898,9 +1900,15 @@ class Component extends DCLogic {
     const ATIP = { banco: ['🏦', 'Banco'], ahorro: ['🐷', 'Ahorros'], credito: ['💳', 'Tarjeta de crédito'] };
     const acctEm = (a) => a.emoji || ATIP[a.tipo][0];
     const acctName = (id) => { const a = ACCTS.find((x) => x.id === id); return a ? a.name : ''; };
+    const CARDS0 = (s.finAccts || []).filter((a) => a.tipo === 'credito');
+    const cardWords = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && ['tarjeta', 'card', 'credito', 'credit', 'pago', 'pague'].indexOf(w) < 0);
+    // ¿A qué tarjeta se le pagó? La que se escogió como cuenta, o la que se nombra en la descripción, o la única que haya.
+    const cardOfPay = (f) => { const own = CARDS0.find((a) => a.id === f.acct); if (own) return own; if (!/tarjeta|card/i.test(f.cat || '') && !/tarjeta|card/i.test(f.desc || '')) return null;
+      const d = String(f.desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return CARDS0.find((a) => cardWords(a.name).some((w) => d.indexOf(w) >= 0)) || (CARDS0.length === 1 ? CARDS0[0] : null); };
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
       FIN.forEach((f) => { const fk = f.fecha || ''; if (fk < desde || fk > hastaK) return; let d = 0;
         if (f.tipo === 't') { if (f.from === a.id) d -= f.monto; if (f.to === a.id) d += f.monto; }
+        else if (cr && f.tipo === 'd' && movOf(f) === 'pague') { const c = cardOfPay(f); if (c && c.id === a.id) d += f.monto; }
         else if (f.acct === a.id) { if (f.tipo === 'i') d += f.monto; else if (takesIncome(f)) d -= f.monto; }
         b += cr ? -d : d; });
       return Math.round(b * 100) / 100; };
