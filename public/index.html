@@ -570,7 +570,7 @@ button{-webkit-tap-highlight-color:transparent}
                 <input type="text" value="{{ finAeEmojiOwn }}" onChange="{{ finAeEmojiIn }}" aria-label="Escribe cualquier emoji" placeholder="😊" style="width: 64px; flex: 0 0 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 22px; text-align: center; padding: 6px; min-height: 44px; box-sizing: border-box; font-family: inherit"></label>
               <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ finAeSaldoL }}</span>
               <input type="text" inputmode="decimal" value="{{ finAeSaldo }}" onChange="{{ finAeSaldoIn }}" aria-label="{{ finAeSaldoL }}" placeholder="Ej: 350.75" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
-              <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">Es tu punto de partida. Desde ahí la app suma y resta sola, y el saldo pasa al mes siguiente.</span>
+              <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">{{ finAeDesde }}</span>
               <sc-if value="{{ finAeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ finAeErr }}</span></sc-if>
               <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
                 <sc-if value="{{ finAeCanDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finAeDel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 15px; min-height: 48px; padding: 0 18px; font-family: inherit; color: #A34A30; margin-right: auto">Eliminar</button></sc-if>
@@ -2909,7 +2909,7 @@ class Component extends DCLogic {
         return { id: a.id, e: acctEm(a), name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
           aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
-          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, emoji: a.emoji || '', inicial: String(a.inicial || 0) }, finAeErr: false }),
+          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
           style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
@@ -2926,7 +2926,8 @@ class Component extends DCLogic {
         let em = raw; try { if (window.Intl && Intl.Segmenter) { const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(raw)[Symbol.iterator]().next(); if (it.value) em = it.value.segment; } else em = Array.from(raw)[0]; } catch (x) { em = Array.from(raw)[0]; }
         set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { emoji: em }) }); },
       finAeTipoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: e.target.value }) }),
-      finAeSaldoL: AE && AE.tipo === 'credito' ? (AE.id ? '¿Cuánto debías al agregarla?' : '¿Cuánto debes hoy en esta tarjeta?') : (AE && AE.id ? '¿Cuánto tenías al agregarla?' : '¿Cuánto tienes hoy en esta cuenta?'),
+      finAeSaldoL: AE && AE.tipo === 'credito' ? '¿Cuánto debes hoy en esta tarjeta?' : '¿Cuánto tienes hoy en esta cuenta?',
+      finAeDesde: (() => { const a = AE && AE.id && (s.finAccts || []).find((x) => x.id === AE.id); if (!a || !a.desde) return 'Escribe lo de hoy, con todo lo de hoy ya incluido. Desde mañana la app suma y resta sola.'; const p = a.desde.split('-'); return 'Hoy cuenta lo que anotaste desde el ' + (+p[2]) + ' de ' + MESES[+p[1] - 1] + ' de ' + p[0] + '. Si este número no es lo que de verdad debes o tienes, cámbialo: la app lo toma como punto de partida desde mañana.'; })(),
       finAeSaldo: AE ? AE.inicial : '', finAeSaldoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { inicial: e.target.value }) }),
       finAeErr: s.finAeErr || false, finAeCanDel: !!(AE && AE.id),
       finAeCancel: () => set({ finAcctEdit: null, finAeErr: false }),
@@ -2934,8 +2935,9 @@ class Component extends DCLogic {
         if (!name) { set({ finAeErr: 'Escribe el nombre, por ejemplo Chime Checking' }); return; }
         if (isNaN(n)) { set({ finAeErr: 'Escribe el saldo con números, por ejemplo 350.75' }); return; }
         const L = (me.state.finAccts || []).slice();
-        if (e.id) { const k = L.findIndex((x) => x.id === e.id); if (k >= 0) L[k] = Object.assign({}, L[k], { name: name, tipo: e.tipo, emoji: e.emoji || '', inicial: Math.round(n * 100) / 100 }); }
-        else L.push({ id: 'a' + Date.now().toString(36), name: name, tipo: e.tipo, emoji: e.emoji || '', inicial: Math.round(n * 100) / 100, desde: dk(new Date()) });
+        const tom = new Date(); tom.setDate(tom.getDate() + 1); const nr = Math.round(n * 100) / 100;
+        if (e.id) { const k = L.findIndex((x) => x.id === e.id); if (k >= 0) L[k] = Object.assign({}, L[k], { name: name, tipo: e.tipo, emoji: e.emoji || '' }, Math.abs(nr - (+e.bal0 || 0)) >= 0.005 ? { inicial: nr, desde: dk(tom) } : {}); }
+        else L.push({ id: 'a' + Date.now().toString(36), name: name, tipo: e.tipo, emoji: e.emoji || '', inicial: nr, desde: dk(tom) });
         set({ finAccts: L, finAcctEdit: null, finAeErr: false }); },
       finAeDel: () => { const e = me.state.finAcctEdit; if (!window.confirm('¿Eliminar la cuenta "' + e.name + '"? Lo que anotaste se queda, pero ya no se suma a ninguna cuenta.')) return;
         set({ finAccts: (me.state.finAccts || []).filter((x) => x.id !== e.id), finAcctEdit: null }); },
