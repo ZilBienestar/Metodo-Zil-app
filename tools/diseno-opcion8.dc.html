@@ -1915,9 +1915,13 @@ class Component extends DCLogic {
     const isCardPay = (f) => f.tipo === 'g' && /tarjeta|card/i.test(f.cat || '');
     const cardOfPay = (f) => { const own = CARDS0.find((a) => a.id === f.acct); if (own) return own; if (!/tarjeta|card/i.test(f.cat || '') && !/tarjeta|card/i.test(f.desc || '')) return null;
       const d = String(f.desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return CARDS0.find((a) => cardWords(a.name).some((w) => d.indexOf(w) >= 0)) || (CARDS0.length === 1 ? CARDS0[0] : null); };
+    // Pagos a la tarjeta anotados en Deudas › Pagué desde el 15 dic 2026 (11:31): bajan la deuda. Los de antes se quedan como estaban.
+    const PAY_CUT = Date.UTC(2026, 11, 15, 16, 31, 0);
+    const newPay = (f) => { if (f.pc) return true; const id = String(f.id || ''); const t = id.charAt(0) === 'f' ? parseInt(id.slice(1), 36) : id.slice(0, 2) === 'ia' ? parseInt(id.slice(2, -1), 36) : 0; return t >= PAY_CUT && t < 4102444800000; };
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
       FIN.forEach((f) => { const fk = f.fecha || ''; if (fk < desde || fk > hastaK) return; let d = 0;
         if (f.tipo === 't') { if (f.from === a.id) d -= f.monto; if (f.to === a.id) d += f.monto; }
+        else if (cr && f.tipo === 'd' && movOf(f) === 'pague' && newPay(f)) { const c = cardOfPay(f); if (c && c.id === a.id) d += f.monto; }
         else if (f.acct === a.id) { if (f.tipo === 'i') d += f.monto; else if (takesIncome(f)) d -= f.monto; }
         b += cr ? -d : d; });
       return Math.round(b * 100) / 100; };
@@ -2254,7 +2258,7 @@ class Component extends DCLogic {
         if (!(n > 0)) { set({ finErr: 'Escribe cuánto fue, por ejemplo 25.50' }); return; }
         const t = FT; const sameMonth = (st.finOff || 0) === 0;
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(st.inputs['in-fin-fecha'] || '') ? st.inputs['in-fin-fecha'] : (sameMonth ? dk(new Date()) : finMK + '-01');
-        const item = { id: 'f' + Date.now().toString(36), tipo: t, monto: Math.round(n * 100) / 100, desc: String(st.inputs['in-fin-desc'] || '').trim() || FCAT || FTY[t].l, cat: FCAT || 'Otros', fecha: fecha };
+        const item = { id: 'f' + Date.now().toString(36), pc: 1, tipo: t, monto: Math.round(n * 100) / 100, desc: String(st.inputs['in-fin-desc'] || '').trim() || FCAT || FTY[t].l, cat: FCAT || 'Otros', fecha: fecha };
         if (MODE) item.mov = MODE;
         if ((st.finAccts || []).some((a) => a.id === st.finAcctSel)) item.acct = st.finAcctSel;
         const I = Object.assign({}, st.inputs); I['in-fin-monto'] = ''; I['in-fin-desc'] = ''; I['in-fin-fecha'] = '';
@@ -2713,7 +2717,7 @@ class Component extends DCLogic {
         fins.forEach((f, k) => { const tm = iaTipo[f.tipo]; const v = Math.round(Number(f.monto) * 100) / 100; if (!tm || !(v > 0)) return;
           const t = tm[0]; const cs = catsOf(t); const cn = iaNorm(f.categoria); const cat = (cs.find((c) => iaNorm(c[0]) === cn) || cs.find((c) => cn && (iaNorm(c[0]).indexOf(cn) >= 0 || cn.indexOf(iaNorm(c[0])) >= 0)) || ['Otros'])[0];
           const an = iaNorm(f.cuenta); const a = an ? (accts.find((x) => iaNorm(x.name) === an) || accts.find((x) => iaNorm(x.name).indexOf(an) >= 0 || an.indexOf(iaNorm(x.name)) >= 0)) : null;
-          const item = { id: 'ia' + Date.now().toString(36) + k, tipo: t, monto: v, desc: String(f.descripcion || cat).slice(0, 60), cat: cat, fecha: iaFecha(f.fecha) };
+          const item = { id: 'ia' + Date.now().toString(36) + k, pc: 1, tipo: t, monto: v, desc: String(f.descripcion || cat).slice(0, 60), cat: cat, fecha: iaFecha(f.fecha) };
           if (tm[1]) item.mov = tm[1]; if (a) item.acct = a.id;
           fin.unshift(item);
           items.push(FTY[t].e + ' ' + (t === 'v' ? 'Ahorro' : t === 'd' ? (tm[1] === 'pague' ? 'Pago de deuda' : 'Deuda') : t === 'i' ? 'Income' : 'Gasto') + ' ' + money(v) + ' · ' + item.desc + (a ? ' (' + a.name + ')' : '') + ' · ' + iaFechaTxt(item.fecha)); });
