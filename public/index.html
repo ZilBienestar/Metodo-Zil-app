@@ -2814,7 +2814,6 @@ class Component extends DCLogic {
     const balOf = (a, hastaK) => { const desde = a.desde || '0000'; let b = +a.inicial || 0; const cr = a.tipo === 'credito';
       FIN.forEach((f) => { const fk = f.fecha || ''; if (fk < desde || fk > hastaK) return; let d = 0;
         if (f.tipo === 't') { if (f.from === a.id) d -= f.monto; if (f.to === a.id) d += f.monto; }
-        else if (cr && ((f.tipo === 'd' && movOf(f) === 'pague') || isCardPay(f))) { const c = cardOfPay(f); if (c && c.id === a.id) d += f.monto; }
         else if (f.acct === a.id) { if (f.tipo === 'i') d += f.monto; else if (takesIncome(f)) d -= f.monto; }
         b += cr ? -d : d; });
       return Math.round(b * 100) / 100; };
@@ -3115,9 +3114,9 @@ class Component extends DCLogic {
         const pagoTxt = /pag(o|ue|uè)\b.*(tarjeta|card|credito)|(tarjeta|card).*pag(o|ue)/.test(dsc);
         const catCard = /tarjeta|card|credito/i.test(FCAT || '');
         const go = () => { const fm = Object.assign({}, me.state.finMode || {}); fm.d = 'pague'; set({ finTipo: 'd', finMode: fm, finCat: 'Tarjeta', finAddOpen: false, finDelOpen: false, finErr: false }); };
-        if (catCard) return { finCardTip: true, finCardTipT: 'Pago a tu tarjeta', finCardTipD: 'Con la categoría ' + FCAT + ' esto cuenta como pago a tu tarjeta: se resta de tu dinero y tu deuda de la tarjeta baja.', finCardTipGo: false };
-        if (pagoTxt) return { finCardTip: true, finCardTipT: '¿Le pagaste a tu tarjeta?', finCardTipD: 'Escoge la categoría Tarjeta para que tu deuda baje. Si no, aquí cuenta como una compra.', finCardTipGo: false };
-        if (selCard) return { finCardTip: true, finCardTipT: 'Compra con ' + selCard.name, finCardTipD: 'Si escoges la tarjeta como cuenta, cuenta como una compra y tu deuda sube. Si le pagaste a la tarjeta, escoge la categoría Tarjeta.', finCardTipGo: false };
+        if (false) return { finCardTip: true, finCardTipT: 'Pago a tu tarjeta', finCardTipD: 'Con la categoría ' + FCAT + ' esto cuenta como pago a tu tarjeta: se resta de tu dinero y tu deuda de la tarjeta baja.', finCardTipGo: false };
+        if (false) return { finCardTip: true, finCardTipT: '¿Le pagaste a tu tarjeta?', finCardTipD: 'Escoge la categoría Tarjeta para que tu deuda baje. Si no, aquí cuenta como una compra.', finCardTipGo: false };
+        if (selCard) return { finCardTip: true, finCardTipT: 'Compra con ' + selCard.name, finCardTipD: 'Si escoges la tarjeta como cuenta, cuenta como una compra y tu deuda sube.', finCardTipGo: false };
         return { finCardTip: false };
       })(),
       finMonto: s.inputs['in-fin-monto'] || '', finMontoIn: setIn('in-fin-monto'),
