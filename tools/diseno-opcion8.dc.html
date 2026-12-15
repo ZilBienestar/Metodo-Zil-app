@@ -1896,7 +1896,9 @@ class Component extends DCLogic {
     let barMax = 1;
     const pillH = (v) => Math.round(86 + v / barMax * 90);
     // lista
-    const listAll = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : finMes.filter((f) => f.tipo === FT);
+    // En Deudas, pasar dinero de una cuenta a la tarjeta también sale como "Pagué".
+    const trAsPay = (f) => { const fa = (s.finAccts || []).find((a) => a.id === f.from); return Object.assign({}, f, { tipo: 'd', mov: 'pague', cat: 'Tarjeta', desc: 'Transferencia' + (fa ? ' desde ' + fa.name : ''), acct: f.from, card: f.to, _tr: true }); };
+    const listAll = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : FT === 'd' ? finMes.filter((f) => f.tipo === 'd').concat(finMes.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)).map(trAsPay)) : finMes.filter((f) => f.tipo === FT);
     // Ver por categoría: al tocar una barra (o un botón de arriba de la lista) se ven solo esos movimientos. "Todo" los muestra todos.
     const acctByName = (n) => (s.finAccts || []).find((a) => a.name === n);
     const inVer = (f, k) => { if ((f.cat || 'Otros') === k) return true; const a = acctByName(k); return !!a && (f.acct === a.id || f.from === a.id || f.to === a.id); };
@@ -2289,12 +2291,12 @@ class Component extends DCLogic {
         const updEd = (k) => (e) => { const o = Object.assign({}, me.state.finEdit); o[k] = e.target.value; set({ finEdit: o }); };
         return {
           e: catEmoji(f.tipo, f.cat || 'Otros'), eStyle: 'flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: ' + (inInc ? ROWC[2] : mv === 'pague' ? PAID : ft.tint) + '; display: flex; align-items: center; justify-content: center; font-size: 20px',
-          cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '') + (f.acct && acctName(f.acct) ? ' · ' + acctName(f.acct) : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
+          cat: (FT === 'i' && f.tipo !== 'i' ? ft.l + ' · ' : '') + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '') + (f.acct && acctName(f.acct) ? ' · ' + acctName(f.acct) : '') + (f._tr && acctName(f.card) ? ' → ' + acctName(f.card) : ''), desc: f.desc, fecha: dd.getDate() + '/' + (dd.getMonth() + 1) + '/' + dd.getFullYear(),
           amt: (f.tipo === 'i' ? '+' : out ? '−' : '') + money(f.monto), amtStyle: 'font-size: 16px; font-weight: 800; color: ' + amtCol,
           rowStyle: 'border-bottom: 1px solid #EFE4D4; padding: 6px 8px 8px; margin: 0 -8px; border-radius: 14px; ' + (editing ? 'background: #FFF8EA;' : inInc ? 'background: ' + ROWC[0] + '; margin-bottom: 6px;' : ''),
           notEditing: !editing, editing: editing, tipoL: ft.l,
           editAria: 'Editar ' + f.desc + ', ' + money(f.monto),
-          edit: () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros', mov: mv, fecha: f.fecha || dk(NOW), acct: f.acct || '' } }),
+          edit: f._tr ? () => set({ lockMsg: 'Esta es una transferencia. Para cambiarla, búscala en Mis cuentas.' }) : () => set({ finEdit: { id: f.id, monto: String(f.monto), desc: f.desc, cat: f.cat || 'Otros', mov: mv, fecha: f.fecha || dk(NOW), acct: f.acct || '' } }),
           edAcctOpts: editing ? acctOpts(ED.acct || '', 'Sin cuenta') : [], edAcctIn: updEd('acct'),
           edHasModes: editing && !!ft.modes,
           edModes: editing && ft.modes ? ft.modes.map((m) => { const on = (ED.mov || mv) === m[0]; const good = m[0] === 'pague' || m[0] === 'ya' || m[0] === 'guarde';
