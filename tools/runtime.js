@@ -184,6 +184,8 @@
             if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
             // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
             else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
+            // Listas: al escoger, la lista ya se cerró; se suelta para que la pantalla se actualice enseguida.
+            else if (tag === 'select') el.addEventListener('change', (function (f) { return function (ev) { typingAt = 0; f(ev); try { ev.target.blur(); } catch (e) { /* nada */ } heldForField = false; schedule(); }; })(fn));
             else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
           }
           continue;
@@ -220,8 +222,17 @@
     if (ae.tagName === 'TEXTAREA') return true;
     return ae.tagName === 'INPUT' && !/^(checkbox|radio|range|file|date|time|color|search|button|submit)$/i.test(ae.type || '');
   }
+  // Listas para escoger (cuenta, categoría…) y fechas: mientras están abiertas no se redibuja la pantalla.
+  // Si se redibuja, el celular cierra la lista o el calendario de golpe y hay que tocarlos otra vez.
+  function pickerActive() {
+    var ae = document.activeElement;
+    if (!ae || !app || !app.contains(ae)) return false;
+    if (ae.tagName === 'SELECT') return true;
+    return ae.tagName === 'INPUT' && /^(date|time|datetime-local|month|week)$/i.test(ae.type || '');
+  }
   function schedule() {
     if (pending || !comp) return;
+    if (pickerActive()) { heldForField = true; return; }
     if (typingAt && textFieldActive()) { heldForField = true; return; }
     var wait = typingAt ? TYPING_PAUSE - (Date.now() - typingAt) : 0;
     if (wait > 0) { if (!typingTimer) typingTimer = setTimeout(function () { typingTimer = null; schedule(); }, wait); return; }
@@ -569,7 +580,7 @@
     app.addEventListener('focusout', function () {
       if (!heldForField) return;
       // Un poquito después, para que si tocaste un botón, el toque llegue antes de redibujar.
-      setTimeout(function () { if (!heldForField || textFieldActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
+      setTimeout(function () { if (!heldForField || textFieldActive() || pickerActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
     });
     try { session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { session = null; }
     if (session && session.user) openApp(); else showLogin();

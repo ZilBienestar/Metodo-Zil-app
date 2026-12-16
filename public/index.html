@@ -1906,6 +1906,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
             if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
             // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
             else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
+            // Listas: al escoger, la lista ya se cerró; se suelta para que la pantalla se actualice enseguida.
+            else if (tag === 'select') el.addEventListener('change', (function (f) { return function (ev) { typingAt = 0; f(ev); try { ev.target.blur(); } catch (e) { /* nada */ } heldForField = false; schedule(); }; })(fn));
             else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
           }
           continue;
@@ -1942,8 +1944,17 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     if (ae.tagName === 'TEXTAREA') return true;
     return ae.tagName === 'INPUT' && !/^(checkbox|radio|range|file|date|time|color|search|button|submit)$/i.test(ae.type || '');
   }
+  // Listas para escoger (cuenta, categoría…) y fechas: mientras están abiertas no se redibuja la pantalla.
+  // Si se redibuja, el celular cierra la lista o el calendario de golpe y hay que tocarlos otra vez.
+  function pickerActive() {
+    var ae = document.activeElement;
+    if (!ae || !app || !app.contains(ae)) return false;
+    if (ae.tagName === 'SELECT') return true;
+    return ae.tagName === 'INPUT' && /^(date|time|datetime-local|month|week)$/i.test(ae.type || '');
+  }
   function schedule() {
     if (pending || !comp) return;
+    if (pickerActive()) { heldForField = true; return; }
     if (typingAt && textFieldActive()) { heldForField = true; return; }
     var wait = typingAt ? TYPING_PAUSE - (Date.now() - typingAt) : 0;
     if (wait > 0) { if (!typingTimer) typingTimer = setTimeout(function () { typingTimer = null; schedule(); }, wait); return; }
@@ -2291,7 +2302,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     app.addEventListener('focusout', function () {
       if (!heldForField) return;
       // Un poquito después, para que si tocaste un botón, el toque llegue antes de redibujar.
-      setTimeout(function () { if (!heldForField || textFieldActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
+      setTimeout(function () { if (!heldForField || textFieldActive() || pickerActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
     });
     try { session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { session = null; }
     if (session && session.user) openApp(); else showLogin();
@@ -2809,7 +2820,10 @@ class Component extends DCLogic {
     // lista
     // En Deudas, pasar dinero de una cuenta a la tarjeta también sale como "Pagué".
     const trAsPay = (f) => { const fa = (s.finAccts || []).find((a) => a.id === f.from); return Object.assign({}, f, { tipo: 'd', mov: 'pague', cat: 'Tarjeta', desc: 'Transferencia' + (fa ? ' desde ' + fa.name : ''), acct: f.from, card: f.to, _tr: true }); };
-    const listAll = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : FT === 'd' ? finMes.filter((f) => f.tipo === 'd').concat(finMes.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)).map(trAsPay)) : finMes.filter((f) => f.tipo === FT);
+    // En Ahorros, pasar dinero de otra cuenta a una cuenta de ahorros también sale en la lista, como "Guardé".
+    const isSavId = (id) => ((s.finAccts || []).find((a) => a.id === id) || {}).tipo === 'ahorro';
+    const trAsSave = (f) => { const fa = (s.finAccts || []).find((a) => a.id === f.from); return Object.assign({}, f, { tipo: 'v', mov: 'guarde', cat: 'Ahorro', desc: 'Transferencia' + (fa ? ' desde ' + fa.name : ''), acct: f.from, card: f.to, _tr: true }); };
+    const listAll = FT === 'i' ? finMes.filter((f) => f.tipo === 'i' || takesIncome(f)) : FT === 'd' ? finMes.filter((f) => f.tipo === 'd').concat(finMes.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)).map(trAsPay)) : FT === 'v' ? finMes.filter((f) => f.tipo === 'v').concat(finMes.filter((f) => f.tipo === 't' && isSavId(f.to) && !isSavId(f.from)).map(trAsSave)) : finMes.filter((f) => f.tipo === FT);
     // Ver por categoría: al tocar una barra (o un botón de arriba de la lista) se ven solo esos movimientos. "Todo" los muestra todos.
     const acctByName = (n) => (s.finAccts || []).find((a) => a.name === n);
     const inVer = (f, k) => { if ((f.cat || 'Otros') === k) return true; const a = acctByName(k); return !!a && (f.acct === a.id || f.from === a.id || f.to === a.id); };
@@ -3234,7 +3248,7 @@ class Component extends DCLogic {
           edSave: () => { const e = me.state.finEdit; const n = parseM(e.monto); if (!(n > 0)) { window.alert('Escribe cuánto fue, por ejemplo 25.50'); return; }
             set({ fin: (me.state.fin || []).map((x) => x.id === f.id ? Object.assign({}, x, { monto: Math.round(n * 100) / 100, desc: String(e.desc || '').trim() || e.cat, cat: e.cat }, e.mov ? { mov: e.mov } : {}, { acct: (me.state.finAccts || []).some((a) => a.id === e.acct) ? e.acct : undefined }, /^\d{4}-\d{2}-\d{2}$/.test(e.fecha || '') ? { fecha: e.fecha } : {}) : x), finEdit: null }); },
           delAria: 'Borrar ' + f.desc,
-          del: () => { if (!window.confirm('¿Borrar "' + f.desc + '"?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== f.id), finEdit: null }); } }; })
+          del: () => { if (!window.confirm('¿Borrar "' + f.desc + '"?')) return; set({ fin: (me.state.fin || []).filter((x) => x.id !== f.id && !(f._tr && x.tf === f.id)), finEdit: null }); } }; })
     };
     const rueda = RN.map((p) => { const v = s.scores[p[0]]; const setS = (n) => { const sc = Object.assign({}, me.state.scores); sc[p[0]] = Math.max(1, Math.min(10, n)); set({ scores: sc }); };
       return { name: p[1], score: v, minus: () => setS(v - 1), plus: () => setS(v + 1), minusAria: 'Bajar ' + p[1], plusAria: 'Subir ' + p[1], bar: 'height: 10px; border-radius: 999px; width: ' + (v * 10) + '%; background: ' + p[2] + ';' }; });
