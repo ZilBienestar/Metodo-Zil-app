@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, fotoView: 1, fotoBusy: 1, notaFoto: 1, superEd: 1, savedEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -315,6 +315,28 @@
     },
     stop: function () { if (player) { player.pause(); player = null; } },
     remove: function (path) { delete audioCache[path]; return storageFetch('DELETE', '/storage/v1/object/audios/' + path); }
+  };
+  // ---------- fotos: escoger, achicar, guardar en Supabase Storage (o dentro de la nota si no se puede) ----------
+  var fotoCache = {};
+  function fotoToCanvas(img, max) { var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h)); var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; }
+  window.zilFoto = {
+    pick: function () { return new Promise(function (res) { var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
+      inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; inp.remove(); res(f || null); }); inp.click(); }); },
+    // Devuelve { th: miniatura (dataURL), path: ruta en Storage } o { th, src: dataURL } si Storage no se pudo usar.
+    procesar: function (file) {
+      return new Promise(function (res, rej) { var u = URL.createObjectURL(file); var img = new Image(); img.onload = function () { res({ img: img, u: u }); }; img.onerror = function () { rej(new Error('img')); }; img.src = u; })
+        .then(function (o) {
+          var th = fotoToCanvas(o.img, 160).toDataURL('image/jpeg', 0.7); var big = fotoToCanvas(o.img, 1400);
+          return new Promise(function (res) { big.toBlob(function (b) { res(b); }, 'image/jpeg', 0.8); }).then(function (blob) {
+            var path = session.user.id + '/fotos/' + Date.now() + '.jpg';
+            return storageFetch('POST', '/storage/v1/object/audios/' + path, blob, 'image/jpeg').then(function () { fotoCache[path] = URL.createObjectURL(blob); URL.revokeObjectURL(o.u); return { th: th, path: path }; })
+              .catch(function () { var src = fotoToCanvas(o.img, 900).toDataURL('image/jpeg', 0.6); URL.revokeObjectURL(o.u); return { th: th, src: src }; });
+          });
+        });
+    },
+    url: function (f) { if (!f) return Promise.reject(new Error('sin foto')); if (f.src) return Promise.resolve(f.src); if (fotoCache[f.path]) return Promise.resolve(fotoCache[f.path]);
+      return storageFetch('GET', '/storage/v1/object/authenticated/audios/' + f.path).then(function (r) { return r.blob(); }).then(function (b) { fotoCache[f.path] = URL.createObjectURL(b); return fotoCache[f.path]; }); },
+    remove: function (f) { if (f && f.path) { delete fotoCache[f.path]; storageFetch('DELETE', '/storage/v1/object/audios/' + f.path).catch(function () {}); } }
   };
   window.zilRec = {
     rec: null, timer: null,

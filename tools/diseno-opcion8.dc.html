@@ -951,13 +951,24 @@ textarea,input{font-family:inherit}
         <div style="border-radius: 22px; background: #FFFFFF; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <label for="nota8" style="font-size: 14px; font-weight: 600; color: #5B4739">Nueva nota</label>
           <textarea id="nota8" value="{{ inNota }}" onChange="{{ onNotaIn }}" placeholder="Escribe tu nota…" style="min-height: 80px; resize: none; border: 0; border-radius: 14px; background: #F7F0E6; padding: 10px 12px; font-size: 15px; color: #33241B; line-height: 1.45; box-sizing: border-box; width: 100%"></textarea>
-          <button type="button" onClick="{{ addNota }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
+          <div style="display: flex; align-items: center; gap: 10px; justify-content: space-between">
+            <span style="display: flex; align-items: center; gap: 8px">
+              <button type="button" onClick="{{ notaFotoAdd }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ notaFotoL }}</button>
+              <sc-if value="{{ notaFotoOn }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 46px; height: 46px; flex: 0 0 auto"><img src="{{ notaFotoTh }}" alt="Foto para la nota" style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; display: block"><button type="button" onClick="{{ notaFotoX }}" aria-label="Quitar foto" style="position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; background: #4A3226; color: #FFFFFF; font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center">✕</button></span></sc-if>
+            </span>
+            <button type="button" onClick="{{ addNota }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
+          </div>
+          <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B">Guardando la foto…</span></sc-if>
         </div>
         <sc-for list="{{ notas }}" as="d" hint-placeholder-count="2">
           <div style="border-radius: 18px; background: #FFFDF9; border-left: 0; padding: 12px 8px 12px 16px; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
             <sc-if value="{{ d.editing }}" hint-placeholder-val="{{ false }}">
               <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
                 <textarea aria-label="Editar nota" value="{{ d.editVal }}" onInput="{{ d.editInput }}" rows="4" style="width: 100%; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 12px; padding: 10px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF; resize: vertical"></textarea>
+                <span style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button type="button" onClick="{{ d.addFoto }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ d.fotoL }}</button>
+                  <sc-if value="{{ d.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ d.quitaFoto }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">Quitar foto</button></sc-if>
+                </span>
                 <span style="display: flex; gap: 8px; justify-content: flex-end">
                   <button type="button" onClick="{{ d.editCancel }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 10px">Cancelar</button>
                   <button type="button" onClick="{{ d.editSave }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar</button>
@@ -965,6 +976,7 @@ textarea,input{font-family:inherit}
               </span>
             </sc-if>
             <sc-if value="{{ d.notEditing }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ d.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ d.verFoto }}" aria-label="Ver foto en grande" style="flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 2px solid #E2D2BC; border-radius: 10px; overflow: hidden; background: #EFE4D4"><img src="{{ d.th }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></button></sc-if>
             <button type="button" onClick="{{ d.edit }}" aria-label="{{ d.editAria }}" style="flex: 1 1 auto; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: #33241B; cursor: pointer">{{ d.t }}</button>
             <button type="button" onClick="{{ d.del }}" aria-label="{{ d.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
@@ -1139,7 +1151,8 @@ textarea,input{font-family:inherit}
         <div style="display: flex; justify-content: center; padding-top: 4px">
           <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #6B7043; color: #FBF6EE; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.18), inset 0 -3px 0 rgba(0,0,0,0.12)"><span aria-hidden="true" style="font-size: 24px">🛒</span>Mi súper</h1>
         </div>
-        <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Ve al súper solo con tu lista. Marca lo que ya tienes en el carrito.</p>
+        <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Ve al súper solo con tu lista. Marca lo que ya tienes en el carrito. Toca un producto para cambiarlo o ponerle foto.</p>
+        <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B; text-align: center">Guardando la foto…</span></sc-if>
         <div style="display: flex; gap: 8px">
           <input type="text" aria-label="Nuevo producto" value="{{ inSuper }}" onChange="{{ onSuperIn }}" placeholder="Agregar a la lista…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 48px; font-size: 15px; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <button type="button" onClick="{{ addSuper }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 48px; padding: 0 16px">+ Agregar</button>
@@ -1151,10 +1164,26 @@ textarea,input{font-family:inherit}
           <sc-for list="{{ superItems }}" as="q" hint-placeholder-count="4">
             <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px; min-height: 48px">
               <button type="button" onClick="{{ q.toggle }}" aria-label="{{ q.aria }}" style="{{ q.box }}"><sc-if value="{{ q.d }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button>
-              <span style="{{ q.text }}">{{ q.t }}</span>
+              <sc-if value="{{ q.notEditing }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ q.edit }}" aria-label="{{ q.editAria }}" style="{{ q.text }}; border: 0; background: transparent; padding: 0; text-align: left; font-family: inherit; min-height: 44px; min-width: 0; overflow-wrap: anywhere">{{ q.t }}</button>
+              <sc-if value="{{ q.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ q.verFoto }}" aria-label="Ver foto en grande" style="flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 2px solid #E2D2BC; border-radius: 10px; overflow: hidden; background: #EFE4D4"><img src="{{ q.th }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></button></sc-if>
               <button type="button" onClick="{{ q.del }}" aria-label="{{ q.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
               </button>
+              </sc-if>
+              <sc-if value="{{ q.editing }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 6px 0">
+                <input type="text" aria-label="Editar producto" value="{{ q.editVal }}" onInput="{{ q.editInput }}" style="width: 100%; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 12px; padding: 0 12px; min-height: 44px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF">
+                <span style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <button type="button" onClick="{{ q.addFoto }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ q.fotoL }}</button>
+                  <sc-if value="{{ q.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ q.quitaFoto }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">Quitar foto</button></sc-if>
+                </span>
+                <span style="display: flex; gap: 8px; justify-content: flex-end">
+                  <button type="button" onClick="{{ q.editCancel }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 10px">Cancelar</button>
+                  <button type="button" onClick="{{ q.editSave }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar</button>
+                </span>
+              </span>
+              </sc-if>
             </div>
           </sc-for>
         </div>
@@ -1185,15 +1214,34 @@ textarea,input{font-family:inherit}
         <sc-if value="{{ noSaved }}" hint-placeholder-val="{{ false }}">
           <span style="font-size: 14px; color: #8A7563">Todavía no has guardado ninguna lista.</span>
         </sc-if>
-        <sc-for list="{{ savedLists }}" as="l" hint-placeholder-count="2">
-          <div style="border-radius: 18px; background: #E8D8CA; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
-            <span style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline">
-              <span style="font-size: 15px; font-weight: 700; color: #33241B">{{ l.title }}</span>
-              <span style="font-size: 13px; font-weight: 600; color: #5E3E28; white-space: nowrap">{{ l.count }}</span>
-            </span>
-            <span style="font-size: 14px; color: #5B4739; line-height: 1.4">{{ l.items }}</span>
+        <sc-if value="{{ savedEdOn }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 18px; background: #FFFFFF; border: 2px solid #E8D8CA; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <input type="text" aria-label="Nombre de la lista" value="{{ savedEdTitle }}" onInput="{{ savedEdTitleIn }}" style="border: 2px solid #E2D2BC; border-radius: 12px; padding: 0 12px; min-height: 44px; font: inherit; font-size: 16px; font-weight: 700; color: #33241B; background: #FFFFFF">
+            <sc-for list="{{ savedEdItems }}" as="it" hint-placeholder-count="3">
+              <div style="display: flex; gap: 6px; align-items: center">
+                <input type="text" aria-label="{{ it.aria }}" value="{{ it.v }}" onInput="{{ it.in }}" style="flex: 1 1 auto; min-width: 0; border: 2px solid #EFE4D4; border-radius: 12px; padding: 0 12px; min-height: 44px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF">
+                <button type="button" onClick="{{ it.del }}" aria-label="{{ it.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: #F6D3C8; color: #A34A30; font-size: 16px; font-weight: 800">✕</button>
+              </div>
+            </sc-for>
+            <button type="button" onClick="{{ savedEdAdd }}" style="align-self: flex-start; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">+ Agregar producto</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between">
+              <button type="button" onClick="{{ savedEdDel }}" style="border: 0; background: transparent; color: #B5543A; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 6px">Eliminar lista</button>
+              <span style="display: flex; gap: 8px">
+                <button type="button" onClick="{{ savedEdUse }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">Usar en mi súper</button>
+                <button type="button" onClick="{{ savedEdSave }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar</button>
+              </span>
+            </div>
           </div>
-        </sc-for>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ savedLists }}" as="l" hint-placeholder-count="2">
+            <button type="button" onClick="{{ l.open }}" aria-label="{{ l.aria }}" style="border: 0; text-align: left; border-radius: 16px; background: #E8D8CA; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; font-family: inherit; box-shadow: 0 3px 10px rgba(51,36,27,0.07)">
+              <span style="font-size: 14px; font-weight: 800; color: #33241B">🛒 {{ l.title }}</span>
+              <span style="font-size: 12px; font-weight: 700; color: #5E3E28">{{ l.count }}</span>
+              <span style="font-size: 12px; color: #5B4739; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ l.items }}</span>
+            </button>
+          </sc-for>
+        </div>
       </div>
     </sc-if>
 
@@ -1518,6 +1566,13 @@ textarea,input{font-family:inherit}
       <span aria-hidden="true" style="position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%; background: #A87A24; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
     </button>
   </sc-if>
+  <sc-if value="{{ fotoViewOn }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Foto" onClick="{{ fotoClose }}" style="position: absolute; inset: 0; z-index: 60; background: rgba(20,12,8,0.92); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box">
+      <sc-if value="{{ fotoViewUrl }}" hint-placeholder-val="{{ false }}"><img src="{{ fotoViewUrl }}" alt="Foto" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px"></sc-if>
+      <sc-if value="{{ fotoViewLoading }}" hint-placeholder-val="{{ false }}"><span style="color: #F7F0E6; font-size: 16px">Abriendo la foto…</span></sc-if>
+      <button type="button" onClick="{{ fotoClose }}" aria-label="Cerrar foto" style="position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); width: 48px; height: 48px; border-radius: 50%; border: 0; background: #F7F0E6; color: #33241B; font-size: 22px; font-weight: 800">✕</button>
+    </div>
+  </sc-if>
   <sc-if value="{{ iaOpen }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; z-index: 40; background: rgba(36,23,15,0.45); display: flex; align-items: flex-end">
       <div role="dialog" aria-modal="true" aria-label="Tu asistente" style="width: 100%; box-sizing: border-box; max-height: 88%; overflow-y: auto; border-radius: 26px 26px 0 0; background: #F7F0E6; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px">
@@ -1699,6 +1754,15 @@ class Component extends DCLogic {
     const setIn = (k) => (e) => { const v = Object.assign({}, me.state.inputs); v[k] = e.target.value; set({ inputs: v }); };
     const addTo = (lk, ik, max, extra) => () => { const st = me.state; const t = (st.inputs[ik] || '').trim(); const cur = st.lists[lk] || []; if (!t || (max && cur.length >= max)) return;
       const L = Object.assign({}, st.lists); L[lk] = cur.concat([Object.assign({ t: t }, extra || { d: false })]); const I = Object.assign({}, st.inputs); I[ik] = ''; set({ lists: L, inputs: I }); };
+    // fotos en notas y súper
+    const fotoOf = (lk, i) => ((s.lists[lk] || [])[i] || {}).foto || null;
+    const setItem = (lk, i, patch) => { const L = Object.assign({}, me.state.lists); L[lk] = (L[lk] || []).map((x, j) => (j === i ? Object.assign({}, x, patch) : x)); set({ lists: L }); };
+    const pickFoto = (done) => () => { if (!window.zilFoto) return; window.zilFoto.pick().then((f) => { if (!f) return; set({ fotoBusy: true }); return window.zilFoto.procesar(f).then((r) => { set({ fotoBusy: false }); done(r); }); })
+      .catch(() => set({ fotoBusy: false, lockMsg: 'No se pudo poner la foto. Intenta otra vez.' })); };
+    const verFoto = (f) => () => { if (!window.zilFoto) return; set({ fotoView: { loading: true } }); window.zilFoto.url(f).then((u) => set({ fotoView: { url: u } })).catch(() => set({ fotoView: null, lockMsg: 'No se pudo abrir la foto.' })); };
+    const rowFoto = (lk, i) => { const f = fotoOf(lk, i); return { hasFoto: !!f, th: f ? f.th : '', fotoL: f ? 'Cambiar foto' : 'Agregar foto', verFoto: f ? verFoto(f) : () => {},
+      addFoto: pickFoto((r) => { const old = ((me.state.lists[lk] || [])[i] || {}).foto; if (old && window.zilFoto) window.zilFoto.remove(old); setItem(lk, i, { foto: r }); }),
+      quitaFoto: () => { const old = ((me.state.lists[lk] || [])[i] || {}).foto; if (old && window.zilFoto) window.zilFoto.remove(old); setItem(lk, i, { foto: null }); } }; };
     const chk = (on) => 'flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; ' + (on ? 'border: 0; background: #6B7043;' : 'border: 2px solid #D9C7B0; background: #FFFFFF;');
     const txt = (on) => 'flex: 1 1 auto; font-size: 15px; font-weight: 600; color: ' + (on ? '#8A7563; text-decoration: line-through;' : '#33241B;');
     const mkChecks = (lk, what) => (s.lists[lk] || []).map((q, i) => ({ t: q.t, d: !!q.d, box: chk(q.d), text: txt(q.d),
@@ -2867,13 +2931,18 @@ class Component extends DCLogic {
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: false, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
-      notas: mkChecks('notas').map((q, i) => { const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, {
+      notas: mkChecks('notas').map((q, i) => { const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, rowFoto('notas', i), {
         editing: editing, notEditing: !editing, editVal: editing ? s.noteEdit.t : '', editAria: 'Editar nota: ' + q.t,
         edit: () => set({ noteEdit: { key: key, t: q.t } }),
         editInput: (e) => set({ noteEdit: Object.assign({}, me.state.noteEdit, { t: e.target.value }) }),
         editCancel: () => set({ noteEdit: null }),
         editSave: () => { const t = ((me.state.noteEdit || {}).t || '').trim(); if (!t) { set({ noteEdit: null }); return; }
-          const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => j === i ? Object.assign({}, x, { t: t }) : x); set({ lists: L, noteEdit: null }); } }); }).reverse(), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: addTo('notas', 'in-nota'),
+          const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => j === i ? Object.assign({}, x, { t: t }) : x); set({ lists: L, noteEdit: null }); } }); }).reverse(), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: () => { const st = me.state; const t = (st.inputs['in-nota'] || '').trim(); if (!t && !st.notaFoto) return; const it = { t: t || '📷 Foto', d: false }; if (st.notaFoto) it.foto = st.notaFoto;
+        const L = Object.assign({}, st.lists); L.notas = (L.notas || []).concat([it]); const I = Object.assign({}, st.inputs); I['in-nota'] = ''; set({ lists: L, inputs: I, notaFoto: null }); },
+      notaFotoOn: !!s.notaFoto, notaFotoTh: s.notaFoto ? s.notaFoto.th : '', notaFotoL: s.notaFoto ? 'Cambiar' : 'Foto',
+      notaFotoAdd: pickFoto((r) => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: r }); }),
+      notaFotoX: () => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: null }); },
+      fotoBusy: !!s.fotoBusy, fotoViewOn: !!s.fotoView, fotoViewUrl: (s.fotoView && s.fotoView.url) || '', fotoViewLoading: !!(s.fotoView && s.fotoView.loading), fotoClose: () => set({ fotoView: null }),
       goPerfil: go('perfil'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
       seguir: go('ejercicios'),
       progDates: 'Semana del ' + rng(DAYS[0], DAYS[6]) + ' · hoy, ' + DNAMES[TI].toLowerCase() + ' ' + NOW.getDate(),
@@ -2982,13 +3051,27 @@ class Component extends DCLogic {
         set({ letterAdds: (me.state.letterAdds || []).concat([{ t: t, fecha: d.getDate() + ' de ' + M[d.getMonth()] }]), addOpen: false, addDraft: '' }); },
       detos: mkChecks('detos'), inDeto: s.inputs['in-deto'] || '', onDetoIn: setIn('in-deto'), addDeto: addTo('detos', 'in-deto'),
       ...invVals,
-      superItems: mkChecks('super'), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: addTo('super', 'in-super'),
+      superItems: mkChecks('super').map((q, i) => { const editing = !!(s.superEd && s.superEd.i === i); return Object.assign(q, rowFoto('super', i), {
+        editing: editing, notEditing: !editing, editVal: editing ? s.superEd.t : '', editAria: 'Cambiar ' + q.t,
+        edit: () => set({ superEd: { i: i, t: q.t } }), editInput: (e) => set({ superEd: Object.assign({}, me.state.superEd, { t: e.target.value }) }),
+        editCancel: () => set({ superEd: null }),
+        editSave: () => { const t = ((me.state.superEd || {}).t || '').trim(); if (t) setItem('super', i, { t: t }); set({ superEd: null }); } }); }), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: addTo('super', 'in-super'),
       superEmpty: (s.lists.super || []).length === 0, superAsk: !!s.superAsk, superActions: !s.superAsk && (s.lists.super || []).length > 0, superJustSaved: !!s.superSaved,
       superAskClear: () => set({ superAsk: true, superSaved: false }), superCancel: () => set({ superAsk: false }),
       superClear: () => { const L = Object.assign({}, me.state.lists); L.super = []; set({ lists: L, superAsk: false }); },
       superSave: () => { const cur = me.state.lists.super || []; if (!cur.length) return; const d = new Date(); const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
         set({ saved: [{ title: 'Lista del ' + d.getDate() + ' ' + M[d.getMonth()], items: cur.map((x) => x.t) }].concat(me.state.saved), superSaved: true }); },
-      savedLists: s.saved.map((l) => ({ title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · ') })), noSaved: s.saved.length === 0,
+      savedLists: s.saved.map((l, i) => ({ title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
+        open: () => set({ savedEd: { i: i, title: l.title, items: l.items.slice() } }) })), noSaved: s.saved.length === 0,
+      savedEdOn: !!s.savedEd, savedEdTitle: s.savedEd ? s.savedEd.title : '',
+      savedEdTitleIn: (e) => set({ savedEd: Object.assign({}, me.state.savedEd, { title: e.target.value }) }),
+      savedEdItems: s.savedEd ? s.savedEd.items.map((v, j) => ({ v: v, aria: 'Producto ' + (j + 1), delAria: 'Quitar ' + (v || 'producto'),
+        in: (e) => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.slice(); o.items[j] = e.target.value; set({ savedEd: o }); },
+        del: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.filter((x, k) => k !== j); set({ savedEd: o }); } })) : [],
+      savedEdAdd: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.concat(['']); set({ savedEd: o }); },
+      savedEdSave: () => { const o = me.state.savedEd; const L = me.state.saved.slice(); if (L[o.i]) L[o.i] = Object.assign({}, L[o.i], { title: String(o.title || '').trim() || L[o.i].title, items: o.items.map((x) => String(x).trim()).filter(Boolean) }); set({ saved: L, savedEd: null }); },
+      savedEdDel: () => { const o = me.state.savedEd; if (!window.confirm('¿Eliminar la lista "' + o.title + '"?')) return; set({ saved: me.state.saved.filter((x, k) => k !== o.i), savedEd: null }); },
+      savedEdUse: () => { const o = me.state.savedEd; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase()); L.super = (L.super || []).concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => ({ t: x, d: false }))); set({ lists: L, savedEd: null }); },
       blessed, saveBlessed: () => { if (me.state.blessed.some((b) => b.trim())) set({ blessedSaved: true }); }, blessedSaved: s.blessedSaved,
       products, settings, nav
     });
