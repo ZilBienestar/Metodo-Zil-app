@@ -562,6 +562,22 @@ button{-webkit-tap-highlight-color:transparent}
               <select onChange="{{ finAeTipoIn }}" aria-label="Tipo de cuenta" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit; margin-top: -6px">
                 <sc-for list="{{ finAeTipos }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
               </select>
+              <sc-if value="{{ finAeTipoC }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finAeTipoDel }}" style="align-self: flex-start; border: 0; background: transparent; color: #B5543A; font-size: 13px; font-weight: 700; min-height: 36px; padding: 0; margin-top: -6px; font-family: inherit">Borrar este tipo</button></sc-if>
+              <sc-if value="{{ finTipoNewOn }}" hint-placeholder-val="{{ false }}">
+                <div style="border-radius: 14px; background: #FFF8EA; border: 2px solid #F1D48E; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-size: 14px; font-weight: 800; color: #24170F">Nuevo tipo de cuenta</span>
+                  <input type="text" value="{{ finTipoNewN }}" onChange="{{ finTipoNewNIn }}" aria-label="Nombre del tipo" placeholder="Ej: Investings" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+                  <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">¿Cómo cuenta en tus finanzas?</span>
+                  <select onChange="{{ finTipoBaseIn }}" aria-label="Cómo cuenta este tipo" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+                    <sc-for list="{{ finTipoBases }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                  </select>
+                  <sc-if value="{{ finTipoNewErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 600; color: #7A2E1C">{{ finTipoNewErr }}</span></sc-if>
+                  <span style="display: flex; gap: 8px; justify-content: flex-end">
+                    <button type="button" onClick="{{ finTipoNewCancel }}" style="border: 0; background: transparent; color: #7A4A2E; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 10px">Cancelar</button>
+                    <button type="button" onClick="{{ finTipoNewSave }}" style="border: 0; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 18px">Guardar tipo</button>
+                  </span>
+                </div>
+              </sc-if>
               <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">Emoji</span>
               <div role="group" aria-label="Emoji de la cuenta" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px">
                 <sc-for list="{{ finAeEmojis }}" as="m" hint-placeholder-count="16"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" aria-label="{{ m.aria }}" style="{{ m.style }}">{{ m.em }}</button></sc-for>
@@ -1781,7 +1797,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, fotoView: 1, fotoBusy: 1, notaFoto: 1, superEd: 1, savedEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
+  var SKIP = { tab: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, fotoView: 1, finTipoNew: 1, fotoBusy: 1, notaFoto: 1, superEd: 1, savedEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -3032,15 +3048,28 @@ class Component extends DCLogic {
       finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
       finNoAccts: !ACCTS.length, finCanSort: ACCTS.length > 1, finHasAccts: ACCTS.length > 0, finCanTr: !TR, finTrNeed: !!TR && ACCTS.length < 2, finTrReady: !!TR && ACCTS.length >= 2, finMesLow: MESES[finD.getMonth()],
       finAccts: ACCTS.map((a) => { const b = acctBal[a.id]; const cr = a.tipo === 'credito';
-        return { id: a.id, e: acctEm(a), name: a.name, tipoL: ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
+        return { id: a.id, e: acctEm(a), name: a.name, tipoL: (a.tipoC && (s.finTipos || []).find((x) => x.id === a.tipoC) || {}).n || ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
           aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
-          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
+          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
           style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
       finAeName: AE ? AE.name : '', finAeNameIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { name: e.target.value }) }),
-      finAeTipos: [['banco', 'Cuenta de banco (checking)'], ['ahorro', 'Cuenta de ahorros (savings)'], ['credito', 'Tarjeta de crédito']].map(([v, l]) => ({ v: v, l: l, sel: !!AE && AE.tipo === v })),
+      finAeTipos: [['banco', 'Cuenta de banco (checking)'], ['ahorro', 'Cuenta de ahorros (savings)'], ['credito', 'Tarjeta de crédito']].map(([v, l]) => ({ v: v, l: l, sel: !!AE && !AE.tipoC && AE.tipo === v }))
+        .concat((s.finTipos || []).map((t) => ({ v: 'c:' + t.id, l: t.n, sel: !!AE && AE.tipoC === t.id }))).concat([{ v: '__add', l: '＋ Agregar otro tipo…', sel: false }]),
+      finTipoNewOn: !!s.finTipoNew, finTipoNewN: s.finTipoNew ? s.finTipoNew.n : '', finTipoNewErr: (s.finTipoNew && s.finTipoNew.err) || false,
+      finTipoNewNIn: (e) => set({ finTipoNew: Object.assign({}, me.state.finTipoNew, { n: e.target.value, err: false }) }),
+      finTipoBases: [['ahorro', 'Dinero que tengo guardado o invertido'], ['banco', 'Dinero para gastar'], ['credito', 'Dinero que debo']].map(([v, l]) => ({ v: v, l: l, sel: !!s.finTipoNew && s.finTipoNew.base === v })),
+      finTipoBaseIn: (e) => set({ finTipoNew: Object.assign({}, me.state.finTipoNew, { base: e.target.value }) }),
+      finTipoNewCancel: () => set({ finTipoNew: null }),
+      finTipoNewSave: () => { const o = me.state.finTipoNew; const raw = String(o.n || '').trim(); if (!raw) { set({ finTipoNew: Object.assign({}, o, { err: 'Escribe el nombre, por ejemplo Investings' }) }); return; }
+        const n = raw.charAt(0).toUpperCase() + raw.slice(1); const T = (me.state.finTipos || []).slice(); let t = T.find((x) => x.n.toLowerCase() === n.toLowerCase());
+        if (!t) { t = { id: 't' + Date.now().toString(36), n: n, base: o.base || 'ahorro' }; T.push(t); }
+        set({ finTipos: T, finTipoNew: null, finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: t.base, tipoC: t.id }) }); },
+      finAeTipoC: !!(AE && AE.tipoC), finAeTipoDel: () => { const id = me.state.finAcctEdit && me.state.finAcctEdit.tipoC; const t = (me.state.finTipos || []).find((x) => x.id === id); if (!t) return;
+        if ((me.state.finAccts || []).some((a) => a.tipoC === id && a.id !== me.state.finAcctEdit.id)) { set({ lockMsg: 'Hay otras cuentas con el tipo ' + t.n + '. Cámbialas primero.' }); return; }
+        if (!window.confirm('¿Borrar el tipo "' + t.n + '"?')) return; set({ finTipos: me.state.finTipos.filter((x) => x.id !== id), finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipoC: null }) }); },
       finAeEmojis: (() => { const cur = AE ? (AE.emoji || ATIP[AE.tipo][0]) : '';
         const L = ['🏦', '🐷', '💳', '💰', '💵', '🏠', '🛒', '🚗', '👦', '🎓', '✈️', '💼', '🎁', '❤️', '⭐', '🌱'];
         if (cur && L.indexOf(cur) < 0) L.unshift(cur);
@@ -3051,7 +3080,9 @@ class Component extends DCLogic {
       finAeEmojiIn: (e) => { const raw = String(e.target.value || '').trim(); if (!raw) return;
         let em = raw; try { if (window.Intl && Intl.Segmenter) { const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(raw)[Symbol.iterator]().next(); if (it.value) em = it.value.segment; } else em = Array.from(raw)[0]; } catch (x) { em = Array.from(raw)[0]; }
         set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { emoji: em }) }); },
-      finAeTipoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: e.target.value }) }),
+      finAeTipoIn: (e) => { const v = e.target.value; if (v === '__add') { set({ finTipoNew: { n: '', base: 'ahorro' } }); return; }
+        if (v.indexOf('c:') === 0) { const t = (me.state.finTipos || []).find((x) => x.id === v.slice(2)); if (t) set({ finTipoNew: null, finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: t.base, tipoC: t.id }) }); return; }
+        set({ finTipoNew: null, finAcctEdit: Object.assign({}, me.state.finAcctEdit, { tipo: v, tipoC: null }) }); },
       finAeSaldoL: AE && AE.tipo === 'credito' ? '¿Cuánto debes hoy en esta tarjeta?' : '¿Cuánto tienes hoy en esta cuenta?',
       finAeDesde: (() => { const a = AE && AE.id && (s.finAccts || []).find((x) => x.id === AE.id); if (!a || !a.desde) return 'Escribe lo de hoy, con todo lo de hoy ya incluido. Desde mañana la app suma y resta sola.'; const p = a.desde.split('-'); return 'Hoy cuenta lo que anotaste desde el ' + (+p[2]) + ' de ' + MESES[+p[1] - 1] + ' de ' + p[0] + '. Si este número no es lo que de verdad debes o tienes, cámbialo: la app lo toma como punto de partida desde mañana.'; })(),
       finAeSaldo: AE ? AE.inicial : '', finAeSaldoIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { inicial: e.target.value }) }),
@@ -3062,8 +3093,8 @@ class Component extends DCLogic {
         if (isNaN(n)) { set({ finAeErr: 'Escribe el saldo con números, por ejemplo 350.75' }); return; }
         const L = (me.state.finAccts || []).slice();
         const tom = new Date(); tom.setDate(tom.getDate() + 1); const nr = Math.round(n * 100) / 100;
-        if (e.id) { const k = L.findIndex((x) => x.id === e.id); if (k >= 0) L[k] = Object.assign({}, L[k], { name: name, tipo: e.tipo, emoji: e.emoji || '' }, Math.abs(nr - (+e.bal0 || 0)) >= 0.005 ? { inicial: nr, desde: dk(tom) } : {}); }
-        else L.push({ id: 'a' + Date.now().toString(36), name: name, tipo: e.tipo, emoji: e.emoji || '', inicial: nr, desde: dk(tom) });
+        if (e.id) { const k = L.findIndex((x) => x.id === e.id); if (k >= 0) L[k] = Object.assign({}, L[k], { name: name, tipo: e.tipo, tipoC: e.tipoC || null, emoji: e.emoji || '' }, Math.abs(nr - (+e.bal0 || 0)) >= 0.005 ? { inicial: nr, desde: dk(tom) } : {}); }
+        else L.push({ id: 'a' + Date.now().toString(36), name: name, tipo: e.tipo, tipoC: e.tipoC || null, emoji: e.emoji || '', inicial: nr, desde: dk(tom) });
         set({ finAccts: L, finAcctEdit: null, finAeErr: false }); },
       finAeDel: () => { const e = me.state.finAcctEdit; if (!window.confirm('¿Eliminar la cuenta "' + e.name + '"? Lo que anotaste se queda, pero ya no se suma a ninguna cuenta.')) return;
         set({ finAccts: (me.state.finAccts || []).filter((x) => x.id !== e.id), finAcctEdit: null }); },
