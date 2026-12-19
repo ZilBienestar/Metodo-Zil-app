@@ -2120,6 +2120,10 @@ class Component extends DCLogic {
     const TR = s.finTr || null;
     const acctOpts = (sel, blank) => (blank ? [{ v: '', l: blank, sel: !sel }] : []).concat(ACCTS.map((a) => ({ v: a.id, l: acctEm(a) + ' ' + a.name, sel: a.id === sel })));
     const trsMes = finMes.filter((f) => f.tipo === 't');
+    const TIPO_COL = ['#D9E6F2', '#EAD9EE', '#F4D6CF', '#D3EDE3', '#F2DFC6', '#DEDDF5', '#E9EBC4', '#F5D9E6'];
+    const acctBg = (a) => { const k = a.tipoC ? (s.finTipos || []).findIndex((x) => x.id === a.tipoC) : -1;
+      if (k >= 0) return k < TIPO_COL.length ? TIPO_COL[k] : 'hsl(' + ((k * 47) % 360) + ', 45%, 88%)';
+      return a.tipo === 'credito' ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1'; };
     const finVals = {
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
@@ -2130,7 +2134,7 @@ class Component extends DCLogic {
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
           aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
           go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
-          style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + (cr ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1') + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
+          style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + acctBg(a) + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
       finAeName: AE ? AE.name : '', finAeNameIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { name: e.target.value }) }),
