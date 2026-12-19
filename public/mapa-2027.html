@@ -19,6 +19,7 @@ html,body{height:100%;overflow:hidden}
 .head .timeline{margin:0;padding:6px 8px;border-radius:16px}.head .timeline h2{font-size:12.5px;margin:0 0 4px}
 .head .dot{width:24px;height:24px;font-size:12px;margin-bottom:2px;border-width:2px}.head .step.off .dot{border-width:2px}.head .steps::before{top:12px}
 .head .step b{font-size:11px}.head .step span{display:none}
+.zs{position:relative}
 .page{flex:0 0 100%;height:100%;overflow:auto;touch-action:pan-x pan-y;scroll-snap-align:start;padding:0 10px 70px}
 .dots{position:fixed;left:16px;bottom:20px;display:flex;justify-content:flex-start;align-items:center;gap:8px;z-index:5;pointer-events:none}
 .dots span{width:9px;height:9px;border-radius:50%;background:#D9C1A9}
@@ -213,13 +214,26 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   upd();
   // Dos dedos para acercar o alejar (cada parte por su lado).
   var z=1, d0=0, z0=1;
-  function zcs(){ return document.querySelectorAll('.zc'); }
-  function setZ(v){ z=Math.min(2.5,Math.max(0.6,v)); zcs().forEach(function(c){ c.style.zoom=z; }); }
+  // Acercar como una lupa: se agranda todo igual, sin reacomodar, y hacia donde están los dedos.
+  var pages=document.querySelectorAll('.page'), baseW=[];
+  pages.forEach(function(pgEl,i){ var c=pgEl.querySelector('.zc'), w=document.createElement('div'); w.className='zs'; c.parentNode.insertBefore(w,c); w.appendChild(c); });
+  function setZ(v,cx,cy){ var nz=Math.min(3,Math.max(1,v)); if(nz===z) return; var k=at(), pgEl=pages[k];
+    var r=pgEl.getBoundingClientRect(), zs=pgEl.querySelector('.zs');
+    var px=(cx==null?r.width/2:cx-r.left), py=(cy==null?r.height/2:cy-r.top);
+    var ax=(pgEl.scrollLeft+px-zs.offsetLeft)/z, ay=(pgEl.scrollTop+py-zs.offsetTop)/z;
+    z=nz;
+    pages.forEach(function(pe,i){ var w=pe.querySelector('.zs'), c=w.firstElementChild;
+      if(z===1){ c.style.width=''; c.style.transform=''; w.style.width=''; w.style.height=''; baseW[i]=0; return; }
+      if(!baseW[i]) baseW[i]=c.offsetWidth;
+      c.style.width=baseW[i]+'px'; c.style.transformOrigin='0 0'; c.style.transform='scale('+z+')';
+      w.style.width=(baseW[i]*z)+'px'; w.style.height=(c.offsetHeight*z)+'px'; });
+    pgEl.scrollLeft=ax*z+zs.offsetLeft-px; pgEl.scrollTop=ay*z+zs.offsetTop-py; }
+  function mid(t){ return [(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2]; }
   function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); }
   pg.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=dist(e.touches); z0=z; } },{passive:true});
-  pg.addEventListener('touchmove',function(e){ if(e.touches.length===2&&d0){ e.preventDefault(); setZ(z0*dist(e.touches)/d0); } },{passive:false});
+  pg.addEventListener('touchmove',function(e){ if(e.touches.length===2&&d0){ e.preventDefault(); var m=mid(e.touches); setZ(z0*dist(e.touches)/d0,m[0],m[1]); } },{passive:false});
   pg.addEventListener('touchend',function(e){ if(e.touches.length<2) d0=0; });
-  pg.addEventListener('wheel',function(e){ if(e.ctrlKey){ e.preventDefault(); setZ(z*Math.exp(-e.deltaY*0.01)); } },{passive:false});
+  pg.addEventListener('wheel',function(e){ if(e.ctrlKey){ e.preventDefault(); setZ(z*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY); } },{passive:false});
   ['gesturestart','gesturechange'].forEach(function(n){ document.addEventListener(n,function(e){ e.preventDefault(); },{passive:false}); });
 })();
 </script>
