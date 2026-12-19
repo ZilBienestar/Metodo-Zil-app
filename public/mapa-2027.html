@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--i
 html,body{height:100%;overflow:hidden}
 .pager{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .pager::-webkit-scrollbar{display:none}
-.head{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 10px;margin:0 -10px;box-shadow:0 10px 14px -12px rgba(120,80,50,.35)}
+.head{position:sticky;top:0;left:0;z-index:3;background:var(--bg);padding:6px 10px;margin:0 -10px;box-shadow:0 10px 14px -12px rgba(120,80,50,.35)}
 .head .timeline{margin:0;padding:6px 8px;border-radius:16px}.head .timeline h2{font-size:12.5px;margin:0 0 4px}
 .head .dot{width:24px;height:24px;font-size:12px;margin-bottom:2px;border-width:2px}.head .step.off .dot{border-width:2px}.head .steps::before{top:12px}
 .head .step b{font-size:11px}.head .step span{display:none}
@@ -81,6 +81,12 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 .hint{font-size:12px;color:var(--soft);margin:-4px 0 0}
 
 /* áreas más pequeñas */
+button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit;cursor:pointer}
+#mes{align-items:center}
+.mrow{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:0;background:#fff;border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);box-shadow:0 4px 12px rgba(120,80,50,.08);cursor:pointer;min-height:48px}
+.mrow .me{font-size:22px}.mrow b{display:block;font-size:15px}.mrow small{display:block;font-size:12px;color:var(--soft);font-weight:700;margin-top:2px}
+.fecha{font-size:10.5px;font-weight:800;color:var(--soft);margin-top:4px}
+.dot .n{position:absolute;right:-6px;top:-6px;min-width:15px;height:15px;border-radius:999px;background:var(--rust);color:#fff;font:800 9px/15px 'Nunito',sans-serif;font-style:normal;text-align:center;padding:0 3px}
 .cols{padding-top:18px}.cols::before{height:18px}
 .area{border-radius:16px;padding:22px 6px 8px;margin-top:18px}
 .icon{width:36px;height:36px;font-size:17px;top:-18px;border-width:3px}
@@ -106,7 +112,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
       <div class="steps"><div class="step"><div class="dot">🛠️</div><b>Ene</b><span>Empiezo app, página y programa</span></div><div class="step off"><div class="dot"></div><b>Feb</b><span></span></div><div class="step off"><div class="dot"></div><b>Mar</b><span></span></div><div class="step off"><div class="dot"></div><b>Abr</b><span></span></div><div class="step off"><div class="dot"></div><b>May</b><span></span></div><div class="step off"><div class="dot"></div><b>Jun</b><span></span></div></div>
     </div>
     </div>
-    <h1 style="margin-top:14px">Método ZIL · Planning</h1>
+    <div style="height:14px"></div>
     <div class="rootrow"><div class="root"><div class="t">Mi 2027 ✨</div><div class="s">mi mapa, mis metas</div></div></div>
     <div class="stem"></div>
     <div class="cols">
@@ -167,7 +173,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
       <div class="steps"><div class="step"><div class="dot">🏁</div><b>Jul</b><span>Termino app, página y programa</span></div><div class="step"><div class="dot">📦</div><b>Ago</b><span>1 de agosto me mudo y organizo mi casa</span></div><div class="step"><div class="dot">🚀</div><b>Sep</b><span>Lanzo el Método ZIL</span></div><div class="step off"><div class="dot"></div><b>Oct</b><span></span></div><div class="step off"><div class="dot"></div><b>Nov</b><span></span></div><div class="step off"><div class="dot"></div><b>Dic</b><span></span></div></div>
     </div>
     </div>
-    <h1 style="margin-top:14px">Método ZIL · Planning</h1>
+    <div style="height:14px"></div>
     <div class="rootrow"><div class="root"><div class="t">Mi 2027 ✨</div><div class="s">mi mapa, mis metas</div></div></div>
     <div class="stem"></div>
     <div class="cols">
@@ -194,11 +200,18 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 </div>
 <div class="dots" aria-hidden="true"><span class="on"></span><span></span></div>
 <button type="button" class="swipe" id="swipe">Relaciones y Crecimiento →</button>
+<div class="sheet" id="mes" role="dialog" aria-modal="true" aria-labelledby="mes-t"><div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="mes-t">Mes</h3><button type="button" id="mes-x" aria-label="Cerrar" style="width:40px;height:40px;border-radius:50%;border:0;background:#EDE2D4;font:800 18px 'Nunito',sans-serif;color:var(--ink)">✕</button></div>
+  <label>Emoji del mes<input id="mes-e" autocomplete="off" style="width:90px;text-align:center;font-size:22px"></label>
+  <p class="hint" id="mes-auto"></p>
+  <div id="mes-l" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><form class="card" id="form">
   <div class="row" style="margin:0 0 4px"><button type="button" class="b-cancel" id="b-cancel">Cancelar</button><button type="submit" class="b-save">Guardar</button></div>
   <h3 id="sh-t">Agregar a mi 2027</h3>
   <label>¿Qué quieres lograr?<input id="f-t" required placeholder="Ej.: Viajar con mi hijo" autocomplete="off"></label>
   <label>Emoji (opcional)<input id="f-e" placeholder="🌟" autocomplete="off" style="width:90px;text-align:center"></label>
+  <label>Fecha (opcional)<input id="f-d" type="date" min="2027-01-01" max="2027-12-31"></label>
   <label>Detalle (opcional)<input id="f-s" placeholder="Ej.: Primero ahorrar para el boleto" autocomplete="off"></label>
   <label>Etiquetas (opcional)<input id="f-c" placeholder="Ej.: $1,200, Marzo" autocomplete="off"></label>
   <p class="hint">Separa las etiquetas con coma.</p>
@@ -216,23 +229,26 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   var z=1, d0=0, z0=1;
   // Acercar como una lupa: se agranda todo igual, sin reacomodar, y hacia donde están los dedos.
   var pages=document.querySelectorAll('.page'), baseW=[];
-  pages.forEach(function(pgEl,i){ var c=pgEl.querySelector('.zc'), w=document.createElement('div'); w.className='zs'; c.parentNode.insertBefore(w,c); w.appendChild(c); });
-  function setZ(v,cx,cy){ var nz=Math.min(3,Math.max(1,v)); if(nz===z) return; var k=at(), pgEl=pages[k];
-    var r=pgEl.getBoundingClientRect(), zs=pgEl.querySelector('.zs');
-    var px=(cx==null?r.width/2:cx-r.left), py=(cy==null?r.height/2:cy-r.top);
-    var ax=(pgEl.scrollLeft+px-zs.offsetLeft)/z, ay=(pgEl.scrollTop+py-zs.offsetTop)/z;
-    z=nz;
-    pages.forEach(function(pe,i){ var w=pe.querySelector('.zs'), c=w.firstElementChild;
+  pages.forEach(function(pgEl,i){ var c=pgEl.querySelector('.zc'), w=document.createElement('div'); w.className='zs'; c.parentNode.insertBefore(w,c); w.appendChild(c); var hd=c.querySelector('.head'); if(hd) pgEl.insertBefore(hd,w); });
+  var ZMAX=2.2;
+  function scaleAll(nz){ z=nz; pages.forEach(function(pe,i){ var w=pe.querySelector('.zs'), c=w.firstElementChild;
       if(z===1){ c.style.width=''; c.style.transform=''; w.style.width=''; w.style.height=''; baseW[i]=0; return; }
       if(!baseW[i]) baseW[i]=c.offsetWidth;
       c.style.width=baseW[i]+'px'; c.style.transformOrigin='0 0'; c.style.transform='scale('+z+')';
-      w.style.width=(baseW[i]*z)+'px'; w.style.height=(c.offsetHeight*z)+'px'; });
-    pgEl.scrollLeft=ax*z+zs.offsetLeft-px; pgEl.scrollTop=ay*z+zs.offsetTop-py; }
+      w.style.width=(baseW[i]*z)+'px'; w.style.height=(c.offsetHeight*z)+'px'; }); }
+  // ancla: el punto del mapa que estaba bajo los dedos al empezar se queda bajo los dedos.
+  var anc=null;
+  function anchorAt(cx,cy){ var pgEl=pages[at()], r=pgEl.getBoundingClientRect(), zs=pgEl.querySelector('.zs');
+    return {pe:pgEl, zs:zs, ax:(pgEl.scrollLeft+(cx-r.left)-zs.offsetLeft)/z, ay:Math.max(0,(pgEl.scrollTop+(cy-r.top)-zs.offsetTop)/z)}; }
+  function follow(a,cx,cy){ var r=a.pe.getBoundingClientRect(); a.pe.scrollLeft=a.ax*z+a.zs.offsetLeft-(cx-r.left); a.pe.scrollTop=a.ay*z+a.zs.offsetTop-(cy-r.top); }
+  function setZ(v,cx,cy){ var nz=Math.min(ZMAX,Math.max(1,v)); if(nz===z) return; var a=anchorAt(cx,cy); scaleAll(nz); follow(a,cx,cy); }
   function mid(t){ return [(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2]; }
   function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); }
-  pg.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=dist(e.touches); z0=z; } },{passive:true});
-  pg.addEventListener('touchmove',function(e){ if(e.touches.length===2&&d0){ e.preventDefault(); var m=mid(e.touches); setZ(z0*dist(e.touches)/d0,m[0],m[1]); } },{passive:false});
-  pg.addEventListener('touchend',function(e){ if(e.touches.length<2) d0=0; });
+  function onHead(x,y){ var el=document.elementFromPoint(x,y); if(el&&el.closest&&el.closest('.head')){ var pe=pages[at()]; pe.scrollTop=0; } }
+  pg.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=dist(e.touches); z0=z; var m=mid(e.touches); anc=anchorAt(m[0],m[1]); anc.pe.style.overflow='hidden'; } },{passive:true});
+  pg.addEventListener('touchmove',function(e){ if(e.touches.length===2&&d0&&anc){ e.preventDefault(); var m=mid(e.touches); var nz=Math.min(ZMAX,Math.max(1,z0*dist(e.touches)/d0)); if(nz!==z) scaleAll(nz); follow(anc,m[0],m[1]); } },{passive:false});
+  function endP(e){ if(e.touches.length<2){ d0=0; if(anc){ anc.pe.style.overflow=''; anc=null; } } }
+  pg.addEventListener('touchend',endP); pg.addEventListener('touchcancel',endP);
   pg.addEventListener('wheel',function(e){ if(e.ctrlKey){ e.preventDefault(); setZ(z*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY); } },{passive:false});
   ['gesturestart','gesturechange'].forEach(function(n){ document.addEventListener(n,function(e){ e.preventDefault(); },{passive:false}); });
 })();
@@ -244,7 +260,36 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
   function load(){ var h=host(); if(h) return Object.assign({salud:[],prof:[],rel:[],crec:[]}, h.state[KEY]||{});
     try { return Object.assign({salud:[],prof:[],rel:[],crec:[]}, JSON.parse(localStorage.getItem(LS)||'{}')); } catch(e){ return {salud:[],prof:[],rel:[],crec:[]}; } }
-  function store(d){ var h=host(); if(h){ var p={}; p[KEY]=d; h.setState(p); } try { localStorage.setItem(LS, JSON.stringify(d)); } catch(e){} }
+  // Cada meta con fecha también sale en tu Calendario (a las 8:00, sin alarma).
+  function calSync(d,p,h){ var ev=Object.assign({},h.state.ev||{}); Object.keys(ev).forEach(function(k){ var L=(ev[k]||[]).filter(function(e){ return String(e.id||'').indexOf('m27-')!==0; }); if(L.length) ev[k]=L; else delete ev[k]; });
+    ['salud','prof','rel','crec'].forEach(function(a){ (d[a]||[]).forEach(function(it){ if(!it.d) return; if(!it.id) it.id='g'+Math.random().toString(36).slice(2,9);
+      (ev[it.d]=ev[it.d]||[]).push({id:'m27-'+it.id,h:8,m:0,t:(it.e?it.e+' ':'')+it.t+' · Mi 2027',al:-1,al2:-1,rep:'no'}); }); });
+    p.ev=ev; }
+  function store(d){ var h=host(); if(h){ var p={}; try{ calSync(d,p,h); }catch(e){} p[KEY]=d; h.setState(p); } try { localStorage.setItem(LS, JSON.stringify(d)); } catch(e){} }
+  var MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'], MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function fmtD(d){ var p=String(d).split('-'); return (+p[2])+' de '+MESL[(+p[1])-1]+(p[0]!=='2027'?' '+p[0]:''); }
+  function camino(){ var by={}; ['salud','prof','rel','crec'].forEach(function(a){ (data[a]||[]).forEach(function(it){ if(!it.d||it.d.slice(0,4)!=='2027') return; var m=+it.d.slice(5,7)-1; (by[m]=by[m]||[]).push(it); }); });
+    document.querySelectorAll('.timeline .steps').forEach(function(st,h){ var html=''; for(var m=h*6;m<h*6+6;m++){ var L=(by[m]||[]).sort(function(x,y){ return x.d<y.d?-1:1; });
+      html+='<button type="button" data-m="'+m+'" aria-label="Ver lo de '+MESL[m]+'" class="step'+(L.length||(data.mesE||{})[m]?'':' off')+'"><div class="dot">'+((data.mesE||{})[m]?esc(data.mesE[m]):(L.length?esc(L[0].e||'⭐'):''))+(L.length>1?'<i class="n">'+L.length+'</i>':'')+'</div><b>'+MES[m]+'</b><span>'+esc(L.map(function(x){return x.t;}).join(', '))+'</span></button>'; }
+      st.innerHTML=html; }); MBY=by; }
+  var MBY={}, NAMEA={salud:'🌿 Salud',prof:'💼 Profesional',rel:'💛 Relaciones',crec:'🌻 Crecimiento personal'};
+  var mes=document.getElementById('mes');
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.steps .step'); if(!b) return; var m=+b.getAttribute('data-m');
+    document.getElementById('mes-t').textContent='Lo que voy a lograr en '+MESL[m];
+    var box=document.getElementById('mes-l'); box.innerHTML=''; mesM=m;
+    var auto=''; ['salud','prof','rel','crec'].forEach(function(a){ (data[a]||[]).forEach(function(it){ if(!auto&&it.d&&it.d.slice(0,4)==='2027'&&(+it.d.slice(5,7)-1)===m) auto=it.e||'⭐'; }); });
+    var me=document.getElementById('mes-e'); me.value=(data.mesE||{})[m]||''; me.placeholder=auto||'🌟'; document.getElementById('mes-auto').textContent=auto?'Si lo dejas vacío, se pone '+auto+' solo.':'Si lo dejas vacío, la bolita queda vacía.';
+    var L=[]; ['salud','prof','rel','crec'].forEach(function(a){ (data[a]||[]).forEach(function(it,i){ if(it.d&&it.d.slice(0,4)==='2027'&&(+it.d.slice(5,7)-1)===m) L.push({a:a,i:i,it:it}); }); });
+    L.sort(function(x,y){ return x.it.d<y.it.d?-1:1; });
+    if(!L.length){ box.innerHTML='<p class="hint" style="margin:0">Todavía no tienes nada para este mes. Toca una meta y ponle una fecha de '+MESL[m]+'.</p>'; }
+    L.forEach(function(o){ var r=document.createElement('button'); r.type='button'; r.className='mrow';
+      r.innerHTML='<span class="me">'+esc(o.it.e||'⭐')+'</span><span><b>'+esc(o.it.t)+'</b><small>'+NAMEA[o.a]+' · 📅 '+fmtD(o.it.d)+'</small></span>';
+      r.onclick=function(){ mes.classList.remove('on'); open(o.a,o.i); }; box.appendChild(r); });
+    mes.classList.add('on'); });
+  var mesM=-1;
+  document.getElementById('mes-e').addEventListener('change',function(e){ if(mesM<0) return; var v=e.target.value.trim(); var E=Object.assign({},data.mesE||{}); if(v) E[mesM]=v.slice(0,8); else delete E[mesM]; data=Object.assign({},data,{mesE:E}); store(data); render(); });
+  document.getElementById('mes-x').onclick=function(){ mes.classList.remove('on'); };
+  mes.addEventListener('click',function(e){ if(e.target===mes) mes.classList.remove('on'); });
   function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
   var data=load(), cur=null;
   // Lo que venía escrito en el mapa también se puede cambiar: la primera vez se pasa a tus datos.
@@ -269,23 +314,24 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
         if(it.g && it.g!==pg){ var gh=document.createElement('div'); gh.className='group'; gh.textContent=it.g; list.appendChild(gh); } pg=it.g||pg;
         var b=document.createElement('button'); b.type='button'; b.className='item mine'; b.style.cssText='display:block;width:100%;text-align:left;font-family:inherit;color:inherit;border-top:0;border-right:0;border-bottom:0';
         b.setAttribute('aria-label', it.t+'. Toca para cambiarlo');
-        b.innerHTML=(it.e?'<span class="e">'+esc(it.e)+'</span>':'')+esc(it.t)+(it.s?'<div class="sub">'+esc(it.s)+'</div>':'')+((it.c||[]).length?'<div class="chips">'+it.c.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('')+'</div>':'');
+        b.innerHTML=(it.e?'<span class="e">'+esc(it.e)+'</span>':'')+esc(it.t)+(it.s?'<div class="sub">'+esc(it.s)+'</div>':'')+(it.d?'<div class="fecha">📅 '+fmtD(it.d)+'</div>':'')+((it.c||[]).length?'<div class="chips">'+it.c.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('')+'</div>':'');
         b.onclick=function(){ open(a,i); }; list.appendChild(b);
       });
-      var add=document.createElement('button'); add.type='button'; add.className='add'; add.textContent='＋ Agregar'; add.onclick=function(){ open(a,-1); }; list.appendChild(add);
+       var add=document.createElement('button'); add.type='button'; add.className='add'; add.textContent='＋ Agregar'; add.onclick=function(){ open(a,-1); }; list.appendChild(add);
     });
+    camino();
   }
-  var sheet=document.getElementById('sheet'), f={t:document.getElementById('f-t'),e:document.getElementById('f-e'),s:document.getElementById('f-s'),c:document.getElementById('f-c')};
+  var sheet=document.getElementById('sheet'), f={t:document.getElementById('f-t'),e:document.getElementById('f-e'),s:document.getElementById('f-s'),c:document.getElementById('f-c'),d:document.getElementById('f-d')};
   var NAMES={salud:'Salud',prof:'Profesional',rel:'Relaciones',crec:'Crecimiento personal'};
   function open(a,i){ cur={a:a,i:i}; var it=i>=0?data[a][i]:{t:'',e:'',s:'',c:[]};
     document.getElementById('sh-t').textContent=(i>=0?'Cambiar en ':'Agregar a ')+NAMES[a];
-    f.t.value=it.t||''; f.e.value=it.e||''; f.s.value=it.s||''; f.c.value=(it.c||[]).join(', ');
+    f.t.value=it.t||''; f.e.value=it.e||''; f.s.value=it.s||''; f.c.value=(it.c||[]).join(', '); f.d.value=it.d||'';
     document.getElementById('del-row').style.display=i>=0?'flex':'none'; sheet.classList.add('on'); setTimeout(function(){ f.t.focus(); },50); }
   function close(){ sheet.classList.remove('on'); cur=null; }
   document.getElementById('b-cancel').onclick=close;
   sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
   document.getElementById('form').onsubmit=function(e){ e.preventDefault(); if(!cur) return; var t=f.t.value.trim(); if(!t){ f.t.focus(); return; }
-    var it={t:t,e:Array.from(f.e.value.trim())[0]?f.e.value.trim().slice(0,8):'',s:f.s.value.trim(),c:f.c.value.split(/,(?!\d{3}\b)/).map(function(x){return x.trim();}).filter(Boolean)};
+    var it={t:t,e:Array.from(f.e.value.trim())[0]?f.e.value.trim().slice(0,8):'',s:f.s.value.trim(),c:f.c.value.split(/,(?!\d{3}\b)/).map(function(x){return x.trim();}).filter(Boolean)}; if(f.d.value) it.d=f.d.value;
     var L=(data[cur.a]||[]).slice(); if(cur.i>=0){ if(L[cur.i]&&L[cur.i].g) it.g=L[cur.i].g; L[cur.i]=it; } else L.push(it); data=Object.assign({},data); data[cur.a]=L; store(data); close(); render(); };
   document.getElementById('b-del').onclick=function(){ if(!cur||cur.i<0) return; var L=data[cur.a].slice(); L.splice(cur.i,1); data=Object.assign({},data); data[cur.a]=L; store(data); close(); render(); };
   render();
