@@ -13,29 +13,37 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--ink)}
 html,body{height:100%;overflow:hidden}
-.wrap{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
-.wrap:active{cursor:grabbing}
-.inner{width:1100px;padding:28px 16px 48px;position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
-.zoom{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:5}
-.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 20px 'Nunito',sans-serif;box-shadow:0 6px 16px rgba(120,80,50,.18);cursor:pointer}
-.zoom button.fit{width:auto;padding:0 16px;border-radius:999px;font-size:13px}
+.pager{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.head{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 8px;margin:0 -10px;padding-left:10px;padding-right:10px;box-shadow:0 10px 14px -12px rgba(120,80,50,.35)}
+.head h1{margin:12px 0 8px}
+.head .root{padding:10px 26px}.head .root .t{font-size:26px}
+.head .timeline{margin-top:0;padding:10px 10px 8px}.head .timeline h2{font-size:16px;margin:0 0 8px}
+.head .dot{width:36px;height:36px;font-size:17px}.head .steps::before{top:18px}
+.head .step span{font-size:10.5px}
+.page{flex:0 0 100%;height:100%;overflow:auto;touch-action:pan-x pan-y;scroll-snap-align:start;padding:0 10px 70px}
+.dots{position:fixed;left:16px;bottom:20px;display:flex;justify-content:flex-start;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.dots span{width:9px;height:9px;border-radius:50%;background:#D9C1A9}
+.dots span.on{width:24px;border-radius:999px;background:var(--rust)}
+.swipe{position:fixed;right:8px;bottom:6px;z-index:6;border:0;border-radius:999px;background:#fff;color:var(--ink);font:800 13px 'Nunito',sans-serif;padding:8px 12px;box-shadow:0 6px 16px rgba(120,80,50,.18);min-height:36px;cursor:pointer}
+.swipe.l{right:8px;left:auto}
 h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);font-weight:600}
 .rootrow{display:flex;justify-content:center}
-.root{background:linear-gradient(135deg,var(--rust),#E59A68);color:#fff;padding:22px 44px;border-radius:28px;box-shadow:0 12px 30px rgba(196,100,63,.35);text-align:center}
-.root .t{font-family:'Fraunces',serif;font-size:36px;font-weight:700;line-height:1}
+.root{background:linear-gradient(135deg,var(--rust),#E59A68);color:#fff;padding:14px 30px;border-radius:28px;box-shadow:0 12px 30px rgba(196,100,63,.35);text-align:center}
+.root .t{font-family:'Fraunces',serif;font-size:30px;font-weight:700;line-height:1}
 .root .s{font-size:13px;opacity:.92;margin-top:6px;letter-spacing:.05em}
 .stem{width:2.5px;height:28px;background:var(--line);margin:0 auto}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;position:relative;padding-top:28px}
-.cols::before{content:'';position:absolute;top:0;left:12.5%;right:12.5%;height:28px;border:2.5px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}
-.cols::after{content:'';position:absolute;top:0;left:37.5%;right:37.5%;height:28px;border-left:2.5px solid var(--line);border-right:2.5px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative;padding-top:24px}
+.cols::before{content:'';position:absolute;top:0;left:25%;right:25%;height:24px;border:2.5px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}
+.pagetitle{font-family:'Fraunces',serif;text-align:center;font-size:22px;font-weight:700;margin:2px 0 0}
 .col{display:flex;flex-direction:column;align-items:stretch}
-.area{background:#fff;border-radius:22px;padding:36px 16px 16px;box-shadow:0 8px 22px rgba(120,80,50,.12);text-align:center;position:relative;margin-top:26px}
+.area{background:#fff;border-radius:20px;padding:32px 8px 12px;box-shadow:0 8px 22px rgba(120,80,50,.12);text-align:center;position:relative;margin-top:26px}
 .icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;position:absolute;top:-27px;left:50%;transform:translateX(-50%);border:4px solid var(--bg)}
 .area .t{font-family:'Fraunces',serif;font-size:20px;font-weight:700}
 .area .s{font-size:12px;color:var(--soft);margin-top:2px}
-.list{position:relative;margin:0 0 0 22px;padding:18px 0 0 18px;border-left:2.5px solid var(--line)}
-.item{position:relative;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 5px 14px rgba(120,80,50,.08);font-weight:800;font-size:14px;line-height:1.3}
-.item::before{content:'';position:absolute;left:-20px;top:22px;width:18px;border-top:2.5px solid var(--line)}
+.list{position:relative;margin:0 0 0 10px;padding:16px 0 0 12px;border-left:2.5px solid var(--line)}
+.item{position:relative;background:#fff;border-radius:14px;padding:11px 10px;margin-bottom:12px;box-shadow:0 5px 14px rgba(120,80,50,.08);font-weight:800;font-size:14px;line-height:1.3}
+.item::before{content:'';position:absolute;left:-14px;top:22px;width:12px;border-top:2.5px solid var(--line)}
 .item .e{margin-right:6px}
 .sub{font-weight:600;font-size:12.5px;color:var(--soft);margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -49,17 +57,18 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 .crec .icon{background:var(--plum)} .crec .area{border-top:5px solid var(--plum)} .crec .item{border-left:5px solid var(--plum)} .crec .chip{background:var(--plum)}
 .item.empty{border-left:2px dashed var(--line)!important}
 
-.timeline{margin-top:34px;background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 8px 22px rgba(120,80,50,.10)}
-.timeline h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 14px;text-align:center}
-.steps{display:flex;justify-content:space-between;position:relative}
-.steps::before{content:'';position:absolute;top:19px;left:8%;right:8%;border-top:2.5px dashed var(--line)}
-.step{text-align:center;position:relative;flex:1}
-.dot{width:40px;height:40px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:19px;background:#FBEFD3;border:3px solid var(--mustard)}
-.step b{display:block;font-size:13px}
-.step span{font-size:12px;color:var(--soft)}
+.timeline{margin-top:16px;background:#fff;border-radius:22px;padding:18px 16px;box-shadow:0 8px 22px rgba(120,80,50,.10)}
+.timeline h2{font-family:'Fraunces',serif;font-size:21px;margin:0 0 14px;text-align:center}
+.steps{display:flex;justify-content:space-between;position:relative;gap:2px}
+.steps::before{content:'';position:absolute;top:22px;left:7%;right:7%;border-top:2.5px dashed var(--line)}
+.step{text-align:center;position:relative;flex:1 1 0;min-width:0}
+.dot{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:21px;background:#FBEFD3;border:3px solid var(--mustard);position:relative}
+.step.off .dot{background:var(--bg);border:3px dashed var(--line)}
+.step b{display:block;font-size:14px}
+.step span{display:block;font-size:11.5px;line-height:1.25;color:var(--soft);margin-top:2px}
 .rel .item{border-left:5px solid var(--rose)} .rel .chip{background:var(--rose)}
 .add{display:block;width:100%;border:2px dashed var(--line);background:transparent;color:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;font:800 14px 'Nunito',sans-serif;cursor:pointer;position:relative;min-height:44px}
-.add::before{content:'';position:absolute;left:-20px;top:22px;width:18px;border-top:2.5px solid var(--line)}
+.add::before{content:'';position:absolute;left:-14px;top:22px;width:12px;border-top:2.5px solid var(--line)}
 .item.mine{cursor:pointer}
 .sheet{position:fixed;inset:0;background:rgba(74,52,40,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;padding:8px}
 .sheet.on{display:flex}
@@ -74,12 +83,16 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 </style>
 </head>
 <body>
-<div class="wrap"><div class="inner">
-  <h1>Método ZIL · Planning</h1>
-  <div class="rootrow"><div class="root"><div class="t">Mi 2027 ✨</div><div class="s">mi mapa, mis metas</div></div></div>
-  <div class="stem"></div>
-
-  <div class="cols">
+<div class="pager" id="pager">
+  <section class="page" aria-label="Salud y Profesional"><div class="zc"><div class="head">
+    <div class="timeline">
+      <h2>Mi camino 2027 · enero a junio</h2>
+      <div class="steps"><div class="step"><div class="dot">🛠️</div><b>Ene</b><span>Empiezo app, página y programa</span></div><div class="step off"><div class="dot"></div><b>Feb</b><span></span></div><div class="step off"><div class="dot"></div><b>Mar</b><span></span></div><div class="step off"><div class="dot"></div><b>Abr</b><span></span></div><div class="step off"><div class="dot"></div><b>May</b><span></span></div><div class="step off"><div class="dot"></div><b>Jun</b><span></span></div></div>
+    </div>
+    <h1>Método ZIL · Planning</h1>
+    <div class="rootrow"><div class="root"><div class="t">Mi 2027 ✨</div><div class="s">mi mapa, mis metas</div></div></div>
+</div>    <div class="stem"></div>
+    <div class="cols">
     <!-- SALUD -->
     <div class="col salud" data-area="salud">
       <div class="area"><div class="icon">🌿</div><div class="t">Salud</div><div class="s">cuerpo y energía</div></div>
@@ -129,7 +142,17 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
         </div>
       </div>
     </div>
-
+    </div>
+  </div></section>
+  <section class="page" aria-label="Relaciones y Crecimiento personal"><div class="zc"><div class="head">
+    <div class="timeline">
+      <h2>Mi camino 2027 · julio a diciembre</h2>
+      <div class="steps"><div class="step"><div class="dot">🏁</div><b>Jul</b><span>Termino app, página y programa</span></div><div class="step"><div class="dot">📦</div><b>Ago</b><span>1 de agosto me mudo y organizo mi casa</span></div><div class="step"><div class="dot">🚀</div><b>Sep</b><span>Lanzo el Método ZIL</span></div><div class="step off"><div class="dot"></div><b>Oct</b><span></span></div><div class="step off"><div class="dot"></div><b>Nov</b><span></span></div><div class="step off"><div class="dot"></div><b>Dic</b><span></span></div></div>
+    </div>
+    <h1>Método ZIL · Planning</h1>
+    <div class="rootrow"><div class="root"><div class="t">Mi 2027 ✨</div><div class="s">mi mapa, mis metas</div></div></div>
+</div>    <div class="stem"></div>
+    <div class="cols">
     <!-- RELACIONES -->
     <div class="col rel" data-area="rel">
       <div class="area"><div class="icon">💛</div><div class="t">Relaciones</div><div class="s">familia y hogar</div></div>
@@ -148,18 +171,11 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
         <div class="item"><span class="e">🎉</span>Diversión</div>
       </div>
     </div>
-  </div>
-
-  <div class="timeline">
-    <h2>Mi camino 2027</h2>
-    <div class="steps">
-      <div class="step"><div class="dot">🛠️</div><b>Enero – Julio</b><span>Termino app, página y programa</span></div>
-      <div class="step"><div class="dot">📦</div><b>1 de agosto</b><span>Me mudo</span></div>
-      <div class="step"><div class="dot">🧹</div><b>Agosto</b><span>Organizo y limpio mi casa</span></div>
-      <div class="step"><div class="dot">🚀</div><b>Septiembre</b><span>Lanzo el Método ZIL</span></div>
     </div>
-  </div>
-</div></div>
+    </div></section>
+</div>
+<div class="dots" aria-hidden="true"><span class="on"></span><span></span></div>
+<button type="button" class="swipe" id="swipe">Relaciones y Crecimiento →</button>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><form class="card" id="form">
   <div class="row" style="margin:0 0 4px"><button type="button" class="b-cancel" id="b-cancel">Cancelar</button><button type="submit" class="b-save">Guardar</button></div>
   <h3 id="sh-t">Agregar a mi 2027</h3>
@@ -170,42 +186,24 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
   <p class="hint">Separa las etiquetas con coma.</p>
   <div class="row" id="del-row"><button type="button" class="b-del" id="b-del">Borrar</button></div>
 </form></div>
-<div class="zoom"><button id="out" aria-label="Alejar">−</button><button class="fit" id="fit">Ver todo</button><button id="in" aria-label="Acercar">+</button></div>
 <script>
 (function(){
-  var wrap=document.querySelector('.wrap'), el=document.querySelector('.inner');
-  var s=1,x=0,y=0,MIN=0.03,MAX=6,pts=new Map(),last=null;
-  function clampPos(){
-    var W=wrap.clientWidth,H=wrap.clientHeight,cw=el.offsetWidth*s,ch=el.offsetHeight*s;
-    x = cw<=W ? (W-cw)/2 : Math.min(0,Math.max(W-cw,x));
-    y = ch<=H ? (H-ch)/2 : Math.min(0,Math.max(H-ch,y));
-  }
-  function apply(){clampPos();el.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-  function fitScale(){return Math.min(1,wrap.clientWidth/el.offsetWidth,wrap.clientHeight/el.offsetHeight);}
-  function zoomAt(ns,cx,cy){MIN=fitScale();ns=Math.min(MAX,Math.max(MIN,ns));x=cx-(cx-x)*ns/s;y=cy-(cy-y)*ns/s;s=ns;if(s<=MIN+1e-6){x=(wrap.clientWidth-el.offsetWidth*s)/2;}apply();}
-  function fit(){var w=wrap.clientWidth;MIN=fitScale();s=MIN;x=(w-el.offsetWidth*s)/2;y=0;apply();}
-  wrap.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('button'))return;wrap.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;});
-  wrap.addEventListener('pointermove',function(e){
-    if(!pts.has(e.pointerId))return;
-    var prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===1){x+=e.clientX-prev.x;y+=e.clientY-prev.y;apply();}
-    else if(pts.size===2){
-      var a=Array.from(pts.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
-      if(last){x+=cx-last.cx;y+=cy-last.cy;zoomAt(s*d/last.d,cx,cy);}
-      last={d:d,cx:cx,cy:cy};
-    }
-  });
-  function up(e){pts.delete(e.pointerId);last=null;}
-  wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
-  wrap.addEventListener('wheel',function(e){e.preventDefault();
-    if(e.ctrlKey){zoomAt(s*Math.exp(-e.deltaY*0.01),e.clientX,e.clientY);}else{x-=e.deltaX;y-=e.deltaY;apply();}
-  },{passive:false});
-  document.getElementById('in').onclick=function(){zoomAt(s*1.25,wrap.clientWidth/2,wrap.clientHeight/2);};
-  document.getElementById('out').onclick=function(){zoomAt(s/1.25,wrap.clientWidth/2,wrap.clientHeight/2);};
-  document.getElementById('fit').onclick=fit;
-  document.querySelectorAll('.zoom button').forEach(function(b){b.addEventListener('pointerdown',function(e){e.stopPropagation();});});
-  window.addEventListener('resize',fit);
-  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);} fit();
+  var pg=document.getElementById('pager'), dots=document.querySelectorAll('.dots span'), sw=document.getElementById('swipe');
+  function at(){ return Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)); }
+  function upd(){ var k=at(); dots.forEach(function(d,i){ d.classList.toggle('on',i===k); }); sw.textContent=k===0?'Relaciones y Crecimiento →':'← Salud y Profesional'; sw.classList.toggle('l',k===1); }
+  pg.addEventListener('scroll',function(){ window.requestAnimationFrame(upd); },{passive:true});
+  sw.onclick=function(){ pg.scrollTo({left:at()===0?pg.clientWidth:0,behavior:'smooth'}); };
+  upd();
+  // Dos dedos para acercar o alejar (cada parte por su lado).
+  var z=1, d0=0, z0=1;
+  function zcs(){ return document.querySelectorAll('.zc'); }
+  function setZ(v){ z=Math.min(2.5,Math.max(0.6,v)); zcs().forEach(function(c){ c.style.zoom=z; }); }
+  function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); }
+  pg.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=dist(e.touches); z0=z; } },{passive:true});
+  pg.addEventListener('touchmove',function(e){ if(e.touches.length===2&&d0){ e.preventDefault(); setZ(z0*dist(e.touches)/d0); } },{passive:false});
+  pg.addEventListener('touchend',function(e){ if(e.touches.length<2) d0=0; });
+  pg.addEventListener('wheel',function(e){ if(e.ctrlKey){ e.preventDefault(); setZ(z*Math.exp(-e.deltaY*0.01)); } },{passive:false});
+  ['gesturestart','gesturechange'].forEach(function(n){ document.addEventListener(n,function(e){ e.preventDefault(); },{passive:false}); });
 })();
 </script>
 <script>
