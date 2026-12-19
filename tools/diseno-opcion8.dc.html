@@ -1230,7 +1230,7 @@ textarea,input{font-family:inherit}
           </div>
         </sc-if>
         <sc-if value="{{ superJustSaved }}" hint-placeholder-val="{{ false }}">
-          <span style="font-size: 14px; font-weight: 600; color: #6B7043">Lista guardada abajo, en Mis listas guardadas.</span>
+          <span role="status" style="font-size: 14px; font-weight: 600; color: #6B7043">{{ superSavedMsg }}</span>
         </sc-if>
 
         <h2 style="margin: 10px 0 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; font-weight: 400">Mis listas guardadas</h2>
@@ -1258,7 +1258,7 @@ textarea,input{font-family:inherit}
         </sc-if>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
           <sc-for list="{{ savedLists }}" as="l" hint-placeholder-count="2">
-            <button type="button" onClick="{{ l.open }}" aria-label="{{ l.aria }}" style="border: 0; text-align: left; border-radius: 16px; background: #E8D8CA; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; font-family: inherit; box-shadow: 0 3px 10px rgba(51,36,27,0.07)">
+            <button type="button" onClick="{{ l.open }}" aria-label="{{ l.aria }}" style="{{ l.bg }}; border: 0; text-align: left; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; font-family: inherit; box-shadow: 0 3px 10px rgba(51,36,27,0.07)">
               <span style="font-size: 14px; font-weight: 800; color: #33241B">🛒 {{ l.title }}</span>
               <span style="font-size: 12px; font-weight: 700; color: #5E3E28">{{ l.count }}</span>
               <span style="font-size: 12px; color: #5B4739; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ l.items }}</span>
@@ -3103,12 +3103,20 @@ class Component extends DCLogic {
       superFotoOn: !!s.superFoto, superFotoTh: s.superFoto ? s.superFoto.th : '', superFotoL: s.superFoto ? 'Cambiar' : 'Foto',
       superFotoAdd: pickFoto((r) => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: r }); }),
       superFotoX: () => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: null }); },
-      superEmpty: (s.lists.super || []).length === 0, superAsk: !!s.superAsk, superActions: !s.superAsk && (s.lists.super || []).length > 0, superJustSaved: !!s.superSaved,
+      superEmpty: (s.lists.super || []).length === 0, superAsk: !!s.superAsk, superActions: !s.superAsk && (s.lists.super || []).length > 0, superJustSaved: !!s.superSaved, superSavedMsg: s.superSaved === 'upd' ? 'Listo: se actualizó tu lista guardada, abajo.' : 'Lista guardada abajo, en Mis listas guardadas.',
       superAskClear: () => set({ superAsk: true, superSaved: false }), superCancel: () => set({ superAsk: false }),
-      superClear: () => { const L = Object.assign({}, me.state.lists); L.super = []; set({ lists: L, superAsk: false }); },
-      superSave: () => { const cur = me.state.lists.super || []; if (!cur.length) return; const d = new Date(); const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        set({ saved: [{ title: 'Lista del ' + d.getDate() + ' ' + M[d.getMonth()], items: cur.map((x) => x.t) }].concat(me.state.saved), superSaved: true }); },
-      savedLists: s.saved.map((l, i) => ({ title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
+      superClear: () => { const L = Object.assign({}, me.state.lists); L.super = []; set({ lists: L, superAsk: false, superFrom: null }); },
+      superSave: () => { const st = me.state; const cur = st.lists.super || []; if (!cur.length) return; const d = new Date(); const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const items = cur.map((x) => x.t); const fotos = {}; cur.forEach((x) => { if (x.foto) fotos[x.t] = x.foto; });
+        const key = (L) => L.map((x) => String(x).toLowerCase().trim()).sort().join('|');
+        const S = (st.saved || []).slice(); const title = 'Lista del ' + d.getDate() + ' ' + M[d.getMonth()];
+        let k = st.superFrom ? S.findIndex((l) => l.id === st.superFrom) : -1;
+        if (k < 0) k = S.findIndex((l) => key(l.items) === key(items));
+        if (k >= 0) S[k] = Object.assign({}, S[k], { items: items, fotos: fotos, id: S[k].id || ('l' + Date.now().toString(36)) });
+        else S.unshift({ id: 'l' + Date.now().toString(36), title: title, items: items, fotos: fotos });
+        const L = Object.assign({}, st.lists); L.super = [];
+        set({ saved: S, lists: L, superFrom: null, superSaved: k >= 0 ? 'upd' : 'new', superEd: null }); },
+      savedLists: s.saved.map((l, i) => ({ bg: 'background: ' + ['#C9D2A4', '#EFBCA9', '#F1D48E', '#D9BFA6'][i % 4], title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
         open: () => set({ savedEd: { i: i, title: l.title, items: l.items.slice() } }) })), noSaved: s.saved.length === 0,
       savedEdOn: !!s.savedEd, savedEdTitle: s.savedEd ? s.savedEd.title : '',
       savedEdTitleIn: (e) => set({ savedEd: Object.assign({}, me.state.savedEd, { title: e.target.value }) }),
@@ -3118,7 +3126,10 @@ class Component extends DCLogic {
       savedEdAdd: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.concat(['']); set({ savedEd: o }); },
       savedEdSave: () => { const o = me.state.savedEd; const L = me.state.saved.slice(); if (L[o.i]) L[o.i] = Object.assign({}, L[o.i], { title: String(o.title || '').trim() || L[o.i].title, items: o.items.map((x) => String(x).trim()).filter(Boolean) }); set({ saved: L, savedEd: null }); },
       savedEdDel: () => { const o = me.state.savedEd; if (!window.confirm('¿Eliminar la lista "' + o.title + '"?')) return; set({ saved: me.state.saved.filter((x, k) => k !== o.i), savedEd: null }); },
-      savedEdUse: () => { const o = me.state.savedEd; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase()); L.super = [].concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => ({ t: x, d: false }))).concat(L.super || []); set({ lists: L, savedEd: null }); },
+      savedEdUse: () => { const o = me.state.savedEd; const S = me.state.saved.slice(); const src = S[o.i] || {}; const id = src.id || ('l' + Date.now().toString(36)); if (S[o.i] && !S[o.i].id) S[o.i] = Object.assign({}, S[o.i], { id: id });
+        const F = src.fotos || {}; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase());
+        L.super = [].concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => (F[x] ? { t: x, d: false, foto: F[x] } : { t: x, d: false }))).concat(L.super || []);
+        set({ lists: L, saved: S, savedEd: null, superFrom: id, superSaved: false }); },
       blessed, saveBlessed: () => { if (me.state.blessed.some((b) => b.trim())) set({ blessedSaved: true }); }, blessedSaved: s.blessedSaved,
       products, settings, nav
     });
