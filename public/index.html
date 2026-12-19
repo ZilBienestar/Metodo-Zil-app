@@ -1397,6 +1397,8 @@ button{-webkit-tap-highlight-color:transparent}
             <sc-for list="{{ savedEdItems }}" as="it" hint-placeholder-count="3">
               <div style="display: flex; gap: 6px; align-items: center">
                 <input type="text" aria-label="{{ it.aria }}" value="{{ it.v }}" onInput="{{ it.in }}" style="flex: 1 1 auto; min-width: 0; border: 2px solid #EFE4D4; border-radius: 12px; padding: 0 12px; min-height: 44px; font: inherit; font-size: 15px; color: #33241B; background: #FFFFFF">
+                <sc-if value="{{ it.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ it.verFoto }}" aria-label="Ver foto en grande" style="flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 2px solid #E2D2BC; border-radius: 10px; overflow: hidden; background: #EFE4D4"><img src="{{ it.th }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></button></sc-if>
+                <button type="button" onClick="{{ it.addFoto }}" aria-label="{{ it.fotoAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 2px solid #E2D2BC; border-radius: 50%; background: #FFFFFF; font-size: 17px; padding: 0">📷</button>
                 <button type="button" onClick="{{ it.del }}" aria-label="{{ it.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: #F6D3C8; color: #A34A30; font-size: 16px; font-weight: 800">✕</button>
               </div>
             </sc-for>
@@ -4047,14 +4049,15 @@ class Component extends DCLogic {
         const L = Object.assign({}, st.lists); L.super = [];
         set({ saved: S, lists: L, superFrom: null, superSaved: k >= 0 ? 'upd' : 'new', superEd: null }); },
       savedLists: s.saved.map((l, i) => ({ bg: 'background: ' + ['#C9D2A4', '#EFBCA9', '#F1D48E', '#D9BFA6'][i % 4], title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
-        open: () => set({ savedEd: { i: i, title: l.title, items: l.items.slice() } }) })), noSaved: s.saved.length === 0,
+        open: () => set({ savedEd: { i: i, title: l.title, items: l.items.slice(), fotos: l.items.map((t) => (l.fotos || {})[t] || null) } }) })), noSaved: s.saved.length === 0,
       savedEdOn: !!s.savedEd, savedEdTitle: s.savedEd ? s.savedEd.title : '',
       savedEdTitleIn: (e) => set({ savedEd: Object.assign({}, me.state.savedEd, { title: e.target.value }) }),
-      savedEdItems: s.savedEd ? s.savedEd.items.map((v, j) => ({ v: v, aria: 'Producto ' + (j + 1), delAria: 'Quitar ' + (v || 'producto'),
+      savedEdItems: s.savedEd ? s.savedEd.items.map((v, j) => { const F = (s.savedEd.fotos || [])[j] || null; const setF = (r) => { const o = Object.assign({}, me.state.savedEd); o.fotos = (o.fotos || o.items.map(() => null)).slice(); o.fotos[j] = r; set({ savedEd: o }); }; return { v: v, aria: 'Producto ' + (j + 1), delAria: 'Quitar ' + (v || 'producto'),
+        hasFoto: !!F, th: F ? F.th : '', verFoto: F ? verFoto(F) : () => {}, fotoAria: (F ? 'Cambiar foto de ' : 'Tomar o poner foto a ') + (v || 'producto'), addFoto: pickFoto(setF),
         in: (e) => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.slice(); o.items[j] = e.target.value; set({ savedEd: o }); },
-        del: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.filter((x, k) => k !== j); set({ savedEd: o }); } })) : [],
-      savedEdAdd: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.concat(['']); set({ savedEd: o }); },
-      savedEdSave: () => { const o = me.state.savedEd; const L = me.state.saved.slice(); if (L[o.i]) L[o.i] = Object.assign({}, L[o.i], { title: String(o.title || '').trim() || L[o.i].title, items: o.items.map((x) => String(x).trim()).filter(Boolean) }); set({ saved: L, savedEd: null }); },
+        del: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.filter((x, k) => k !== j); o.fotos = (o.fotos || []).filter((x, k) => k !== j); set({ savedEd: o }); } }; }) : [],
+      savedEdAdd: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.concat(['']); o.fotos = (o.fotos || []).concat([null]); set({ savedEd: o }); },
+      savedEdSave: () => { const o = me.state.savedEd; const L = me.state.saved.slice(); if (L[o.i]) { const fotos = {}; const items = []; o.items.forEach((x, j) => { const t = String(x).trim(); if (!t) return; items.push(t); if ((o.fotos || [])[j]) fotos[t] = o.fotos[j]; }); L[o.i] = Object.assign({}, L[o.i], { title: String(o.title || '').trim() || L[o.i].title, items: items, fotos: fotos }); } set({ saved: L, savedEd: null }); },
       savedEdDel: () => { const o = me.state.savedEd; if (!window.confirm('¿Eliminar la lista "' + o.title + '"?')) return; set({ saved: me.state.saved.filter((x, k) => k !== o.i), savedEd: null }); },
       savedEdUse: () => { const o = me.state.savedEd; const S = me.state.saved.slice(); const src = S[o.i] || {}; const id = src.id || ('l' + Date.now().toString(36)); if (S[o.i] && !S[o.i].id) S[o.i] = Object.assign({}, S[o.i], { id: id });
         const F = src.fotos || {}; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase());
