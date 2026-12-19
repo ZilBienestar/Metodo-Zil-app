@@ -263,6 +263,7 @@
     var frag = document.createDocumentFragment();
     build(tpl, vals, frag);
     app.replaceChildren(frag);
+    if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     if (view === lastView) {
       Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (scrolls[i]) z.scrollTop = scrolls[i]; });
       if (focus && focus.path) {

@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Método ZIL">
 <link rel="manifest" href="/manifest.webmanifest">
+<script src="/i18n-en.js"></script>
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1669,6 +1670,13 @@ button{-webkit-tap-highlight-color:transparent}
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
             </button>
           </sc-for>
+          <div style="border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 10px 16px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+            <span style="font-size: 16px; font-weight: 600; color: #33241B">🌐 Idioma</span>
+            <span role="group" aria-label="Idioma de la app" style="display: flex; gap: 6px">
+              <button type="button" onClick="{{ langEs }}" aria-pressed="{{ langEsOn }}" data-notr="1" style="{{ langEsSt }}">Español</button>
+              <button type="button" onClick="{{ langEn }}" aria-pressed="{{ langEnOn }}" data-notr="1" style="{{ langEnSt }}">English</button>
+            </span>
+          </div>
           <button type="button" onClick="{{ zilLogout }}" style="border: 0; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; text-align: left; font-size: 16px; font-weight: 700; color: #B5543A">Cerrar sesión</button>
         </div>
       </div>
@@ -2066,6 +2074,7 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var frag = document.createDocumentFragment();
     build(tpl, vals, frag);
     app.replaceChildren(frag);
+    if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     if (view === lastView) {
       Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (scrolls[i]) z.scrollTop = scrolls[i]; });
       if (focus && focus.path) {
@@ -3918,7 +3927,10 @@ class Component extends DCLogic {
       notaFotoAdd: pickFoto((r) => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: r }); }),
       notaFotoX: () => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: null }); },
       fotoBusy: !!s.fotoBusy, fotoViewOn: !!s.fotoView, fotoViewUrl: (s.fotoView && s.fotoView.url) || '', fotoViewLoading: !!(s.fotoView && s.fotoView.loading), fotoClose: () => set({ fotoView: null }),
-      goPerfil: go('perfil'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
+      goPerfil: go('perfil'),
+      langEs: () => set({ lang: 'es' }), langEn: () => set({ lang: 'en' }), langEsOn: s.lang !== 'en' ? 'true' : 'false', langEnOn: s.lang === 'en' ? 'true' : 'false',
+      langEsSt: 'border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.lang !== 'en' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;'),
+      langEnSt: 'border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.lang === 'en' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
       seguir: go('ejercicios'),
       progDates: 'Semana del ' + rng(DAYS[0], DAYS[6]) + ' · hoy, ' + DNAMES[TI].toLowerCase() + ' ' + NOW.getDate(),
       progMood: topMood !== undefined ? MOODS[topMood][0] : '—', goProgreso: go('progreso'), onProgreso: sub === 'progreso',
