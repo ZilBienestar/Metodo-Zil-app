@@ -3411,7 +3411,7 @@ class Component extends DCLogic {
     // Lo que se acaba entra solo a la lista del súper; lo que se repone sale de ella.
     const invSync = (inv, lists) => { const L = Object.assign({}, lists); let sup = (L.super || []).slice();
       inv.forEach((i) => { const ix = sup.findIndex((x) => x.inv === i.id || (!x.inv && invNorm(x.t) === invNorm(i.n)));
-        if (invLowF(i)) { if (ix < 0) sup.push({ t: i.n, d: false, inv: i.id }); else if (sup[ix].inv === i.id && sup[ix].t !== i.n) sup[ix] = Object.assign({}, sup[ix], { t: i.n }); }
+        if (invLowF(i)) { if (ix < 0) sup.unshift({ t: i.n, d: false, inv: i.id }); else if (sup[ix].inv === i.id && sup[ix].t !== i.n) sup[ix] = Object.assign({}, sup[ix], { t: i.n }); }
         else if (ix >= 0 && sup[ix].inv === i.id) sup.splice(ix, 1); });
       const ids = {}; inv.forEach((i) => { ids[i.id] = 1; }); sup = sup.filter((x) => !x.inv || ids[x.inv]);
       L.super = sup; return L; };
@@ -3823,7 +3823,7 @@ class Component extends DCLogic {
       const sup = Array.isArray(d.super) ? d.super : [];
       if (sup.length) {
         const L = Object.assign({}, st.lists); const cur = (L.super || []).slice();
-        sup.forEach((x) => { const t = String(x || '').trim().slice(0, 60); if (!t) return; cur.push({ t: t, d: false }); items.push('🛒 ' + t); });
+        sup.forEach((x) => { const t = String(x || '').trim().slice(0, 60); if (!t) return; cur.unshift({ t: t, d: false }); items.push('🛒 ' + t); });
         L.super = cur; patch.lists = L;
       }
       return { items: items, patch: patch, undo: items.length ? undo : null };
@@ -4024,11 +4024,12 @@ class Component extends DCLogic {
       detos: mkChecks('detos'), inDeto: s.inputs['in-deto'] || '', onDetoIn: setIn('in-deto'), addDeto: addTo('detos', 'in-deto'),
       ...invVals,
       superItems: mkChecks('super').map((q, i) => { const editing = !!(s.superEd && s.superEd.i === i); return Object.assign(q, rowFoto('super', i), {
+        del: () => { if (!window.confirm('¿Estás segura de que quieres eliminar "' + q.t + '"?')) return; const old = ((me.state.lists.super || [])[i] || {}).foto; if (old && window.zilFoto) window.zilFoto.remove(old); const L = Object.assign({}, me.state.lists); L.super = (L.super || []).filter((x, j) => j !== i); set({ lists: L }); },
         editing: editing, notEditing: !editing, editVal: editing ? s.superEd.t : '', editAria: 'Cambiar ' + q.t,
         edit: () => set({ superEd: { i: i, t: q.t } }), editInput: (e) => set({ superEd: Object.assign({}, me.state.superEd, { t: e.target.value }) }),
         editCancel: () => set({ superEd: null }),
         editSave: () => { const t = ((me.state.superEd || {}).t || '').trim(); if (t) setItem('super', i, { t: t }); set({ superEd: null }); } }); }), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: () => { const st = me.state; const t = (st.inputs['in-super'] || '').trim(); if (!t && !st.superFoto) return; const it = { t: t || '📷 Foto', d: false }; if (st.superFoto) it.foto = st.superFoto;
-        const L = Object.assign({}, st.lists); L.super = (L.super || []).concat([it]); const I = Object.assign({}, st.inputs); I['in-super'] = ''; set({ lists: L, inputs: I, superFoto: null }); },
+        const L = Object.assign({}, st.lists); L.super = [it].concat(L.super || []); const I = Object.assign({}, st.inputs); I['in-super'] = ''; set({ lists: L, inputs: I, superFoto: null }); },
       superFotoOn: !!s.superFoto, superFotoTh: s.superFoto ? s.superFoto.th : '', superFotoL: s.superFoto ? 'Cambiar' : 'Foto',
       superFotoAdd: pickFoto((r) => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: r }); }),
       superFotoX: () => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: null }); },
@@ -4047,7 +4048,7 @@ class Component extends DCLogic {
       savedEdAdd: () => { const o = Object.assign({}, me.state.savedEd); o.items = o.items.concat(['']); set({ savedEd: o }); },
       savedEdSave: () => { const o = me.state.savedEd; const L = me.state.saved.slice(); if (L[o.i]) L[o.i] = Object.assign({}, L[o.i], { title: String(o.title || '').trim() || L[o.i].title, items: o.items.map((x) => String(x).trim()).filter(Boolean) }); set({ saved: L, savedEd: null }); },
       savedEdDel: () => { const o = me.state.savedEd; if (!window.confirm('¿Eliminar la lista "' + o.title + '"?')) return; set({ saved: me.state.saved.filter((x, k) => k !== o.i), savedEd: null }); },
-      savedEdUse: () => { const o = me.state.savedEd; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase()); L.super = (L.super || []).concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => ({ t: x, d: false }))); set({ lists: L, savedEd: null }); },
+      savedEdUse: () => { const o = me.state.savedEd; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase()); L.super = [].concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => ({ t: x, d: false }))).concat(L.super || []); set({ lists: L, savedEd: null }); },
       blessed, saveBlessed: () => { if (me.state.blessed.some((b) => b.trim())) set({ blessedSaved: true }); }, blessedSaved: s.blessedSaved,
       products, settings, nav
     });
