@@ -1169,9 +1169,16 @@ textarea,input{font-family:inherit}
         </div>
         <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Ve al súper solo con tu lista. Marca lo que ya tienes en el carrito. Toca un producto para cambiarlo o ponerle foto.</p>
         <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B; text-align: center">Guardando la foto…</span></sc-if>
-        <div style="display: flex; gap: 8px">
-          <input type="text" aria-label="Nuevo producto" value="{{ inSuper }}" onChange="{{ onSuperIn }}" placeholder="Agregar a la lista…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 48px; font-size: 15px; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <button type="button" onClick="{{ addSuper }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 48px; padding: 0 16px">+ Agregar</button>
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <label for="super8" style="font-size: 14px; font-weight: 600; color: #5B4739">Agregar a la lista</label>
+          <input id="super8" type="text" value="{{ inSuper }}" onChange="{{ onSuperIn }}" placeholder="Ej: Leche, pan, huevos…" style="border: 0; border-radius: 14px; background: #F7F0E6; padding: 0 12px; min-height: 48px; font-size: 15px; color: #33241B; box-sizing: border-box; width: 100%">
+          <div style="display: flex; align-items: center; gap: 10px; justify-content: space-between">
+            <span style="display: flex; align-items: center; gap: 8px">
+              <button type="button" onClick="{{ superFotoAdd }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ superFotoL }}</button>
+              <sc-if value="{{ superFotoOn }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 46px; height: 46px; flex: 0 0 auto"><img src="{{ superFotoTh }}" alt="Foto para el producto" style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; display: block"><button type="button" onClick="{{ superFotoX }}" aria-label="Quitar foto" style="position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; background: #4A3226; color: #FFFFFF; font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center">✕</button></span></sc-if>
+            </span>
+            <button type="button" onClick="{{ addSuper }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">+ Agregar</button>
+          </div>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <sc-if value="{{ superEmpty }}" hint-placeholder-val="{{ false }}">
@@ -3086,7 +3093,11 @@ class Component extends DCLogic {
         editing: editing, notEditing: !editing, editVal: editing ? s.superEd.t : '', editAria: 'Cambiar ' + q.t,
         edit: () => set({ superEd: { i: i, t: q.t } }), editInput: (e) => set({ superEd: Object.assign({}, me.state.superEd, { t: e.target.value }) }),
         editCancel: () => set({ superEd: null }),
-        editSave: () => { const t = ((me.state.superEd || {}).t || '').trim(); if (t) setItem('super', i, { t: t }); set({ superEd: null }); } }); }), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: addTo('super', 'in-super'),
+        editSave: () => { const t = ((me.state.superEd || {}).t || '').trim(); if (t) setItem('super', i, { t: t }); set({ superEd: null }); } }); }), inSuper: s.inputs['in-super'] || '', onSuperIn: setIn('in-super'), addSuper: () => { const st = me.state; const t = (st.inputs['in-super'] || '').trim(); if (!t && !st.superFoto) return; const it = { t: t || '📷 Foto', d: false }; if (st.superFoto) it.foto = st.superFoto;
+        const L = Object.assign({}, st.lists); L.super = (L.super || []).concat([it]); const I = Object.assign({}, st.inputs); I['in-super'] = ''; set({ lists: L, inputs: I, superFoto: null }); },
+      superFotoOn: !!s.superFoto, superFotoTh: s.superFoto ? s.superFoto.th : '', superFotoL: s.superFoto ? 'Cambiar' : 'Foto',
+      superFotoAdd: pickFoto((r) => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: r }); }),
+      superFotoX: () => { const old = me.state.superFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ superFoto: null }); },
       superEmpty: (s.lists.super || []).length === 0, superAsk: !!s.superAsk, superActions: !s.superAsk && (s.lists.super || []).length > 0, superJustSaved: !!s.superSaved,
       superAskClear: () => set({ superAsk: true, superSaved: false }), superCancel: () => set({ superAsk: false }),
       superClear: () => { const L = Object.assign({}, me.state.lists); L.super = []; set({ lists: L, superAsk: false }); },
