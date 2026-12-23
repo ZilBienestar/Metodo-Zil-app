@@ -55,6 +55,14 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .ent{border:0;text-align:left;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35}
 .ent b{display:block;font-size:12px;opacity:.85;margin-bottom:2px}
 .ent.new{background:transparent;border:1.5px dashed rgba(255,255,255,.45);font-weight:700;font-size:13px}
+/* frasco de recuerdos */
+.jar{position:relative;width:190px;margin:6px auto 0}
+.lid{width:120px;height:22px;margin:0 auto;border-radius:8px 8px 4px 4px;background:#C9973B;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.glass{height:200px;border:3px solid rgba(122,82,54,.45);border-top-width:2px;border-radius:26px 26px 40px 40px;background:rgba(255,255,255,.55);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;gap:4px;padding:10px;overflow:hidden}
+.slip{width:28px;height:18px;border-radius:5px;transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.mem{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 3px 10px rgba(51,36,27,.06);border:0;text-align:left;width:100%;display:flex;gap:10px;align-items:flex-start}
+.mem b{display:block;font-size:12px;color:var(--brown);margin-bottom:3px}.mem span{font-size:15px;line-height:1.4;white-space:pre-wrap}
+.mem.hi{outline:3px solid #F3C46B}
 /* hoja */
 .sheet{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:flex-end;z-index:20}.sheet.on{display:flex}
 .sheet form{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 28px;display:flex;flex-direction:column;gap:10px}
@@ -100,6 +108,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   <button type="button" class="add" id="d-hoy" style="min-height:64px;font-size:16px;position:sticky;bottom:8px;border-style:solid;background:#fff;box-shadow:0 6px 18px rgba(51,36,27,.15)">✏️ Escribir ahora<br><small id="d-now" style="font-weight:600;color:var(--soft)"></small></button>
 </section>
 
+<section class="sec" id="s-recuerdos">
+  <div class="jar" id="r-jar" aria-hidden="true"><div class="lid"></div><div class="glass" id="r-glass"></div></div>
+  <p class="prog" id="r-count" style="text-align:center"></p>
+  <div class="btns"><button type="button" id="r-add" style="background:var(--brown);color:#fff;border-color:var(--brown)">＋ Guardar un recuerdo</button><button type="button" id="r-pick">✨ Sacar uno</button></div>
+  <div id="r-list" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+
 <div class="sheet" id="sheet"><form id="form"></form></div>
 <div class="viewer" id="viewer"><img id="vw-img" alt=""><p id="vw-cap"></p><div class="btns"><button type="button" id="vw-edit">Editar</button><button type="button" id="vw-del">Quitar</button><button type="button" id="vw-x">Cerrar</button></div></div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -109,7 +124,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   var KEY='yoExtra', LS='zil-yoExtra', UIK='zil-yx-ui';
   var S=(location.search.match(/s=(\w+)/)||[])[1]||'vision';
   function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
-  function blank(){ return {vision:[],vq:'',bucket:[],viajes:[],diario:{}}; }
+  function blank(){ return {vision:[],vq:'',bucket:[],viajes:[],diario:{},recuerdos:[]}; }
   function load(){ var h=host(), d; if(h) d=h.state[KEY]; else { try{ d=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){} } return Object.assign(blank(), d||{}); }
   var data=load();
   function store(){ var h=host(); if(h){ var p={}; p[KEY]=data; h.setState(p); } try{ localStorage.setItem(LS, JSON.stringify(data)); }catch(e){} }
@@ -230,9 +245,26 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   document.getElementById('d-hoy').onclick=function(){ editDay(nowKey()); };
   setInterval(function(){ var n=document.getElementById('d-now'); if(n) n.textContent=fmtK(nowKey()); },20000);
 
+  // ---------- Frasco de recuerdos ----------
+  var SLIP=['#EFBCA9','#F1D48E','#C9D2A4','#D7DEEB','#E9D3DC','#F3C46B','#D9BFA6'];
+  function renderRec(){ var L=data.recuerdos||(data.recuerdos=[]), g=document.getElementById('r-glass'); g.innerHTML='';
+    L.slice(0,60).forEach(function(m,i){ var e=document.createElement('i'); e.className='slip'; e.style.background=SLIP[i%SLIP.length]; e.style.setProperty('--r',(((i*37)%50)-25)+'deg'); g.appendChild(e); });
+    document.getElementById('r-count').textContent=L.length?(L.length+(L.length===1?' recuerdo guardado':' recuerdos guardados')):'Tu frasco está vacío. Guarda tu primer recuerdo bonito.';
+    var box=document.getElementById('r-list'); box.innerHTML='';
+    L.slice().sort(function(a,b){ return (b.f||'')<(a.f||'')?-1:1; }).forEach(function(m){ var b=document.createElement('button'); b.type='button'; b.className='mem'+(ui.rHi===m.id?' hi':''); b.id='m-'+m.id;
+      b.innerHTML='<span style="flex:1;min-width:0"><b>'+esc(fmtD(m.f))+'</b><span>'+esc(m.t)+'</span></span>'+(m.foto?'<span class="mini"></span>':'');
+      if(m.foto) fotoUrl(m.foto,function(u){ b.querySelector('.mini').style.backgroundImage='url('+u+')'; });
+      b.onclick=function(){ editRec(m); }; box.appendChild(b); }); }
+  function editRec(m){ var isNew=!m; m=m||{id:uid(),t:'',f:today()};
+    openSheet('<h3>'+(isNew?'Nuevo recuerdo':'Mi recuerdo')+'</h3><label>¿Qué pasó? ¿Qué quieres recordar?<textarea id="f-t" placeholder="Ej: El día que mi hijo me abrazó en el aeropuerto…">'+esc(m.t)+'</textarea></label><label>Fecha<input type="date" id="f-f" value="'+esc(m.f)+'"></label>'+fotoField(m.foto),
+      function(){ var t=document.getElementById('f-t').value.trim(); if(!t) return false; if(m.foto&&m.foto!==tmpFoto) dropFoto(m.foto); m.t=t; m.f=val('f-f')||today(); m.foto=tmpFoto||undefined; if(isNew) data.recuerdos.push(m); store(); renderRec(); },
+      isNew?null:function(){ dropFoto(m.foto); data.recuerdos=data.recuerdos.filter(function(x){ return x!==m; }); store(); renderRec(); }); wireFoto(); }
+  document.getElementById('r-add').onclick=function(){ editRec(null); };
+  document.getElementById('r-pick').onclick=function(){ var L=data.recuerdos||[]; if(!L.length) return; var m=L[Math.floor(Math.random()*L.length)]; ui.rHi=m.id; saveUi(); renderRec(); var el=document.getElementById('m-'+m.id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); };
+
   function lang(){ try{ var h=host(); return h&&h.state.lang==='en'?'en':'es'; }catch(e){ return 'es'; } }
   document.getElementById('s-'+S).classList.add('on');
-  var R={vision:renderVision,bucket:renderBucket,viajes:renderViajes,diario:renderDiario}; (R[S]||renderVision)();
+  var R={vision:renderVision,bucket:renderBucket,viajes:renderViajes,diario:renderDiario,recuerdos:renderRec}; (R[S]||renderVision)();
   if(typeof ui.y==='number') setTimeout(function(){ window.scrollTo(0,ui.y); },0);
   window.addEventListener('scroll',function(){ ui.y=window.scrollY; saveUi(); },{passive:true});
   if(window.zilLang&&lang()==='en') window.zilLang('en');
