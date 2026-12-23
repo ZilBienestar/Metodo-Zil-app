@@ -861,7 +861,6 @@ textarea,input{font-family:inherit}
               <button type="button" onClick="{{ calToYear }}" aria-label="{{ calYearAria }}" style="flex: 0 0 auto; border: 0; border-radius: 999px; background: rgba(255,255,255,0.55); color: #4A3226; font-weight: 700; font-size: 15px; min-height: 42px; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 2px">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>{{ calYearLabel }}
               </button>
-              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1; color: #4A3226; padding-left: 2px; white-space: nowrap">{{ calMonthTitle }}</span>
             </sc-if>
             <sc-if value="{{ calIsYear }}" hint-placeholder-val="{{ false }}">
               <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; line-height: 1; color: #4A3226; padding-left: 6px">{{ calYearLabel }}</span>
@@ -890,7 +889,7 @@ textarea,input{font-family:inherit}
               <button type="button" onClick="{{ calPrev }}" aria-label="Mes anterior" style="border: 0; border-radius: 999px; background: rgba(255,255,255,0.55); color: #4A3226; font-weight: 700; font-size: 14px; min-height: 38px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 2px">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>{{ calPrevMonth }}
               </button>
-              <span style="flex: 1 1 auto"></span>
+              <span style="flex: 1 1 auto; text-align: center; font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; line-height: 1; color: #4A3226; white-space: nowrap">{{ calMonthTitle }}</span>
               <button type="button" onClick="{{ calNext }}" aria-label="Mes siguiente" style="border: 0; border-radius: 999px; background: rgba(255,255,255,0.55); color: #4A3226; font-weight: 700; font-size: 14px; min-height: 38px; padding: 0 8px 0 14px; display: flex; align-items: center; gap: 2px">{{ calNextMonth }}
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
               </button>
