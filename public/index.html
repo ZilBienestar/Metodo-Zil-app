@@ -218,9 +218,9 @@ button{-webkit-tap-highlight-color:transparent}
           <svg aria-hidden="true" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#FFF6E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 15c0-4 3-7 8-7 0 4-3 7-8 7z"></path></svg>
         </div>
 
-        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; border-radius: 999px; background: transparent">
-          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-weight: 800; box-shadow: 0 3px 8px rgba(51,36,27,0.15)">Todos</button>
-          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; border-radius: 999px; background: #FFFFFF; color: #4F5430; font-weight: 800; box-shadow: 0 3px 8px rgba(51,36,27,0.12)">Favoritos</button>
+        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #6B7043; border-radius: 999px; overflow: hidden; background: #FFFFFF">
+          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #6B7043; color: #FFFFFF">Todos</button>
+          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: transparent; color: #4F5430">Favoritos</button>
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 6px">
