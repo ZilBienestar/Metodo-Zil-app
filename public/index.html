@@ -212,23 +212,6 @@ button{-webkit-tap-highlight-color:transparent}
               <span style="font-size: 13px; color: #5B4739">✨ Con fe, orden y disciplina, lo logro</span>
             </span>
           </div>
-          <div role="group" aria-label="Mi plan" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-            <sc-for list="{{ ovPlans }}" as="p" hint-placeholder-count="4">
-              <button type="button" onClick="{{ p.tap }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">
-                <b style="display: block; font-size: 15px">{{ p.t }}</b>
-                <span style="font-size: 12px; color: #5B4739">{{ p.sub }}</span>
-              </button>
-            </sc-for>
-          </div>
-          <sc-if value="{{ ovPlanOn }}" hint-placeholder-val="{{ false }}">
-            <div style="background: #FFFFFF; color: #33241B; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-              <b style="font-size: 15px">{{ ovPlanT }}</b>
-              <sc-for list="{{ ovPlanL }}" as="g" hint-placeholder-count="3">
-                <span style="display: flex; gap: 8px; align-items: baseline; font-size: 14.5px"><span>{{ g.e }}</span><span style="flex: 1 1 auto">{{ g.t }}</span><span style="flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #7A5236">{{ g.d }}</span></span>
-              </sc-for>
-              <sc-if value="{{ ovPlanEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">Todavía no tienes metas con fecha aquí. En Mi 2027 toca una meta y ponle fecha.</span></sc-if>
-            </div>
-          </sc-if>
           <button type="button" onClick="{{ ovOpen27 }}" style="align-self: flex-start; border: 0; border-radius: 999px; background: #3B2A20; color: #F7F0E6; font-weight: 700; font-size: 14px; padding: 0 18px; min-height: 44px">Ver mi 2027 ›</button>
         </div>
 
