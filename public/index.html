@@ -4015,7 +4015,7 @@ class Component extends DCLogic {
     const yoCardsL = []; ['doy', 'descubro'].forEach((qk2) => Object.keys(s.qAns[qk2] || {}).map(Number).sort((a, b) => b - a).forEach((n) => { const a = s.qAns[qk2][n]; if (a) yoCardsL.push({ k: QS[qk2].title + ' · Día ' + n, q: QS[qk2].q[n - 1] || '', a: String(a) }); }));
     const yoVals = {
       onYo: s.tab === 'yo' && !s.sub,
-      yoTiles: [['💭', 'Me doy cuenta', 'Tu pregunta del día', '#E3E7D1', 'doy'], ['🌷', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida'], ['🙏', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#EFBCA9', 'bendecido'], ['📝', 'Mis notas', 'Ideas y recordatorios', '#D9BFA6', 'notas']]
+      yoTiles: [['💭', 'Me doy cuenta', 'Tu pregunta del día', '#E3E7D1', 'doy'], ['🌷', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['🙏', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#EFBCA9', 'bendecido'], ['📝', 'Mis notas', 'Ideas y recordatorios', '#D9BFA6', 'notas'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida']]
         .map(([e, t, sx, bg, k]) => ({ e: e, t: t, s: sx, go: () => set({ sub: k }), st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg })),
       yoCards: yoCardsL, yoNoCards: yoCardsL.length === 0
     };
