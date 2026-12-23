@@ -204,11 +204,9 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onInicio }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 22px; padding: 28px 20px 24px">
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div style="display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 14px; font-weight: 600; color: #6E5A4B">Hola, {{ zilName }}</span>
-            <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
-          </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px; text-align: center">
+          <span style="display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EDF0E3; color: #4F5430; padding: 10px 22px 10px 16px; font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 22px">🌿</span>Hola, {{ zilName }}</span>
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 400">Tu bienestar, <span style="color: #A34A30">paso a paso</span></h1>
         </div>
 
         <div style="border-radius: 24px; background: #C9973B; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
@@ -428,7 +426,7 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onMetas }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px; width: 100%; max-width: 390px; margin: 0 auto; box-sizing: border-box">
-        <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Mis <span style="color: #A87A24">metas</span></h1>
+        <div style="display: flex; justify-content: center"><h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F8E6B4; color: #8A6416; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">🎯</span>Mis metas</h1></div>
 
         <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 4px">
@@ -1752,13 +1750,13 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onOverview }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <div style="margin-top: 52px">
-          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; font-weight: 400; line-height: 1.05">Hola, {{ zilName }}</h1>
-          <p style="margin: 4px 0 0; font-size: 15px; color: #6E5A4B">Así va tu vida hoy, de un vistazo.</p>
+          <div style="display: flex; justify-content: center"><h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EDF0E3; color: #4F5430; padding: 10px 22px 10px 16px; font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 22px">🌿</span>Hola, {{ zilName }}</h1></div>
+          <p style="margin: 10px 0 0; font-size: 15px; color: #6E5A4B; text-align: center">Así va tu vida hoy, de un vistazo.</p>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ ovRings }}" as="r" hint-placeholder-count="4">
-            <button type="button" onClick="{{ r.go }}" aria-label="{{ r.aria }}" style="border: 0; background: #FFFFFF; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
-              <svg aria-hidden="true" width="86" height="86" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="none" stroke="#EFE4D4" stroke-width="4.5"></circle><circle cx="21" cy="21" r="16" fill="none" stroke="{{ r.c }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{{ r.dash }}" pathLength="100" transform="rotate(-90 21 21)"></circle><text x="21" y="24.5" text-anchor="middle" font-size="10">{{ r.e }}</text></svg>
+            <button type="button" onClick="{{ r.go }}" aria-label="{{ r.aria }}" style="border: 0; background: {{ r.bg }}; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
+              <svg aria-hidden="true" width="86" height="86" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5"></circle><circle cx="21" cy="21" r="16" fill="none" stroke="{{ r.c }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{{ r.dash }}" pathLength="100" transform="rotate(-90 21 21)"></circle><text x="21" y="24.5" text-anchor="middle" font-size="10">{{ r.e }}</text></svg>
               <b style="font-size: 15px">{{ r.t }}</b>
               <span style="font-size: 12.5px; color: #6E5A4B">{{ r.s }}</span>
             </button>
@@ -4059,7 +4057,7 @@ class Component extends DCLogic {
         ['😴', 'Sueño', (((s.hoyPlan || {})[TODAY] || {}).sl || 0) / 8 * 100, '#4C6FA5', ((s.hoyPlan || {})[TODAY] || {}).sl ? 'Dormiste ' + s.hoyPlan[TODAY].sl + (s.hoyPlan[TODAY].sl === 1 ? ' hora' : ' horas') : 'Anota tus horas de sueño en Hoy', () => set({ tab: 'inicio', sub: null })],
         ['🏃‍♀️', 'Mi ejercicio', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length / 21 * 100, '#B5543A', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length + ' de 21 días de tu reto', () => set({ tab: 'inicio', sub: null, hoyPop: 'ejercicio' })],
         ['💧', 'Agua', (((s.hoyPlan || {})[TODAY] || {}).w || 0) / 8 * 100, '#5B9BB5', ((s.hoyPlan || {})[TODAY] || {}).w ? s.hoyPlan[TODAY].w + ' de 8 vasos hoy' : 'Anota tus vasos de agua en Hoy', () => set({ tab: 'inicio', sub: null })]
-      ].map(([e, t, p, c, sx, go]) => ({ e: e, t: t + ' · ' + Math.round(Math.max(0, Math.min(100, p))) + '%', s: sx, c: c, dash: ringDash(p), go: go, aria: t + ', ' + Math.round(p) + '%. ' + sx + '. Toca para abrir' }))
+      ].map(([e, t, p, c, sx, go], ri) => ({ bg: ['#F8E6B4', '#EDF0E3', '#F6D5C9', '#D7DEEB', '#E3D5E8', '#E9D3DC', '#D6E4E1', '#F4DCC8'][ri % 8], e: e, t: t + ' · ' + Math.round(Math.max(0, Math.min(100, p))) + '%', s: sx, c: c, dash: ringDash(p), go: go, aria: t + ', ' + Math.round(p) + '%. ' + sx + '. Toca para abrir' }))
     };
 
     // ---------- Mi yo ----------
