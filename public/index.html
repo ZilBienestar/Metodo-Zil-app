@@ -220,9 +220,9 @@ button{-webkit-tap-highlight-color:transparent}
           <svg aria-hidden="true" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#FFF6E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 15c0-4 3-7 8-7 0 4-3 7-8 7z"></path></svg>
         </div>
 
-        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #A34A30; border-radius: 999px; overflow: hidden">
-          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #A34A30; color: #FFFFFF">Todos</button>
-          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: transparent; color: #A34A30">Favoritos</button>
+        <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #7A5236; border-radius: 999px; overflow: hidden; background: #F6E7C4">
+          <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #7A5236; color: #FFFFFF">Todos</button>
+          <button type="button" onClick="{{ goFavoritos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: transparent; color: #7A5236">Favoritos</button>
         </div>
 
         <div style="display: flex; justify-content: space-between; gap: 6px">
@@ -254,9 +254,9 @@ button{-webkit-tap-highlight-color:transparent}
         </sc-if>
 
         <sc-if value="{{ porHacerOn }}" hint-placeholder-val="{{ false }}">
-        <div style="border-radius: 22px; background: #D9CEC6; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <div style="border-radius: 16px; background: #7D6B5D; color: #FFFFFF; text-align: center; font-size: 16px; font-weight: 500; padding: 10px 12px">Por hacer · {{ todoFecha }}</div>
-          <div style="border-radius: 18px; background: #F6ECE8; padding: 6px 14px 10px; background-image: repeating-linear-gradient(transparent 0 43px, #D8CBC3 43px 44px); display: flex; flex-direction: column">
+        <div style="border-radius: 22px; background: #E8D8CA; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <div style="border-radius: 16px; background: #D9BFA6; color: #33241B; text-align: center; font-size: 16px; font-weight: 500; padding: 10px 12px">Por hacer · {{ todoFecha }}</div>
+          <div style="border-radius: 18px; background: #FBF6EE; padding: 6px 14px 10px; background-image: repeating-linear-gradient(transparent 0 43px, #E8D8CA 43px 44px); display: flex; flex-direction: column">
             <sc-for list="{{ todoItems }}" as="t" hint-placeholder-count="3">
               <div style="display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%">
                 <button type="button" onClick="{{ t.go }}" aria-label="{{ t.aria }}" style="{{ t.dot }}">{{ t.mark }}</button>
@@ -339,7 +339,7 @@ button{-webkit-tap-highlight-color:transparent}
           </div>
         </sc-if>
         </sc-if>
-        <div style="border-radius: 24px; background: #E9D8BE; padding: 18px 20px; display: flex; gap: 14px; align-items: center">
+        <div style="border-radius: 24px; background: #E3D5E8; padding: 18px 20px; display: flex; gap: 14px; align-items: center">
           <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"></path></svg>
           <span style="display: flex; flex-direction: column; gap: 4px">
             <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7A4A2E">Frase del día</span>
@@ -4057,7 +4057,7 @@ class Component extends DCLogic {
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
     const HPOP = { metas: ['🎯 Metas de hoy', '230px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
-    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#A87A24', '#F1E2C2'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#B5543A', '#F2D9CE'], ['preguntas', 'Conciencia', PATH.conciencia, '#C0632A', '#F4DCC8'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#7A5236', '#E8D8CA'], ['lindas', 'Cosas lindas', PATH.emociones, '#6B7043', '#E3E1CC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: false, aria: n,
+    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#8A6416', '#F1D48E'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#9C4A2F', '#EFBCA9'], ['preguntas', 'Conciencia', PATH.conciencia, '#4F5430', '#E3E7D1'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#4C6FA5', '#D7DEEB'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E4A66', '#E9D3DC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: false, aria: n,
       pick: () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
