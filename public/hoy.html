@@ -173,8 +173,9 @@ body.pop .qp{padding:14px;min-height:96px;gap:4px;align-items:center;text-align:
   var tbl=Object.assign({}, (h&&h.state.tbl)||{}), gb=document.getElementById('goals');
   if(!G.length){ var gv=document.createElement('div'); gv.className='vac'; gv.textContent='Agrega tus metas del día en Mis metas.'; gb.appendChild(gv); }
   G.forEach(function(g){ var key=WK+':'+g.id+'-'+TI, b=document.createElement('button'); b.type='button'; b.className='ck'; b.innerHTML='<i></i><span></span>'; b.querySelector('span').textContent=g.t;
-    function dr(){ var v=tbl[key]||0; b.classList.toggle('on',v===1); b.classList.toggle('mid',v===2); b.classList.toggle('no',v===3); b.querySelector('i').textContent=['','✓','½','✕'][v]; }
-    b.onclick=function(){ var nx=((tbl[key]||0)+1)%4; if(nx) tbl[key]=nx; else delete tbl[key]; tblDirty=true; dr(); save(); }; dr(); gb.appendChild(b); });
+    function dr(){ var v=tbl[key]||0; b.classList.toggle('on',v===1); b.classList.toggle('mid',v===2); b.classList.toggle('no',v===3); b.querySelector('i').textContent=['','✓','½','✕'][v];
+      b.disabled=v===1; var lk=b.querySelector('small'); if(v===1&&!lk){ lk=document.createElement('small'); lk.textContent='🔒 Completado'; b.appendChild(lk); } else if(v!==1&&lk) lk.remove(); }
+    b.onclick=function(){ if((tbl[key]||0)===1) return; var nx=((tbl[key]||0)+1)%4; if(nx) tbl[key]=nx; else delete tbl[key]; tblDirty=true; dr(); save(); }; dr(); gb.appendChild(b); });
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];
