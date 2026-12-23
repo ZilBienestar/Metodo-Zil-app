@@ -50,9 +50,9 @@ textarea,input{font-family:inherit}
     <!-- ============ INICIO ============ -->
     <sc-if value="{{ onInicio }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 22px; padding: 28px 20px 24px">
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px; text-align: center">
-          <span style="display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #7A5236; color: #FFFFFF; padding: 10px 22px 10px 16px; font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 22px">🌿</span>Hola, [NOMBRE]</span>
-          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 400">Tu bienestar, <span style="color: #A34A30">paso a paso</span></h1>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-right: 64px">
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6E5A4B"><span aria-hidden="true" style="font-size: 16px">🌿</span>Hola, [NOMBRE]</span>
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
         </div>
 
         <div style="border-radius: 24px; background: #A3AE74; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
@@ -3149,7 +3149,8 @@ class Component extends DCLogic {
     };
     // Pasteles anteriores: azul #D7DEEB/#3E5A80, amarillo #F1D48E/#8A6416, púrpura #E3D5E8/#6A4A7E, menta #D6E4E1/#3F7A70, rosado #E9D3DC/#8E4A66
     // Fuertes (Finanzas): azul #6D88B0, amarillo #F3C46B, verde #6B7043, café #7A5236, rosado #D98B78 (dibujo #FFF8EC)
-    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#34507A', '#B3C3DC'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#7A5410', '#F8DC9E'], ['preguntas', 'Conciencia', PATH.conciencia, '#4A4F28', '#C2C89B'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#5E4480', '#D9CBEA'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E3F2C', '#F0C1B2']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
+    // Claritos (antes): azul #B3C3DC/#34507A, amarillo #F8DC9E/#7A5410, verde #C2C89B/#4A4F28, lila #D9CBEA/#5E4480, rosado #F0C1B2/#8E3F2C
+    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#C0632A', '#F4DCC8'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#A87A24', '#F1E2C2'], ['preguntas', 'Conciencia', PATH.conciencia, '#6B7043', '#E3E1CC'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#B5543A', '#F2D9CE'], ['lindas', 'Cosas lindas', PATH.emociones, '#7A5236', '#E8D8CA']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
       pick: () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
