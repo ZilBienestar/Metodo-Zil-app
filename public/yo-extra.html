@@ -103,8 +103,9 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .dbtns button{flex:1;border:0;border-radius:999px;min-height:48px;font-weight:800;font-size:15px}
 .dbtns .g{background:#6B7043;color:#fff}.dbtns .e{background:#F1E2C2;color:#7A5236}.dbtns .x{background:#F6D5C9;color:#8E3B22}
 .dlock{text-align:center;font-size:13px;font-weight:700;color:var(--soft)}
-.dtop{display:flex;justify-content:center;gap:12px}
-.dtop button{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:16px;color:#4A3226;box-shadow:0 2px 6px rgba(51,36,27,.08);background:#EADBC8}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dtitle{margin:0;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#E3D5E8;color:#5E4480;padding:9px 20px 9px 14px;font-family:'DM Serif Display',Georgia,serif;font-size:26px;font-weight:400;line-height:1.1;box-shadow:0 6px 16px rgba(51,36,27,.12),inset 0 -3px 0 rgba(0,0,0,.06);white-space:nowrap}.dtitle span{font-size:22px}
+.dtop button{flex:0 0 auto;border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:700;font-size:16px;color:#4A3226;box-shadow:0 2px 6px rgba(51,36,27,.08);background:#EADBC8}
 .dtop button.h{background:#F5DFA0}
 .dmnav{background:#D9BFA6;border-radius:24px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dmnav button{border:0;border-radius:999px;background:rgba(255,255,255,.55);min-height:42px;padding:0 14px;font-weight:700;font-size:15px;color:#4A3226}
@@ -158,7 +159,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 </section>
 
 <section class="sec" id="s-diario">
-  <div class="dtop"><button type="button" id="d-yr" aria-label="Ver todos los meses del año">‹ <span id="d-yrl"></span></button><button type="button" id="d-hoy" class="h">Hoy</button></div>
+  <div class="dtop"><button type="button" id="d-yr" aria-label="Ver todos los meses del año">‹ <span id="d-yrl"></span></button><h1 class="dtitle"><span aria-hidden="true">🌙</span>Diario</h1><button type="button" id="d-hoy" class="h">Hoy</button></div>
   <div id="d-main" style="display:flex;flex-direction:column;gap:12px">
   <p class="dsub">Escribe tu día: lo que sentiste, lo que viviste y lo que soñaste. 🌙</p>
   <div id="d-years" style="display:flex;flex-direction:column;gap:12px"></div>
