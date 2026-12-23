@@ -207,8 +207,8 @@ body.pop .qsum{display:block}
       gb.appendChild(row); });
     if(POPM){ var nr=document.createElement('div'); nr.className='mnew'; nr.innerHTML='<input class="minp" aria-label="'+ph+'"><button type="button" class="madd">＋ Agregar</button>'; nr.querySelector('input').placeholder=ph; gb.appendChild(nr);
       nr.querySelector('.madd').onclick=function(){ var t=nr.querySelector('input').value.trim(); if(!t){ nr.querySelector('input').focus(); return; } mrSave(lk2, L.concat([{id:lk2+Date.now().toString(36), t:t}])); }; } }
-  drawGoals(G,'d','🎯 METAS DE HOY','Nueva meta de hoy…');
-  if(POPM){ drawGoals(GS,'s','📅 METAS DE LA SEMANA','Nueva meta de la semana…');
+  drawGoals(G,'d','','Nueva meta de hoy…');
+  if(POPM){
     var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='8px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);

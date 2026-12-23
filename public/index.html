@@ -4063,7 +4063,7 @@ class Component extends DCLogic {
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
-    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' ' + MESES[NOW.getMonth()].slice(0, 3), '62vh'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
+    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' ' + MESES[NOW.getMonth()].slice(0, 3), '380px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
     const qDoneHoy = (k) => { const A = (s.qAns || {})[k] || {}; let run = 0; while (run < 21 && A[run + 1]) run++; const st = (s.qStart || {})[k] || (Date.now() - run * DAYMS); const cur = Math.max(1, Math.min(21, Math.floor((Date.now() - st) / DAYMS) + 1)); return !!A[cur]; };
     const HPLAN = (s.hoyPlan || {})[TODAY] || {};
     const GROWS = ((s.metasRows || {}).d) || [{ id: 'd1' }, { id: 'd2' }, { id: 'd3' }];
@@ -4075,7 +4075,7 @@ class Component extends DCLogic {
       lindas: s.blessedDate === TODAY
     };
     const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#8A6416', '#F1D48E'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#9C4A2F', '#F6D5C9'], ['preguntas', 'Conciencia', PATH.conciencia, '#4F5430', '#EDF0E3'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#4C6FA5', '#D7DEEB'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E4A66', '#E9D3DC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
-      pick: k === 'metas' ? () => set({ sub: 'metas', hoyPop: null, lockMsg: null, envOpen: false, envOpening: false }) : () => set({ hoyPop: k, lockMsg: null }),
+      pick: () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
     const todoVals = {
