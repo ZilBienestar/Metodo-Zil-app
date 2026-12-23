@@ -54,7 +54,7 @@ textarea,input{font-family:inherit}
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 400">Tu bienestar, <span style="color: #A34A30">paso a paso</span></h1>
         </div>
 
-        <div style="border-radius: 24px; background: #C9973B; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
+        <div style="border-radius: 24px; background: #A3AE74; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
           <div style="display: flex; flex-direction: column; gap: 6px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1.1">Mi 2027</span>
             <span style="font-size: 13px; font-weight: 600">✨ Con fe, orden y disciplina, lo logro</span>
@@ -3152,7 +3152,7 @@ class Component extends DCLogic {
       animo: false,
       lindas: s.blessedDate === TODAY
     };
-    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#8A6416', '#F1D48E'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#9C4A2F', '#F6D5C9'], ['preguntas', 'Conciencia', PATH.conciencia, '#4F5430', '#EDF0E3'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#4C6FA5', '#D7DEEB'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E4A66', '#E9D3DC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
+    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#3F7A70', '#D6E4E1'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#4C6FA5', '#D7DEEB'], ['preguntas', 'Conciencia', PATH.conciencia, '#6E4A7E', '#E3D5E8'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#8E4A66', '#E9D3DC'], ['lindas', 'Cosas lindas', PATH.emociones, '#A9572F', '#F4DCC8']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
       pick: () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
