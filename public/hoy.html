@@ -101,12 +101,12 @@ body.pop .qsum{display:block}
 .chip.ok{border-color:#C9D2A4}.chip.ok.on{background:#E4EAD3;color:#4F5430}
 .chip.no{border-color:#E0A08C}.chip.no.on{background:#F6D5C9;color:#8E3B22}
 .minp{flex:1;min-width:0;border:1.6px solid #E2D2BC;border-radius:12px;padding:9px 11px;font:inherit;font-size:15px;background:#fff}
-.mnew{display:flex;gap:8px;padding-top:10px}.madd{flex:0 0 auto;border:0;border-radius:999px;background:#F1D48E;color:#33241B;font:700 13.5px 'Outfit',sans-serif;padding:0 14px;min-height:42px;cursor:pointer}
-.mrow2{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:10px;padding:6px 2px}
+.mnew{display:flex;gap:6px;padding-top:6px}.madd{flex:0 0 auto;border:0;border-radius:999px;background:#F1D48E;color:#33241B;font:700 13.5px 'Outfit',sans-serif;padding:0 14px;min-height:42px;cursor:pointer}
+.mrow2{display:grid;grid-template-columns:1fr 30px;align-items:center;gap:10px;padding:5px 4px}
 .mname{border:0;border-radius:8px;background:transparent;text-align:left;font:800 15px 'Outfit',sans-serif;color:#120A05;padding:6px 4px;line-height:1.25;resize:none;overflow:hidden;width:100%;box-sizing:border-box;outline-color:#E2D2BC}
-.mcell{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font:800 18px 'Outfit',sans-serif;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #9C4A2F}
+.mcell{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:800 13px 'Outfit',sans-serif;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #9C4A2F}
 .medit{display:flex;gap:6px;align-items:center;padding:4px 0}.mi.ok{background:#E4EAD3;color:#4F5430;font-weight:800}.mi.del{background:#F6D5C9}
-.mhint{font:600 12px 'Outfit',sans-serif;color:#6E5A4B;text-align:right;padding:2px 2px 4px}
+.mhint{font:600 11px 'Outfit',sans-serif;color:#6E5A4B;text-align:right;padding:2px 2px 4px}
 </style>
 </head>
 <body>
@@ -154,7 +154,7 @@ body.pop .qsum{display:block}
 
 <script>
 (function(){
-  var KEY='hoyPlan';
+  var KEY='hoyPlan', POPQ=/pop=/.test(location.search);
   function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
   var n=new Date(), TK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
   document.getElementById('fecha').textContent=String(n.getDate()).padStart(2,'0')+' / '+String(n.getMonth()+1).padStart(2,'0')+' / '+n.getFullYear();
@@ -167,7 +167,7 @@ body.pop .qsum{display:block}
     if(evDirty&&hh){ p.evDone=evDone; evDirty=false; }
     if(exDirty&&hh){ p.exSt=exSt; exDirty=false; }
     if(tblDirty&&hh){ p.tbl=tbl; tblDirty=false; }
-    if(hh) hh.setState(p); try{ localStorage.setItem('zil-hoyPlan', JSON.stringify(all)); }catch(e){} }
+    if(hh){ if(POPQ&&hh.setStateQuiet) hh.setStateQuiet(p); else hh.setState(p); } try{ localStorage.setItem('zil-hoyPlan', JSON.stringify(all)); }catch(e){} }
   function save(){ clearTimeout(timer); timer=setTimeout(flush,1500); }
   document.addEventListener('visibilitychange',function(){ if(timer) flush(); }); window.addEventListener('pagehide',function(){ if(timer) flush(); });
   document.getElementById('m27').onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'inicio', sub:'orden'}); };
@@ -192,7 +192,7 @@ body.pop .qsum{display:block}
   var TI=(n.getDay()+6)%7, mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-TI), WK=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');
   var tbl=Object.assign({}, (h&&h.state.tbl)||{}), gb=document.getElementById('goals');
   if(!G.length){ var gv=document.createElement('div'); gv.className='vac'; gv.textContent='Agrega tus metas del día en Mis metas.'; gb.appendChild(gv); }
-  function mrSave(lk2,nd){ var hh=host(); if(!hh) return; var cur=hh.state.metasRows||window.parent.__zilMRdef||{m:[],s:[],d:[]}; var o={}; o[lk2]=nd; var nx=Object.assign({}, cur, o); if(!nx.s) nx.s=[]; if(!nx.m) nx.m=[]; if(!nx.d) nx.d=[]; if(timer) flush(); hh.setState({metasRows:nx}); }
+  function mrSave(lk2,nd){ var hh=host(); if(!hh) return; var cur=hh.state.metasRows||window.parent.__zilMRdef||{m:[],s:[],d:[]}; var o={}; o[lk2]=nd; var nx=Object.assign({}, cur, o); if(!nx.s) nx.s=[]; if(!nx.m) nx.m=[]; if(!nx.d) nx.d=[]; if(timer) flush(); if(POPQ&&hh.setStateQuiet){ hh.setStateQuiet({metasRows:nx}); if(lk2==='d') G=nd; else GS=nd; redrawGoals(); } else hh.setState({metasRows:nx}); }
   var POPM=/pop=metas/.test(location.search);
   var GS=(MR&&MR.s)||(window.parent.__zilMRdef&&window.parent.__zilMRdef.s)||[];
   function drawGoals(L,lk2,head,ph){
@@ -212,9 +212,11 @@ body.pop .qsum{display:block}
       gb.appendChild(row); });
     if(POPM){ var nr=document.createElement('div'); nr.className='mnew'; nr.innerHTML='<input class="minp" aria-label="'+ph+'"><button type="button" class="madd">＋ Agregar</button>'; nr.querySelector('input').placeholder=ph; gb.appendChild(nr);
       nr.querySelector('.madd').onclick=function(){ var t=nr.querySelector('input').value.trim(); if(!t){ nr.querySelector('input').focus(); return; } mrSave(lk2, L.concat([{id:lk2+Date.now().toString(36), t:t}])); }; } }
+  function redrawGoals(){ gb.innerHTML=''; drawGoals(G,'d','','Nueva meta de hoy…'); if(POPM) addLink(); }
   drawGoals(G,'d','','Nueva meta de hoy…');
-  if(POPM){
-    var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='8px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
+  function addLink(){
+    var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='10px'; lkb.style.fontSize='16px'; lkb.style.fontWeight='800'; lkb.style.minHeight='50px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
+  if(POPM) addLink();
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];
@@ -254,14 +256,15 @@ body.pop .qsum{display:block}
   var POP=(location.search.match(/pop=(\w+)/)||[])[1];
   if(POP){ document.body.classList.add('pop'); var el=document.querySelector('[data-pop="'+POP+'"]'); if(el) el.classList.add('on'); }
   // Cosas lindas de hoy (las mismas 3 de Mi día bendecido): al guardar, candado hasta mañana
-  (function(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK;
+  function renderLin(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK;
     var cur=(st.blessedDate&&st.blessedDate!==TK)?['','','']:(st.blessed||['','','']).slice(0,3); while(cur.length<3) cur.push('');
     if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><span></span>'; r.querySelector('span').textContent=v; box.appendChild(r); });
       var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l); return; }
     var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'">'; var x=r.querySelector('input'); x.value=v||''; box.appendChild(r); return x; });
     var sb=document.createElement('button'); sb.type='button'; sb.className='lin-save'; sb.textContent='Guardar mi día'; box.appendChild(sb);
     sb.onclick=function(){ var b=ins.map(function(x){ return x.value.trim(); }); if(!b.some(Boolean)){ ins[0].focus(); return; } var h2=host(); if(!h2) return;
-      var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); h2.setState({blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L}); }; })();
+      var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); var pt={blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L}; if(POPQ&&h2.setStateQuiet){ h2.setStateQuiet(pt); box.innerHTML=''; renderLin(); } else h2.setState(pt); }; }
+  renderLin();
   if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   try { if(h&&h.state.lang==='en'&&window.zilLang) window.zilLang('en'); } catch(e){}
 })();

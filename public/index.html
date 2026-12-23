@@ -243,7 +243,7 @@ button{-webkit-tap-highlight-color:transparent}
           <div onClick="{{ hoyPopBg }}" style="position: fixed; inset: 0; z-index: 60; background: rgba(46,32,22,0.45); display: flex; align-items: center; justify-content: center; padding: 20px">
             <div role="dialog" aria-label="{{ hoyPopTitle }}" onClick="{{ hoyPopStop }}" style="width: 100%; max-width: 380px; border-radius: 26px; background: #F7F0E6; box-shadow: 0 18px 40px rgba(46,32,22,0.3); overflow: hidden; display: flex; flex-direction: column">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 6px 20px">
-                <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px">{{ hoyPopTitle }}</span>
+                <span style="{{ hoyPopTS }}">{{ hoyPopTitle }}</span>
                 <button type="button" onClick="{{ hoyPopClose }}" aria-label="Cerrar" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #EADBC8; color: #33241B; font-size: 18px; font-weight: 700">✕</button>
               </div>
               <iframe src="{{ hoyPopSrc }}" title="{{ hoyPopTitle }}" style="display: block; width: 100%; height: {{ hoyPopH }}; border: 0; background: transparent"></iframe>
@@ -2067,6 +2067,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     save(this.state, Object.keys(patch));
     schedule();
   };
+  // Guarda sin volver a pintar la pantalla (para las ventanitas, así no parpadean)
+  DCLogic.prototype.setStateQuiet = function (patch) { Object.assign(this.state, patch); save(this.state, Object.keys(patch)); };
   window.DCLogic = DCLogic;
 
   var HOLE = /\{\{\s*([\w.]+)\s*\}\}/g;
@@ -4068,7 +4070,7 @@ class Component extends DCLogic {
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
-    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' ' + MESES[NOW.getMonth()].slice(0, 3), '380px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
+    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' de ' + MESES[NOW.getMonth()].toLowerCase(), '330px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
     const qDoneHoy = (k) => { const A = (s.qAns || {})[k] || {}; let run = 0; while (run < 21 && A[run + 1]) run++; const st = (s.qStart || {})[k] || (Date.now() - run * DAYMS); const cur = Math.max(1, Math.min(21, Math.floor((Date.now() - st) / DAYMS) + 1)); return !!A[cur]; };
     const HPLAN = (s.hoyPlan || {})[TODAY] || {};
     const GROWS = ((s.metasRows || {}).d) || [{ id: 'd1' }, { id: 'd2' }, { id: 'd3' }];
@@ -4084,7 +4086,7 @@ class Component extends DCLogic {
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
     const todoVals = {
-      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
+      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #EDF0E3; color: #4F5430; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
       hoyPopClose: () => set({ hoyPop: null }), hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
       porHacerOn: true,
       todoFecha: NOW.getDate() + ' de ' + MESES[NOW.getMonth()],

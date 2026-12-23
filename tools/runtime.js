@@ -150,6 +150,8 @@
     save(this.state, Object.keys(patch));
     schedule();
   };
+  // Guarda sin volver a pintar la pantalla (para las ventanitas, así no parpadean)
+  DCLogic.prototype.setStateQuiet = function (patch) { Object.assign(this.state, patch); save(this.state, Object.keys(patch)); };
   window.DCLogic = DCLogic;
 
   var HOLE = /\{\{\s*([\w.]+)\s*\}\}/g;
