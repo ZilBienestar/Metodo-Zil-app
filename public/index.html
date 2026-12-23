@@ -204,13 +204,32 @@ button{-webkit-tap-highlight-color:transparent}
           </div>
         </div>
 
-        <div style="border-radius: 24px; background: #C9973B; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
-          <div style="display: flex; flex-direction: column; gap: 6px">
-            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Tu reto</span>
-            <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; line-height: 1.15">21 días de<br>hábitos nuevos</span>
-            <button type="button" onClick="{{ seguir }}" style="align-self: flex-start; margin-top: 6px; border: 0; border-radius: 999px; background: #3B2A20; color: #F7F0E6; font-weight: 700; font-size: 14px; padding: 0 18px; min-height: 44px">Empezar hoy</button>
+        <div style="border-radius: 22px; background: #E3E7D1; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span aria-hidden="true" style="font-size: 30px">🌳</span>
+              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; line-height: 1.05">Mi 2027</span>
+              <span style="font-size: 13px; color: #5B4739">✨ Con fe, orden y disciplina, lo logro</span>
+            </span>
           </div>
-          <svg aria-hidden="true" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#FFF6E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 15c0-4 3-7 8-7 0 4-3 7-8 7z"></path></svg>
+          <div role="group" aria-label="Mi plan" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ ovPlans }}" as="p" hint-placeholder-count="4">
+              <button type="button" onClick="{{ p.tap }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">
+                <b style="display: block; font-size: 15px">{{ p.t }}</b>
+                <span style="font-size: 12px; color: #5B4739">{{ p.sub }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ ovPlanOn }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #FFFFFF; color: #33241B; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+              <b style="font-size: 15px">{{ ovPlanT }}</b>
+              <sc-for list="{{ ovPlanL }}" as="g" hint-placeholder-count="3">
+                <span style="display: flex; gap: 8px; align-items: baseline; font-size: 14.5px"><span>{{ g.e }}</span><span style="flex: 1 1 auto">{{ g.t }}</span><span style="flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #7A5236">{{ g.d }}</span></span>
+              </sc-for>
+              <sc-if value="{{ ovPlanEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">Todavía no tienes metas con fecha aquí. En Mi 2027 toca una meta y ponle fecha.</span></sc-if>
+            </div>
+          </sc-if>
+          <button type="button" onClick="{{ ovOpen27 }}" style="align-self: flex-start; border: 0; border-radius: 999px; background: #3B2A20; color: #F7F0E6; font-weight: 700; font-size: 14px; padding: 0 18px; min-height: 44px">Ver mi 2027 ›</button>
         </div>
 
         <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #A34A30; border-radius: 999px; overflow: hidden">
@@ -1654,7 +1673,7 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onYo }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <div style="margin-top: 52px; text-align: center">
-          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; font-weight: 400; line-height: 1.05">💗 Yo</h1>
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; font-weight: 400; line-height: 1.05"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" style="vertical-align: -5px; margin-right: 6px"><defs><linearGradient id="yo-arco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8505B"></stop><stop offset="0.2" stop-color="#F29A3A"></stop><stop offset="0.4" stop-color="#F2D24B"></stop><stop offset="0.6" stop-color="#6BBF73"></stop><stop offset="0.8" stop-color="#4C8FD6"></stop><stop offset="1" stop-color="#8E63C9"></stop></linearGradient></defs><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="url(#yo-arco)"></path></svg>Yo</h1>
           <p style="margin: 6px 0 0; font-size: 15px; color: #6E5A4B">Lo que sientes, lo que agradeces y lo que guardas para siempre.</p>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -1687,30 +1706,6 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="margin-top: 52px">
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; font-weight: 400; line-height: 1.05">Hola, {{ zilName }}</h1>
           <p style="margin: 4px 0 0; font-size: 15px; color: #6E5A4B">Así va tu vida hoy, de un vistazo.</p>
-        </div>
-        <div style="border-radius: 26px; background: linear-gradient(135deg, #6B7043, #8C9160); color: #FFFFFF; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 24px rgba(107,112,67,0.3)">
-          <button type="button" onClick="{{ ovOpen27 }}" style="border: 0; background: transparent; color: #FFFFFF; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: inherit">
-            <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1">🌳 Mi 2027</span>
-            <span style="border-radius: 999px; background: rgba(255,255,255,0.22); padding: 6px 14px; font-weight: 800; font-size: 14px">Abrir mi mapa ›</span>
-          </button>
-          <span style="text-align: center; font-size: 14px; opacity: 0.92">✨ Con fe, orden y disciplina, lo logro</span>
-          <div role="group" aria-label="Mi plan" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-            <sc-for list="{{ ovPlans }}" as="p" hint-placeholder-count="4">
-              <button type="button" onClick="{{ p.tap }}" aria-pressed="{{ p.on }}" style="{{ p.st }}">
-                <b style="display: block; font-size: 15px">{{ p.t }}</b>
-                <span style="font-size: 12px; opacity: 0.9">{{ p.sub }}</span>
-              </button>
-            </sc-for>
-          </div>
-          <sc-if value="{{ ovPlanOn }}" hint-placeholder-val="{{ false }}">
-            <div style="background: #FFFFFF; color: #33241B; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-              <b style="font-size: 16px">{{ ovPlanT }}</b>
-              <sc-for list="{{ ovPlanL }}" as="g" hint-placeholder-count="3">
-                <span style="display: flex; gap: 8px; align-items: baseline; font-size: 14.5px"><span>{{ g.e }}</span><span style="flex: 1 1 auto">{{ g.t }}</span><span style="flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #7A5236">{{ g.d }}</span></span>
-              </sc-for>
-              <sc-if value="{{ ovPlanEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B">Todavía no tienes metas con fecha aquí. En Mi 2027 toca una meta y ponle fecha.</span></sc-if>
-            </div>
-          </sc-if>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ ovRings }}" as="r" hint-placeholder-count="4">
@@ -3999,7 +3994,7 @@ class Component extends DCLogic {
       ovOpen27: () => set({ tab: 'inicio', sub: 'orden' }),
       ovPlans: Object.keys(PLANS27).map((k) => ({ t: PLANS27[k][0], sub: PLANS27[k][1] + ' · ' + PLANS27[k][2].length + (PLANS27[k][2].length === 1 ? ' meta' : ' metas'), on: ovSel === k ? 'true' : 'false',
         tap: () => set({ ovPlan: me.state.ovPlan === k ? null : k }),
-        st: 'border: 0; border-radius: 16px; text-align: left; padding: 10px 12px; min-height: 60px; font-family: inherit; color: #FFFFFF; background: ' + (ovSel === k ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.18)') })),
+        st: 'border-radius: 16px; text-align: left; padding: 10px 12px; min-height: 60px; font-family: inherit; color: #33241B; background: ' + ({ mes: '#F6E7C4', tri: '#EFBCA9', seis: '#F1D48E', ano: '#D9BFA6' })[k] + '; border: ' + (ovSel === k ? '2px solid #3B2A20' : '2px solid transparent') })),
       ovPlanOn: !!ovSel, ovPlanT: ovSel ? PLANS27[ovSel][0] + ' · ' + PLANS27[ovSel][1] : '',
       ovPlanL: ovSel ? PLANS27[ovSel][2].map((it) => ({ e: it.e || '⭐', t: it.t, d: (+it.d.slice(8, 10)) + ' ' + MESC[+it.d.slice(5, 7) - 1] })) : [],
       ovPlanEmpty: !!ovSel && !PLANS27[ovSel][2].length,
