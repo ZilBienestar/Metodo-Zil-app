@@ -142,6 +142,9 @@ html,body{{height:100%;margin:0;background:#F7F0E6;-webkit-text-size-adjust:100%
 button,a,input,select,textarea,label{{touch-action:manipulation}}
 #app{{height:100%}}
 #app>div{{width:100%!important;max-width:520px;height:100%!important;margin:0 auto}}
+/* Tablet y pantallas grandes: la app se abre y las tarjetas se acomodan en más columnas */
+@media (min-width:700px){{#app>div{{max-width:820px}}.zgrid{{grid-template-columns:repeat(3,minmax(0,1fr))!important}}}}
+@media (min-width:1100px){{#app>div{{max-width:1000px}}.zgrid{{grid-template-columns:repeat(4,minmax(0,1fr))!important}}}}
 #app .zs{{padding-top:env(safe-area-inset-top,0px)}}
 #app nav{{margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}}
 input,textarea{{font-size:16px!important}}
