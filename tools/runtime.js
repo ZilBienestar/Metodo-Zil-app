@@ -281,6 +281,8 @@
   function render() {
     pending = false;
     if (!comp) return;
+    // Cuenta cada vez que se abre una ventana nueva (sirve para abrir el Diario en hoy solo una vez por visita)
+    var curSub = String(comp.state.sub || ''); if (curSub !== window.__zilLastSub) { window.__zilLastSub = curSub; window.__zilSubOpen = (window.__zilSubOpen || 0) + 1; }
     var vals = comp.renderVals();
     var w = who();
     vals.zilName = w.name; vals.zilEmail = w.email; vals.zilLogout = logout; vals.zilProfile = openProfile;
