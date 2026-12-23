@@ -278,6 +278,7 @@
     return { email: email, name: name, edad: meta.edad || '' };
   }
 
+  var lastHtml = '';
   function render() {
     pending = false;
     if (!comp) return;
@@ -293,6 +294,11 @@
     var calEl = app.querySelector('.zcal'), calScroll = calEl ? calEl.scrollTop : 0;
     var frag = document.createDocumentFragment();
     build(tpl, vals, frag);
+    // Si hay una ventanita (iframe) abierta y la pantalla quedaría exactamente igual, no se vuelve a pintar: así no parpadea ni se recarga
+    var hasFrame = !!frag.querySelector('iframe'), html = '';
+    if (hasFrame) { var tmpD = document.createElement('div'); tmpD.appendChild(frag.cloneNode(true)); html = tmpD.innerHTML; }
+    if (hasFrame && view === lastView && html === lastHtml && app.querySelector('iframe')) return;
+    lastHtml = html;
     app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
