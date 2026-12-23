@@ -99,7 +99,6 @@ textarea,input{font-family:inherit}
 
         <sc-if value="{{ porHacerOn }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 10px">
-          <div style="border-radius: 24px; background: #D9BFA6; color: #4A3226; text-align: center; font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; line-height: 1.1; padding: 14px 12px">Por hacer · {{ todoFecha }}</div>
           <div style="border-radius: 22px; background: #FFFFFF; border: 2px solid #EADBC8; padding: 2px 12px 8px 6px; display: flex; flex-direction: column">
             <sc-for list="{{ todoItems }}" as="t" hint-placeholder-count="3">
               <div style="{{ t.row }}">
@@ -1621,18 +1620,7 @@ textarea,input{font-family:inherit}
             </div>
           </sc-for>
         </div>
-        <h2 style="margin: 6px 2px 0; font-size: 13px; letter-spacing: 0.06em; color: #6E5A4B; font-weight: 800">MIS RESPUESTAS</h2>
-        <sc-if value="{{ yoNoCards }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #6E5A4B">Cuando contestes tus preguntas del día, aparecen aquí como tarjetas.</p></sc-if>
-        <div style="display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; margin: 0 -2px">
-          <sc-for list="{{ yoCards }}" as="c" hint-placeholder-count="3">
-            <div style="flex: 0 0 80%; scroll-snap-align: start; background: #FFFFFF; border-radius: 20px; padding: 14px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); display: flex; flex-direction: column; gap: 6px">
-              <span style="font-size: 12px; font-weight: 800; color: #C4643F">{{ c.k }}</span>
-              <b style="font-size: 15px">{{ c.q }}</b>
-              <i style="font-size: 14px; color: #5B4739">“{{ c.a }}”</i>
-              <span style="font-size: 11.5px; color: #8A7563; margin-top: auto">🔒 Guardada · ya no se puede cambiar</span>
-            </div>
-          </sc-for>
-        </div>
+        <!-- "Mis respuestas" quitado a pedido de ZIL -->
       </div>
     </sc-if>
 
@@ -1641,7 +1629,10 @@ textarea,input{font-family:inherit}
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <div style="margin-top: 52px">
           <div style="display: flex; justify-content: center"><h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #EDF0E3; color: #4F5430; padding: 10px 22px 10px 16px; font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 22px">🌿</span>Hola, {{ zilName }}</h1></div>
-          <p style="margin: 10px 0 0; font-size: 15px; color: #6E5A4B; text-align: center">Así va tu vida hoy, de un vistazo.</p>
+          <p style="margin: 10px 0 0; font-size: 15px; color: #6E5A4B; text-align: center">{{ ovSub }}</p>
+        </div>
+        <div role="group" aria-label="Ver por" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #F6E7C4; border: 2px solid #7A5236">
+          <sc-for list="{{ ovPeriods }}" as="pp" hint-placeholder-count="4"><button type="button" onClick="{{ pp.go }}" aria-pressed="{{ pp.on }}" style="{{ pp.st }}">{{ pp.l }}</button></sc-for>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ ovRings }}" as="r" hint-placeholder-count="4">
@@ -1652,6 +1643,31 @@ textarea,input{font-family:inherit}
             </button>
           </sc-for>
         </div>
+        <sc-if value="{{ ovOpenOn }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ ovBg }}" style="position: fixed; inset: 0; z-index: 60; background: rgba(51,36,27,0.42); display: flex; align-items: center; justify-content: center; padding: 18px">
+            <div role="dialog" aria-label="{{ ovO.t }}" onClick="{{ ovStop }}" style="width: 100%; max-width: 420px; border-radius: 26px; background: #FBF6EE; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 40px rgba(51,36,27,0.3)">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ ovO.e }} {{ ovO.t }}</span>
+                <button type="button" onClick="{{ ovClose }}" aria-label="Cerrar" style="flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #EADBC8; color: #33241B; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">✕</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; border-radius: 20px; background: {{ ovO.bg }}; padding: 12px 14px">
+                <svg aria-hidden="true" width="74" height="74" viewBox="0 0 42 42" style="flex: 0 0 auto"><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5"></circle><circle cx="21" cy="21" r="16" fill="none" stroke="{{ ovO.c }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{{ ovO.dash }}" pathLength="100" transform="rotate(-90 21 21)"></circle></svg>
+                <span style="display: flex; flex-direction: column; gap: 3px"><b style="font-size: 26px; color: #33241B">{{ ovO.pct }}</b><span style="font-size: 14px; color: #5B4739">{{ ovO.s }}</span></span>
+              </div>
+              <sc-if value="{{ ovO.hasBars }}" hint-placeholder-val="{{ false }}">
+                <div style="border-radius: 18px; background: #FFFFFF; padding: 12px 10px 8px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; align-items: flex-end; gap: 3px; height: 90px">
+                    <sc-for list="{{ ovO.bars }}" as="b" hint-placeholder-count="7"><div style="flex: 1 1 0; height: 100%; display: flex; align-items: flex-end"><div style="{{ b.st }}"></div></div></sc-for>
+                  </div>
+                  <div style="display: flex; gap: 3px">
+                    <sc-for list="{{ ovO.bars }}" as="b" hint-placeholder-count="7"><span style="flex: 1 1 0; text-align: center; font-size: 10px; font-weight: 700; color: #8A7563; overflow: visible; white-space: nowrap">{{ b.l }}</span></sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <button type="button" onClick="{{ ovO.go }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-family: inherit; font-weight: 800; font-size: 15px; min-height: 48px">{{ ovO.goTx }} ›</button>
+            </div>
+          </div>
+        </sc-if>
       </div>
     </sc-if>
 
@@ -3211,6 +3227,54 @@ class Component extends DCLogic {
     const pctFin = inT > 0 ? Math.max(0, libre) / inT * 100 : 0;
     const pctHab = hbAll ? hbDone / hbAll * 100 : 0;
     const moodNow = moodLog[TODAY];
+    // ---------- Overview por período (Día / Semana / Mes / Año) ----------
+    const OVP = ['dia', 'semana', 'mes', 'ano'].indexOf(s.ovP) >= 0 ? s.ovP : 'dia';
+    const PLAB = { dia: 'hoy', semana: 'esta semana', mes: 'este mes', ano: 'este año' }[OVP];
+    const T0 = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+    const R0 = OVP === 'dia' ? T0 : OVP === 'semana' ? addD(T0, -((T0.getDay() + 6) % 7)) : OVP === 'mes' ? new Date(T0.getFullYear(), T0.getMonth(), 1) : new Date(T0.getFullYear(), 0, 1);
+    const RD = []; for (let d = R0; d <= T0; d = addD(d, 1)) RD.push(d);
+    const RK = RD.map(dk), RKS = {}; RK.forEach((k) => { RKS[k] = 1; });
+    const hpD = (k) => (s.hoyPlan || {})[k] || {};
+    const monOf = (d) => addD(d, -((d.getDay() + 6) % 7));
+    const metasOn = (d) => { const w = dk(monOf(d)), ti = (d.getDay() + 6) % 7; return LISTS.d.filter((g) => (s.tbl || {})[w + ':' + g.id + '-' + ti] === 1).length; };
+    const avgOf = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    const MINI = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], WDL = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const barsOf = (fn) => { // fn(d) -> 0..1 o null (sin dato)
+      if (OVP === 'ano') return MINI.map((l, mi) => { const ds = RD.filter((d) => d.getMonth() === mi), vs = ds.map(fn).filter((v) => v !== null); return { l: l, v: vs.length ? avgOf(vs) : 0 }; });
+      if (OVP === 'dia') return [];
+      return RD.concat(OVP === 'semana' ? [1, 2, 3, 4, 5, 6].map((n) => addD(T0, n)).filter((d) => monOf(d).getTime() === R0.getTime()) : []).map((d) => { const v = d > T0 ? null : fn(d); return { l: OVP === 'semana' ? WDL[(d.getDay() + 6) % 7] : ([1, 5, 10, 15, 20, 25, 30].indexOf(d.getDate()) >= 0 ? String(d.getDate()) : ''), v: v || 0 }; }); };
+    const barSt = (b, c) => ({ l: b.l, st: 'width: 100%; border-radius: 4px 4px 2px 2px; background: ' + c + '; height: ' + Math.max(3, Math.round(b.v * 100)) + '%; opacity: ' + (b.v > 0 ? 1 : 0.25) });
+    const nD = RD.length;
+    const metasDone = RD.reduce((a, d) => a + metasOn(d), 0), metasTot = LISTS.d.length * nD;
+    const finR = FIN.filter((f) => RKS[(f.fecha || '').slice(0, 10)]);
+    const sumR = (arr) => arr.reduce((a, f) => a + f.monto, 0);
+    const inR = sumR(finR.filter((f) => f.tipo === 'i')), gR = sumR(finR.filter((f) => f.tipo === 'g')), vR = sumR(finR.filter((f) => f.tipo === 'v' && movOf(f) === 'guarde')), dR = sumR(finR.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
+    const libR = inR - gR - vR - dR;
+    const moodsR = RK.map((k) => moodLog[k]).filter((v) => v !== undefined && v !== null);
+    const sls = RK.map((k) => hpD(k).sl || 0).filter((v) => v > 0), ws = RK.map((k) => hpD(k).w || 0).filter((v) => v > 0), meds = RK.filter((k) => (hpD(k).med || 0) > 0);
+    const exN = Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length;
+    const OVBG = ['#F8E6B4', '#EDF0E3', '#F6D5C9', '#D7DEEB', '#E3D5E8', '#E9D3DC', '#D6E4E1', '#F4DCC8'];
+    const isDia = OVP === 'dia';
+    const OVR = [
+      { e: '🎯', t: isDia ? 'Metas de hoy' : 'Metas', c: '#6B7043', p: metasTot ? metasDone / metasTot * 100 : 0, s: metasDone + ' de ' + metasTot + ' completadas ' + PLAB,
+        bars: barsOf((d) => LISTS.d.length ? metasOn(d) / LISTS.d.length : null), goTx: 'Ir a Mis metas', go: () => set({ tab: 'inicio', sub: 'metas', hoyPop: null }) },
+      { e: '💰', t: 'Finanzas', c: '#D9A441', p: inR > 0 ? Math.max(0, libR) / inR * 100 : 0, s: inR > 0 ? (libR < 0 ? 'Te pasaste ' + money(-libR) : money(libR) + ' te quedó ' + PLAB) : 'Sin Income ' + PLAB,
+        bars: [], goTx: 'Ir a Mis finanzas', go: () => set({ tab: 'finanzas', sub: null }) },
+      { e: '✅', t: 'Hábitos', c: '#C4643F', p: pctHab, s: hbAll ? Math.round(hbDone) + ' de ' + hbAll + ' esta semana' : 'Agrega tus hábitos',
+        bars: [], goTx: 'Ir a Mis hábitos', go: () => set({ tab: 'inicio', sub: 'habitos' }) },
+      { e: '😊', t: 'Ánimo', c: '#8C6FA8', p: moodsR.length ? (avgOf(moodsR) + 1) / 5 * 100 : 0, s: moodsR.length ? (isDia ? 'Hoy: ' : 'En promedio: ') + MOODS[Math.round(avgOf(moodsR))][0] : 'Cuéntame cómo estás',
+        bars: barsOf((d) => { const v = moodLog[dk(d)]; return v === undefined || v === null ? null : (v + 1) / 5; }), goTx: 'Ir a Cómo me siento', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' }) },
+      { e: '😴', t: 'Sueño', c: '#4C6FA5', p: avgOf(sls) / 8 * 100, s: sls.length ? (isDia ? 'Dormiste ' : 'Promedio: ') + Math.round(avgOf(sls) * 10) / 10 + ' horas' : 'Anota tus horas de sueño en Hoy',
+        bars: barsOf((d) => { const v = hpD(dk(d)).sl || 0; return v ? Math.min(1, v / 8) : null; }), goTx: 'Ir a Cómo me siento', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' }) },
+      { e: '🏃‍♀️', t: 'Mi ejercicio', c: '#B5543A', p: exN / 21 * 100, s: exN + ' de 21 días de tu reto',
+        bars: [], goTx: 'Ir a Mi ejercicio', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'ejercicio' }) },
+      { e: '🧘‍♀️', t: 'Meditar', c: '#8C6FA8', p: isDia ? Math.min(100, (hpD(TODAY).med || 0) / 10 * 100) : meds.length / nD * 100, s: isDia ? (hpD(TODAY).med ? 'Meditaste ' + hpD(TODAY).med + ' min hoy' : 'Medita un ratito en Hoy') : 'Meditaste ' + meds.length + ' de ' + nD + ' días',
+        bars: barsOf((d) => { const v = hpD(dk(d)).med || 0; return v ? Math.min(1, v / 10) : null; }), goTx: 'Ir a Cómo me siento', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' }) },
+      { e: '💧', t: 'Agua', c: '#5B9BB5', p: avgOf(ws) / 8 * 100, s: ws.length ? (isDia ? ws[0] + ' de 8 vasos hoy' : 'Promedio: ' + Math.round(avgOf(ws) * 10) / 10 + ' vasos al día') : 'Anota tus vasos de agua en Hoy',
+        bars: barsOf((d) => { const v = hpD(dk(d)).w || 0; return v ? Math.min(1, v / 8) : null; }), goTx: 'Ir a Cómo me siento', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' }) }
+    ];
+    OVR.forEach((r) => { r.bars = r.bars.map((b) => barSt(b, r.c)); });
+    const OVO = typeof s.ovOpen === 'number' && OVR[s.ovOpen] ? OVR[s.ovOpen] : null;
     const ovVals = {
       onOverview: s.tab === 'overview' && !s.sub,
       ovOpen27: () => set({ tab: 'inicio', sub: 'orden' }),
@@ -3220,16 +3284,13 @@ class Component extends DCLogic {
       ovPlanOn: !!ovSel, ovPlanT: ovSel ? PLANS27[ovSel][0] + ' · ' + PLANS27[ovSel][1] : '',
       ovPlanL: ovSel ? PLANS27[ovSel][2].map((it) => ({ e: it.e || '⭐', t: it.t, d: (+it.d.slice(8, 10)) + ' ' + MESC[+it.d.slice(5, 7) - 1] })) : [],
       ovPlanEmpty: !!ovSel && !PLANS27[ovSel][2].length,
-      ovRings: [
-        ['🎯', 'Metas de hoy', pctMetas, '#6B7043', hoyMetasOk + ' de ' + LISTS.d.length + ' completadas hoy', () => set({ tab: 'inicio', sub: 'metas', hoyPop: null })],
-        ['💰', 'Finanzas', pctFin, '#D9A441', inT > 0 ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : 'Anota tu Income', () => set({ tab: 'finanzas', sub: null })],
-        ['✅', 'Hábitos', pctHab, '#C4643F', hbAll ? Math.round(hbDone) + ' de ' + hbAll + ' esta semana' : 'Agrega tus hábitos', () => set({ tab: 'inicio', sub: 'habitos' })],
-        ['😊', 'Ánimo', moodNow !== undefined && moodNow !== null ? (moodNow + 1) / 5 * 100 : 0, '#8C6FA8', moodNow !== undefined && moodNow !== null ? 'Hoy: ' + MOODS[moodNow][0] : 'Cuéntame cómo estás', () => set({ tab: 'inicio', sub: 'emociones' })],
-        ['😴', 'Sueño', (((s.hoyPlan || {})[TODAY] || {}).sl || 0) / 8 * 100, '#4C6FA5', ((s.hoyPlan || {})[TODAY] || {}).sl ? 'Dormiste ' + s.hoyPlan[TODAY].sl + (s.hoyPlan[TODAY].sl === 1 ? ' hora' : ' horas') : 'Anota tus horas de sueño en Hoy', () => set({ tab: 'inicio', sub: null })],
-        ['🏃‍♀️', 'Mi ejercicio', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length / 21 * 100, '#B5543A', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length + ' de 21 días de tu reto', () => set({ tab: 'inicio', sub: null, hoyPop: 'ejercicio' })],
-        ['🧘‍♀️', 'Meditar', Math.min(100, (((s.hoyPlan || {})[TODAY] || {}).med || 0) / 10 * 100), '#8C6FA8', ((s.hoyPlan || {})[TODAY] || {}).med ? 'Meditaste ' + s.hoyPlan[TODAY].med + ' min hoy' : 'Medita un ratito en Hoy', () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' })],
-        ['💧', 'Agua', (((s.hoyPlan || {})[TODAY] || {}).w || 0) / 8 * 100, '#5B9BB5', ((s.hoyPlan || {})[TODAY] || {}).w ? s.hoyPlan[TODAY].w + ' de 8 vasos hoy' : 'Anota tus vasos de agua en Hoy', () => set({ tab: 'inicio', sub: null })]
-      ].map(([e, t, p, c, sx, go], ri) => ({ bg: ['#F8E6B4', '#EDF0E3', '#F6D5C9', '#D7DEEB', '#E3D5E8', '#E9D3DC', '#D6E4E1', '#F4DCC8'][ri % 8], e: e, t: t + ' · ' + Math.round(Math.max(0, Math.min(100, p))) + '%', s: sx, c: c, dash: ringDash(p), go: go, aria: t + ', ' + Math.round(p) + '%. ' + sx + '. Toca para abrir' }))
+      ovPeriods: [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['ano', 'Año']].map(([k, l]) => ({ l: l, on: OVP === k ? 'true' : 'false', go: () => set({ ovP: k, ovOpen: null }),
+        st: 'flex: 1 1 0; border: 0; border-radius: 999px; min-height: 40px; font-family: inherit; font-size: 14px; font-weight: 800; ' + (OVP === k ? 'background: #7A5236; color: #FFFFFF;' : 'background: transparent; color: #7A5236;') })),
+      ovSub: { dia: 'Así va tu vida hoy, de un vistazo.', semana: 'Así va tu semana, de un vistazo.', mes: 'Así va tu mes, de un vistazo.', ano: 'Así va tu año, de un vistazo.' }[OVP],
+      ovRings: OVR.map((r, ri) => ({ bg: OVBG[ri % OVBG.length], e: r.e, t: r.t + ' · ' + Math.round(Math.max(0, Math.min(100, r.p))) + '%', s: r.s, c: r.c, dash: ringDash(r.p), go: () => set({ ovOpen: ri }), aria: r.t + ', ' + Math.round(r.p) + '%. ' + r.s + '. Toca para ver el detalle' })),
+      ovOpenOn: OVO !== null, ovO: OVO ? { e: OVO.e, t: OVO.t + ' · ' + PLAB, pct: Math.round(Math.max(0, Math.min(100, OVO.p))) + '%', s: OVO.s, c: OVO.c, dash: ringDash(OVO.p), bg: OVBG[(s.ovOpen || 0) % OVBG.length],
+        bars: OVO.bars, hasBars: OVO.bars.length > 1, goTx: OVO.goTx, go: () => { set({ ovOpen: null }); OVO.go(); } } : { e: '', t: '', pct: '', s: '', c: '', dash: '', bg: '', bars: [], hasBars: false, goTx: '', go: null },
+      ovClose: () => set({ ovOpen: null }), ovBg: (e) => { if (e.target === e.currentTarget) set({ ovOpen: null }); }, ovStop: () => {}
     };
 
     // ---------- Mi yo ----------
