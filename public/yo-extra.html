@@ -322,8 +322,6 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
       btn.setAttribute('aria-label',dd+' de '+MESL[SM]+(ks.length?', '+ks.length+(ks.length===1?' página':' páginas'):'')+'. Toca para escribir');
       btn.onclick=function(){ openPage(ks.length?ks[ks.length-1]:(tdy?nowKey():dk+'T09:00')); }; cal.appendChild(btn); })(dd); }
     box.appendChild(cal);
-    keys.slice().reverse().forEach(function(k){ var e=data.diario[k], tx=(e.t||'').trim(), b=el('button','dpg','<b>'+(e.m?e.m+' ':'')+(+k.slice(8,10))+' de '+MESL[SM]+(hora(k)?' · '+hora(k):'')+'</b>'+esc(tx.length>160?tx.slice(0,160)+'…':tx));
-      b.type='button'; b.onclick=function(){ openPage(k); }; box.appendChild(b); });
   }
   ui.dall=false; function closePageQuiet(){ var ds0=document.querySelector('.dsub'); if(ds0) ds0.style.display='none'; var dt0=document.querySelector('.dtop'); if(dt0) dt0.classList.remove('pg'); var pg=document.getElementById('d-page'); if(pg) pg.style.display='none'; var dm=document.getElementById('d-main'); if(dm) dm.style.display='flex'; if(typeof page!=='undefined') page.k=null; }
   document.getElementById('d-yr').onclick=function(){ var y=+((ui.dm2||'').split('-')[0])||new Date().getFullYear(); ui.dall=true; ui.dgy=y; closePageQuiet(); saveUi(); renderDiario(); };
