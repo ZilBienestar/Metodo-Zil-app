@@ -229,7 +229,7 @@ button{-webkit-tap-highlight-color:transparent}
             <button type="button" onClick="{{ c.pick }}" aria-label="{{ c.aria }}" style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto">
               <span style="{{ c.ring }}">
                 <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.path }}"></path></svg>
-                <sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: #E4EAD3; border: 2px solid #F7F0E6; box-shadow: 0 1px 3px rgba(51,36,27,0.2); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4F5430" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
+                <sc-if value="{{ c.locked }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: #33241B; border: 2px solid #F7F0E6; box-shadow: 0 1px 3px rgba(51,36,27,0.2); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
               </span>
               <span style="font-size: 11.5px; font-weight: 600; max-width: 66px; text-align: center; line-height: 1.15">{{ c.name }}</span>
             </button>
@@ -2071,8 +2071,9 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   // Guarda sin volver a pintar la pantalla (para las ventanitas, así no parpadean)
   DCLogic.prototype.setStateQuiet = function (patch) { Object.assign(this.state, patch); save(this.state, Object.keys(patch)); };
   // Video de YouTube dentro de la app (ventanita con ✕), sin salir a una página en blanco
-  window.zilVideo = function (id) {
+  window.zilVideo = function (id, back) {
     if (!id) return;
+    if (back && window.__zilMe) window.__zilMe.setState({ hoyPop: null });
     var old = document.getElementById('zil-video'); if (old) old.remove();
     var bg = document.createElement('div'); bg.id = 'zil-video';
     bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'Video del ejercicio');
@@ -2086,12 +2087,13 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
     var cl = document.createElement('button'); cl.type = 'button'; cl.textContent = '✕ Cerrar video';
     cl.style.cssText = 'min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#F7F0E6;color:#33241B;font:800 15px Outfit,sans-serif';
-    cl.onclick = function () { bg.remove(); };
+    function done() { bg.remove(); if (back && window.__zilMe) window.__zilMe.setState({ hoyPop: back }); }
+    cl.onclick = done;
     var yt = document.createElement('a'); yt.href = 'https://youtu.be/' + encodeURIComponent(id); yt.target = '_blank'; yt.rel = 'noopener'; yt.textContent = 'Abrir en YouTube ›';
     yt.style.cssText = 'min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:transparent;color:#F7F0E6;font:700 14px Outfit,sans-serif;text-decoration:underline';
     row.appendChild(cl); row.appendChild(yt);
     bg.appendChild(box); bg.appendChild(row);
-    bg.addEventListener('click', function (e) { if (e.target === bg) bg.remove(); });
+    bg.addEventListener('click', function (e) { if (e.target === bg) done(); });
     document.body.appendChild(bg); cl.focus();
   };
   window.DCLogic = DCLogic;
@@ -4114,7 +4116,7 @@ class Component extends DCLogic {
     const HP = HPOP[s.hoyPop];
     const todoVals = {
       hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #D7DEEB; color: #3E5A80; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
-      hoyPopClose: () => set({ hoyPop: null }), hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
+      hoyPopClose: () => { const v = document.getElementById('zil-video'); if (v) v.remove(); set({ hoyPop: null }); }, hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
       porHacerOn: true,
       todoFecha: NOW.getDate() + ' de ' + MESES[NOW.getMonth()],
       todoNone: !todoL.length,

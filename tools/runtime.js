@@ -153,8 +153,9 @@
   // Guarda sin volver a pintar la pantalla (para las ventanitas, así no parpadean)
   DCLogic.prototype.setStateQuiet = function (patch) { Object.assign(this.state, patch); save(this.state, Object.keys(patch)); };
   // Video de YouTube dentro de la app (ventanita con ✕), sin salir a una página en blanco
-  window.zilVideo = function (id) {
+  window.zilVideo = function (id, back) {
     if (!id) return;
+    if (back && window.__zilMe) window.__zilMe.setState({ hoyPop: null });
     var old = document.getElementById('zil-video'); if (old) old.remove();
     var bg = document.createElement('div'); bg.id = 'zil-video';
     bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'Video del ejercicio');
@@ -168,12 +169,13 @@
     var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
     var cl = document.createElement('button'); cl.type = 'button'; cl.textContent = '✕ Cerrar video';
     cl.style.cssText = 'min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#F7F0E6;color:#33241B;font:800 15px Outfit,sans-serif';
-    cl.onclick = function () { bg.remove(); };
+    function done() { bg.remove(); if (back && window.__zilMe) window.__zilMe.setState({ hoyPop: back }); }
+    cl.onclick = done;
     var yt = document.createElement('a'); yt.href = 'https://youtu.be/' + encodeURIComponent(id); yt.target = '_blank'; yt.rel = 'noopener'; yt.textContent = 'Abrir en YouTube ›';
     yt.style.cssText = 'min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:transparent;color:#F7F0E6;font:700 14px Outfit,sans-serif;text-decoration:underline';
     row.appendChild(cl); row.appendChild(yt);
     bg.appendChild(box); bg.appendChild(row);
-    bg.addEventListener('click', function (e) { if (e.target === bg) bg.remove(); });
+    bg.addEventListener('click', function (e) { if (e.target === bg) done(); });
     document.body.appendChild(bg); cl.focus();
   };
   window.DCLogic = DCLogic;

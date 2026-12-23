@@ -230,10 +230,11 @@ body.pop .qsum{display:block}
   var di=0; while(di<20&&exSt[di]===1&&!(d.exDay===di)) di++; if(typeof d.exDay==='number') di=d.exDay;
   var vb=document.createElement('button'); vb.type='button'; vb.className='vid'; vb.innerHTML='<b>▶</b><span><em>Día '+(di+1)+' de 21</em>'+VIDS[di][0]+' · '+VIDS[di][1]+'</span>';
   vb.setAttribute('aria-label','Ver el video del día '+(di+1)+': '+VIDS[di][0]);
-  vb.onclick=function(){ if(!YT[di]) return; try{ if(window.parent.zilVideo){ window.parent.zilVideo(YT[di]); return; } }catch(e){} window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
+  vb.onclick=function(e){ if(e) e.stopPropagation(); if(!YT[di]) return; if(timer) flush(); try{ if(window.parent.zilVideo){ window.parent.zilVideo(YT[di], 'ejercicio'); return; } }catch(er){} window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
   var xb=document.createElement('button'); xb.type='button'; xb.className='ex';
-  function drX(){ var on=exSt[di]===1; xb.classList.toggle('on',on); xb.disabled=on; xb.innerHTML='<i>'+(on?'✓':'')+'</i>'+(on?'🔒 Completado · se abre mañana':'Marcar como completado'); }
-  xb.onclick=function(){ if(exSt[di]===1) return; exSt[di]=1; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);
+  var XS={1:['✓','#6B7043','🔒 Completado'],2:['–','#C9973B','A medias'],3:['✕','#B5543A','No completado']};
+  function drX(){ var v=XS[exSt[di]]; xb.classList.toggle('on',!!v); xb.disabled=false; xb.setAttribute('aria-label','Ejercicio de hoy: '+(v?v[2].replace('🔒 ',''):'sin marcar')+'. Toca para cambiar'); xb.innerHTML='<i style="'+(v?'background:'+v[1]+';border-color:'+v[1]:'')+'">'+(v?v[0]:'')+'</i>'+(v?v[2]:'Marcar como completado'); }
+  xb.onclick=function(e){ if(e) e.stopPropagation(); var c=exSt[di]||0; c=(c+1)%4; if(c) exSt[di]=c; else delete exSt[di]; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);
   var MO=[['Muy mal','M8 16.5c1.5-2 6.5-2 8 0'],['Mal','M8.5 16c1.5-1 5.5-1 7 0'],['Regular','M8.5 15.5h7'],['Bien','M8.5 14.5c1.5 1 5.5 1 7 0'],['Muy bien','M8 14c1.5 2.5 6.5 2.5 8 0']];
   var mb=document.getElementById('moods'); function drM(){ mb.querySelectorAll('button').forEach(function(x,i){ x.classList.toggle('on',mood===i); }); }
   MO.forEach(function(m,i){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',m[0]);
