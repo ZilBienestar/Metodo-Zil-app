@@ -24,7 +24,7 @@
     cache[u] = hsl2hex(nh, Math.min(1, ns), l); return cache[u]; }
   function conv(str) { return mode === 'masc' && str ? String(str).replace(/#[0-9a-fA-F]{6}\b/g, masc) : str; }
   var ATTRS = ['style', 'fill', 'stroke', 'stop-color'];
-  function fixEl(el) { if (!el || el.nodeType !== 1) return;
+  function fixEl(el) { if (!el || el.nodeType !== 1 || (el.hasAttribute && el.hasAttribute('data-zkeep'))) return;
     for (var i = 0; i < ATTRS.length; i++) { var n = ATTRS[i], v = el.getAttribute(n); if (v == null || v.indexOf('#') < 0) continue;
       var k = '__zt_' + n, ko = '__zo_' + n; if (el[k] === v) continue;
       el[ko] = v; var nv = conv(v); el[k] = nv; if (nv !== v) el.setAttribute(n, nv); } }
