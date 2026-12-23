@@ -1792,11 +1792,11 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ ovRings }}" as="r" hint-placeholder-count="4">
-            <button type="button" onClick="{{ r.go }}" aria-label="{{ r.aria }}" style="border: 0; background: {{ r.bg }}; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div role="group" aria-label="{{ r.aria }}" style="border: 0; background: {{ r.bg }}; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
               <svg aria-hidden="true" width="86" height="86" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5"></circle><circle cx="21" cy="21" r="16" fill="none" stroke="{{ r.c }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{{ r.dash }}" pathLength="100" transform="rotate(-90 21 21)"></circle><text x="21" y="24.5" text-anchor="middle" font-size="10">{{ r.e }}</text></svg>
               <b style="font-size: 15px">{{ r.t }}</b>
               <span style="font-size: 12.5px; color: #6E5A4B">{{ r.s }}</span>
-            </button>
+            </div>
           </sc-for>
         </div>
         <sc-if value="{{ ovOpenOn }}" hint-placeholder-val="{{ false }}">
@@ -4286,7 +4286,7 @@ class Component extends DCLogic {
       ovPeriods: [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['ano', 'Año']].map(([k, l]) => ({ l: l, on: OVP === k ? 'true' : 'false', go: () => set({ ovP: k, ovOpen: null }),
         st: 'flex: 1 1 0; border: 0; border-radius: 999px; min-height: 40px; font-family: inherit; font-size: 14px; font-weight: 800; ' + (OVP === k ? 'background: #7A5236; color: #FFFFFF;' : 'background: transparent; color: #7A5236;') })),
       ovSub: { dia: 'Así va tu vida hoy, de un vistazo.', semana: 'Así va tu semana, de un vistazo.', mes: 'Así va tu mes, de un vistazo.', ano: 'Así va tu año, de un vistazo.' }[OVP],
-      ovRings: OVR.map((r, ri) => ({ bg: OVBG[ri % OVBG.length], e: r.e, t: r.t + ' · ' + Math.round(Math.max(0, Math.min(100, r.p))) + '%', s: r.s, c: r.c, dash: ringDash(r.p), go: () => set({ ovOpen: ri }), aria: r.t + ', ' + Math.round(r.p) + '%. ' + r.s + '. Toca para ver el detalle' })),
+      ovRings: OVR.map((r, ri) => ({ bg: OVBG[ri % OVBG.length], e: r.e, t: r.t + ' · ' + Math.round(Math.max(0, Math.min(100, r.p))) + '%', s: r.s, c: r.c, dash: ringDash(r.p), go: () => set({ ovOpen: ri }), aria: r.t + ', ' + Math.round(r.p) + '%. ' + r.s })),
       ovOpenOn: OVO !== null, ovO: OVO ? { e: OVO.e, t: OVO.t + ' · ' + PLAB, pct: Math.round(Math.max(0, Math.min(100, OVO.p))) + '%', s: OVO.s, c: OVO.c, dash: ringDash(OVO.p), bg: OVBG[(s.ovOpen || 0) % OVBG.length],
         bars: OVO.bars, hasBars: OVO.bars.length > 1, goTx: OVO.goTx, go: () => { set({ ovOpen: null }); OVO.go(); } } : { e: '', t: '', pct: '', s: '', c: '', dash: '', bg: '', bars: [], hasBars: false, goTx: '', go: null },
       ovClose: () => set({ ovOpen: null }), ovBg: (e) => { if (e.target === e.currentTarget) set({ ovOpen: null }); }, ovStop: () => {}
