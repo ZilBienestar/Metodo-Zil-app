@@ -56,6 +56,7 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .sl{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:transparent;padding:0;font:inherit;font-size:10.5px;color:var(--ink);cursor:pointer}
 .sl i{width:15px;height:15px;border:1.4px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55)}
 .sl.on i{background:var(--slc,#C9D2A4);border-color:var(--slb,#6B7043)}
+.med{display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}.trio .med button,.med button{border:2px solid #E3D5E8!important;background:#fff!important;border-radius:999px;min-height:36px;padding:0 8px;font:700 12px 'Outfit',sans-serif;color:#6A4A7E!important;white-space:nowrap}.trio .med button.on,.med button.on{background:#8C6FA8!important;border-color:#8C6FA8!important;color:#fff!important}
 .sltx{font:600 10.5px 'Outfit',sans-serif;color:var(--brown);text-align:center;margin-top:-2px}
 .ex{display:flex;gap:8px;align-items:center;border:0;background:transparent;padding:0 2px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;width:100%;min-height:24px}
 .ex i{flex:0 0 auto;width:17px;height:17px;border:1.4px solid var(--line);border-radius:5px;background:var(--box);display:grid;place-items:center;font-style:normal;color:#fff;font-size:10px}
@@ -143,6 +144,8 @@ body.pop .qsum{display:block}
       <div class="drops" id="drops"></div>
       <div class="tl">HORAS DE SUEÑO</div>
       <div class="sleep" id="sleep"></div>
+      <div class="tl">MEDITAR 🧘‍♀️</div>
+      <div class="med" id="med"></div>
     </div>
     <div class="one" data-pop="lindas-x" style="margin-top:8px">
       <div class="lab">COSAS LINDAS DE HOY</div>
@@ -224,6 +227,10 @@ body.pop .qsum{display:block}
     sb.style.setProperty('--slc',c[0]); sb.style.setProperty('--slb',c[1]); sb.querySelectorAll('.sl').forEach(function(x,i){ x.classList.toggle('on',i<d.sl); }); stx.textContent=d.sl?c[2]:''; }
   for(var hr=1;hr<=8;hr++){ (function(hr){ var b=document.createElement('button'); b.type='button'; b.className='sl'; b.textContent=hr+'H'; b.setAttribute('aria-label',hr+' horas de sueño');
     b.onclick=function(){ d.sl=(d.sl===hr)?hr-1:hr; drS(); save(); }; sb.appendChild(b); })(hr); } drS();
+  var medB=document.getElementById('med'), mtx=document.createElement('div'); mtx.className='sltx'; if(medB){ medB.after(mtx);
+    var drMed=function(){ medB.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', +x.dataset.m===d.med); }); mtx.textContent=d.med?'🧘‍♀️ Meditaste '+d.med+' min hoy':'Toca los minutos que meditaste'; };
+    [5,10,15,20,30].forEach(function(mn){ var b=document.createElement('button'); b.type='button'; b.dataset.m=mn; b.textContent=mn+' min'; b.setAttribute('aria-label','Medité '+mn+' minutos');
+      b.onclick=function(){ d.med=(d.med===mn)?0:mn; drMed(); save(); }; medB.appendChild(b); }); drMed(); }
   // Mi ejercicio: el video del día de tu reto de 21 días
   var VIDS=[['Rutina en casa', '20 min'], ['Estiramiento de mañana', '10 min'], ['Respiración 4 · 6', '3 min'], ['Yoga suave', '15 min'], ['Caminata guiada', '25 min'], ['Meditación corta', '5 min'], ['Cardio sin saltos', '12 min'],       ['Abdomen básico', '8 min'], ['Relajación para dormir', '10 min'], ['Piernas y glúteos', '15 min'], ['Brazos con botellas de agua', '10 min'], ['Movilidad de espalda', '8 min'], ['Baile para activarte', '10 min'], ['Respiración para la ansiedad', '5 min'],       ['Fuerza de cuerpo completo', '20 min'], ['Pilates en el piso', '15 min'], ['Estiramiento de noche', '8 min'], ['Cardio suave', '15 min'], ['Equilibrio y postura', '10 min'], ['Meditación de gratitud', '7 min'], ['Celebra tu día 21', '15 min']], YT=["no3YXyM67Gk", "uJbkKCkWlHo", "61dNReepWpw", "vpURLl8bzUo", "qRgsDSbq8jQ", "CCQPHZ3tpIA", "uUI3d3HBfXE", "htsLKAxiLvw", "0E1cFFTvTpg", "J_W34Q_ByfA", "gJZNlwVQFxs", "ke9DcvSUk1s", "yAmmZQk6VDo", "S9LyGNOEzAY", "gwwG0R-9Ep4", "YlyPu0IzyIU", "N39keWqMDxE", "Fqx4fhPdf88", "qksc8nca1E8", "i4RaX3bs31w", "0qbz62mhbu8"];
   var exSt=Object.assign({}, (h&&h.state.exSt)||{}), exDirty=false, eb=document.getElementById('exs');

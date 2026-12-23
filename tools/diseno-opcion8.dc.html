@@ -3225,6 +3225,7 @@ class Component extends DCLogic {
         ['😊', 'Ánimo', moodNow !== undefined && moodNow !== null ? (moodNow + 1) / 5 * 100 : 0, '#8C6FA8', moodNow !== undefined && moodNow !== null ? 'Hoy: ' + MOODS[moodNow][0] : 'Cuéntame cómo estás', () => set({ tab: 'inicio', sub: 'emociones' })],
         ['😴', 'Sueño', (((s.hoyPlan || {})[TODAY] || {}).sl || 0) / 8 * 100, '#4C6FA5', ((s.hoyPlan || {})[TODAY] || {}).sl ? 'Dormiste ' + s.hoyPlan[TODAY].sl + (s.hoyPlan[TODAY].sl === 1 ? ' hora' : ' horas') : 'Anota tus horas de sueño en Hoy', () => set({ tab: 'inicio', sub: null })],
         ['🏃‍♀️', 'Mi ejercicio', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length / 21 * 100, '#B5543A', Object.keys(s.exSt || {}).filter((k) => s.exSt[k] === 1).length + ' de 21 días de tu reto', () => set({ tab: 'inicio', sub: null, hoyPop: 'ejercicio' })],
+        ['🧘‍♀️', 'Meditar', Math.min(100, (((s.hoyPlan || {})[TODAY] || {}).med || 0) / 10 * 100), '#8C6FA8', ((s.hoyPlan || {})[TODAY] || {}).med ? 'Meditaste ' + s.hoyPlan[TODAY].med + ' min hoy' : 'Medita un ratito en Hoy', () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' })],
         ['💧', 'Agua', (((s.hoyPlan || {})[TODAY] || {}).w || 0) / 8 * 100, '#5B9BB5', ((s.hoyPlan || {})[TODAY] || {}).w ? s.hoyPlan[TODAY].w + ' de 8 vasos hoy' : 'Anota tus vasos de agua en Hoy', () => set({ tab: 'inicio', sub: null })]
       ].map(([e, t, p, c, sx, go], ri) => ({ bg: ['#F8E6B4', '#EDF0E3', '#F6D5C9', '#D7DEEB', '#E3D5E8', '#E9D3DC', '#D6E4E1', '#F4DCC8'][ri % 8], e: e, t: t + ' · ' + Math.round(Math.max(0, Math.min(100, p))) + '%', s: sx, c: c, dash: ringDash(p), go: go, aria: t + ', ' + Math.round(p) + '%. ' + sx + '. Toca para abrir' }))
     };
@@ -3242,7 +3243,7 @@ class Component extends DCLogic {
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
-    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' de ' + MESES[NOW.getMonth()].toLowerCase(), '330px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
+    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' de ' + MESES[NOW.getMonth()].toLowerCase(), '330px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '350px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
     const qDoneHoy = (k) => { const A = (s.qAns || {})[k] || {}; let run = 0; while (run < 21 && A[run + 1]) run++; const st = (s.qStart || {})[k] || (Date.now() - run * DAYMS); const cur = Math.max(1, Math.min(21, Math.floor((Date.now() - st) / DAYMS) + 1)); return !!A[cur]; };
     const HPLAN = (s.hoyPlan || {})[TODAY] || {};
     const GROWS = ((s.metasRows || {}).d) || [{ id: 'd1' }, { id: 'd2' }, { id: 'd3' }];
