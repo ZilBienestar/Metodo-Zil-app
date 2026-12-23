@@ -318,7 +318,7 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
       var dots=''; for(var k=0;k<10;k++) dots+='<i class="'+(k<on?'on':'')+'"></i>';
       var msg=!L.length?'🗓️ Ponle fecha a una meta para este trimestre':pct===100?'🎉 ¡Lo lograste!':(dn||pr)?'⏳ Sigue así: ya estás avanzando.':'🚀 Es hora de empezar: cada pasito cuenta.';
       var ms=[0,1,2].map(function(k){ return '<span class="qmo"><i style="background:'+QCOL[q]+'">Q'+(q+1)+'</i>'+MESL[q*3+k].charAt(0).toUpperCase()+MESL[q*3+k].slice(1)+'</span>'; }).join('');
-      return '<button type="button" class="qc" data-qq="'+q+'" aria-label="Abrir el trimestre Q'+(q+1)+'"><div class="qtop" style="background:'+QBG[q]+'"><span class="qb" style="background:'+QCOL[q]+'">Q'+(q+1)+'</span><small>'+['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'][q]+'</small></div><div class="qbody"><span class="qms">'+ms+'</span></div></button>'; }).join(''); }); }
+      return '<button type="button" class="qc" data-qq="'+q+'" aria-label="Abrir el trimestre Q'+(q+1)+'"><div class="qtop" style="background:'+QBG[q]+'"><span class="qb" style="background:'+QCOL[q]+'">Q'+(q+1)+'</span><small>'+['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'][q]+'</small></div></button>'; }).join(''); }); }
   function resumen(L){ var dn=L.filter(function(x){return x.st==='done';}).length, pr=L.filter(function(x){return x.st==='prog';}).length, ns=L.length-dn-pr, pct=L.length?Math.round(dn/L.length*100):0, on=Math.round(pct/10), dots='';
     for(var k=0;k<10;k++) dots+='<i class="'+(k<on?'on':'')+'"></i>';
     var msg=!L.length?'🗓️ Todavía no hay metas con fecha en este mes':pct===100?'🎉 ¡Lo lograste!':(dn||pr)?'⏳ Sigue así: ya estás avanzando.':'🚀 Es hora de empezar: cada pasito cuenta.';
