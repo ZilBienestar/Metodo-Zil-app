@@ -4086,7 +4086,7 @@ class Component extends DCLogic {
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
     const todoVals = {
-      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #EDF0E3; color: #4F5430; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
+      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #D7DEEB; color: #3E5A80; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
       hoyPopClose: () => set({ hoyPop: null }), hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
       porHacerOn: true,
       todoFecha: NOW.getDate() + ' de ' + MESES[NOW.getMonth()],
