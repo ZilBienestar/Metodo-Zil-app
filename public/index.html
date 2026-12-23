@@ -4274,7 +4274,7 @@ class Component extends DCLogic {
     return Object.assign(calVals, finVals, iaVals, ovVals, yoVals, todoVals, {
       settingsMenu: settings,
       subBarStyle: 'display: flex; align-items: center; gap: 8px; padding: 20px 76px 4px 16px; box-sizing: border-box; ' + (sub === 'findet' ? 'position: sticky; top: 0; z-index: 6; height: 68px; background: #F7F0E6;' : ''),
-      isSub: !!sub, back: () => set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }),
+      isSub: !!sub, back: () => { try { if (me.state.sub === 'diario' && document.querySelector('#app iframe') && window.__zilYxBack && window.__zilYxBack()) return; } catch (e) { /* nada */ } set({ sub: (me.state.sub === 'notif' || me.state.sub === 'record') ? 'perfil' : null, envOpen: false, envOpening: false }); },
       envShow: !s.envOpen, envDone: !!s.envOpen, envClass: 'env' + (s.envOpening ? ' opening' : ''),
       envAria: s.letterSealed ? 'Abrir mi carta sellada' : 'Abrir el sobre para escribir mi carta',
       envStatus: s.envOpening ? 'Abriendo…' : s.letterSealed ? 'Tu carta está sellada. Toca el sobre para leerla o agregarle algo.' : 'Toca el sobre para escribir tu carta',

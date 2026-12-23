@@ -161,8 +161,8 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 
 <section class="sec" id="s-diario">
   <div class="dtop"><button type="button" id="d-yr" aria-label="Ver todos los meses del año">‹ <span id="d-yrl"></span></button><h1 class="dtitle"><span aria-hidden="true">🌙</span>Diario</h1><button type="button" id="d-hoy" class="h">Hoy</button></div>
-  <div id="d-main" style="display:flex;flex-direction:column;gap:12px">
   <p class="dsub">Escribe tu día: lo que sentiste, lo que viviste y lo que soñaste. 🌙</p>
+  <div id="d-main" style="display:flex;flex-direction:column;gap:12px">
   <div id="d-years" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
   <div id="d-page" style="display:none;flex-direction:column;gap:12px"></div>
@@ -331,21 +331,20 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   document.getElementById('d-hoy').onclick=function(){ var n0=new Date(); ui.dall=false; ui.dm2=n0.getFullYear()+'-'+n0.getMonth(); saveUi(); renderDiario(); var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); openPage(ks.length?ks[ks.length-1]:nowKey()); };
   // Página completa del diario (como una hoja bonita): Guardar, Editar, Eliminar. Los días que ya pasaron quedan con candadito.
   var page={k:null,edit:false,mood:''};
+  try{ if(S==='diario') window.parent.__zilYxBack=function(){ if(page.k){ closePage(); return true; } if(ui.dall){ ui.dall=false; saveUi(); renderDiario(); return true; } return false; }; else window.parent.__zilYxBack=null; }catch(e){}
   function openPage(k){ page={k:k,edit:!data.diario[k],mood:(data.diario[k]||{}).m||''}; showPage(); window.scrollTo(0,0); }
   function closePage(){ document.querySelector('.dtop').classList.remove('pg'); page.k=null; document.getElementById('d-page').style.display='none'; document.getElementById('d-main').style.display='flex'; renderDiario(); }
   function showPage(){ var k=page.k, e=data.diario[k]||{t:'',m:''}, locked=k.slice(0,10)<today()&&!!data.diario[k], pg=document.getElementById('d-page');
     if(locked) page.edit=false;
     document.getElementById('d-main').style.display='none'; pg.style.display='flex'; document.querySelector('.dtop').classList.add('pg');
     var dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)), DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-    pg.innerHTML='<button type="button" class="dback" id="dp-back">‹ Volver al diario</button>'
-      +'<div class="dpaper"><span class="ddate">🌙 '+DN[dt.getDay()]+' '+(+k.slice(8,10))+' de '+MESL[+k.slice(5,7)-1]+(hora(k)?' · '+hora(k):'')+'</span>'
+    pg.innerHTML='<div class="dpaper"><span class="ddate">🌙 '+DN[dt.getDay()]+' '+(+k.slice(8,10))+' de '+MESL[+k.slice(5,7)-1]+(hora(k)?' · '+hora(k):'')+'</span>'
       
       +(page.edit?'<textarea id="dp-t" aria-label="Escribe tu día" placeholder="Hoy me pasó… Hoy sentí… Hoy soñé…">'+esc(e.t)+'</textarea>':'<p class="dtxt">'+esc(e.t)+'</p>')
       +'<span class="dsign">Con amor, yo 🤍</span></div>'
       +(locked?'<p class="dlock">🔒 Este día ya pasó. Tu página quedó guardada.</p>'
         :page.edit?'<div class="dbtns"><button type="button" class="g" id="dp-save">Guardar</button>'+(data.diario[k]?'<button type="button" class="e" id="dp-cancel">Cancelar</button>':'')+'</div>'
         :'<div class="dbtns"><button type="button" class="e" id="dp-edit">✏️ Editar</button><button type="button" class="x" id="dp-del">🗑 Eliminar</button></div>');
-    document.getElementById('dp-back').onclick=closePage;
     pg.querySelectorAll('#dp-m button').forEach(function(b){ b.onclick=function(){ if(!page.edit) return; page.mood=b.classList.contains('on')?'':b.textContent; pg.querySelectorAll('#dp-m button').forEach(function(x){ x.classList.toggle('on',x.textContent===page.mood); }); }; });
     var sv=document.getElementById('dp-save'); if(sv) sv.onclick=function(){ var t=document.getElementById('dp-t').value; if(!t.trim()&&!page.mood){ closePage(); return; } data.diario[k]={t:t,m:page.mood}; ui.dm2=(+k.slice(0,4))+'-'+(+k.slice(5,7)-1); saveUi(); store(); page.edit=false; showPage(); };
     var cn=document.getElementById('dp-cancel'); if(cn) cn.onclick=function(){ page.edit=false; page.mood=(data.diario[k]||{}).m||''; showPage(); };
