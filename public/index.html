@@ -58,16 +58,16 @@ button{-webkit-tap-highlight-color:transparent}
 .zil-note{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}
 .zil-loading{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}
 .zp [hidden]{display:none!important}
-.env-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:96px 0 8px}
+.env-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 0 8px}
 .env{position:relative;width:min(320px,84vw);aspect-ratio:3/2;border:0;background:none;padding:0;cursor:pointer;perspective:900px}
 .env:focus-visible{outline:3px solid #C9973B;outline-offset:6px;border-radius:12px}
-.env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#C59A62,#A97A44);box-shadow:0 14px 28px rgba(70,45,20,.32)}
-.env-paper{position:absolute;left:7%;right:7%;top:6%;height:84%;z-index:1;border-radius:4px;background:radial-gradient(ellipse at 50% 40%,#FBF0D8,#EED6A8 70%,#DDBA82);display:flex;justify-content:center;padding-top:14px;box-sizing:border-box}
-.env-paper-t{font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:#5A4636}
-.env-front{position:absolute;inset:0;z-index:2;border-radius:10px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(170deg,#DDBC88,#C9A26C 60%,#B98E58)}
-.env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#D3AE77,#BD9158);transform-origin:top center;border-radius:10px 10px 0 0}
-.env-seal{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C25A4A,#8E2E26);box-shadow:inset 0 0 0 4px rgba(255,255,255,.12),0 3px 8px rgba(74,42,24,.35);display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:30px;color:#F4DCC8}
-.env-to{position:absolute;left:0;right:0;bottom:10%;z-index:4;text-align:center;font-family:'Dancing Script',cursive;font-size:22px;color:#4E321C}
+.env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#E9BFA8,#DDA88E);box-shadow:0 14px 28px rgba(120,70,40,.22)}
+.env-paper{position:absolute;left:7%;right:7%;top:6%;height:84%;z-index:1;border-radius:4px;background:#FFFBF3;display:flex;justify-content:center;padding-top:14px;box-sizing:border-box}
+.env-paper-t{font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:#A34A30}
+.env-front{position:absolute;inset:0;z-index:2;border-radius:10px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:linear-gradient(170deg,#F6DCCB,#F0CDB8 60%,#E8BEA6)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#F2D3BF,#E6B79E);transform-origin:top center;border-radius:10px 10px 0 0}
+.env-seal{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:4;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8A9158,#5A6036);box-shadow:inset 0 0 0 4px rgba(255,255,255,.18),0 3px 8px rgba(74,42,24,.3);display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:30px;color:#F4DCC8}
+.env-to{position:absolute;left:0;right:0;bottom:10%;z-index:4;text-align:center;font-family:'DM Serif Display',Georgia,serif;font-size:21px;color:#A34A30}
 .env-flower{position:absolute;right:-10px;bottom:-12px;width:56px;height:56px;z-index:5}
 .env-hint{font-size:15px;font-weight:600;color:#6E5A4B;text-align:center;max-width:300px;line-height:1.4}
 @keyframes zFlap{0%{transform:rotateX(0);z-index:3}49%{z-index:3}50%{z-index:0}100%{transform:rotateX(180deg);z-index:0}}
@@ -255,9 +255,9 @@ button{-webkit-tap-highlight-color:transparent}
         <sc-if value="{{ porHacerOn }}" hint-placeholder-val="{{ false }}">
         <div style="border-radius: 22px; background: #E8D8CA; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <div style="border-radius: 16px; background: #D9BFA6; color: #33241B; text-align: center; font-size: 16px; font-weight: 500; padding: 10px 12px">Por hacer · {{ todoFecha }}</div>
-          <div style="border-radius: 18px; background: #FBF6EE; padding: 6px 14px 10px; background-image: repeating-linear-gradient(transparent 0 43px, #E8D8CA 43px 44px); display: flex; flex-direction: column">
+          <div style="border-radius: 18px; background: #FBF6EE; padding: 4px 14px 10px; display: flex; flex-direction: column">
             <sc-for list="{{ todoItems }}" as="t" hint-placeholder-count="3">
-              <div style="display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%">
+              <div style="display: flex; align-items: center; gap: 8px; min-height: 48px; width: 100%; padding: 4px 0 7px; box-sizing: border-box; border-bottom: 1px solid #E8D8CA">
                 <button type="button" onClick="{{ t.go }}" aria-label="{{ t.aria }}" style="{{ t.dot }}">{{ t.mark }}</button>
                 <button type="button" onClick="{{ t.edit }}" aria-label="{{ t.editAria }}" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; color: #33241B">
                   <span style="min-width: 0; display: flex; flex-direction: column">
@@ -1171,7 +1171,10 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ onQuerida }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 24px">
-        <p style="margin: 0 4px; font-size: 15px; color: #6E5A4B; line-height: 1.45">Una carta de tu pasado para la mujer que serás. La vuelves a leer el día 21.</p>
+        <div style="display: flex; justify-content: center; margin-top: 4px">
+          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F6D5C9; color: #A34A30; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">💌</span>Querida yo</h1>
+        </div>
+        <p style="margin: 0 4px; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Una carta de tu pasado para la mujer que serás. La vuelves a leer el día 21.</p>
         <sc-if value="{{ envShow }}" hint-placeholder-val="{{ true }}">
           <div class="env-wrap">
             <button type="button" class="{{ envClass }}" onClick="{{ openEnv }}" aria-label="{{ envAria }}">
@@ -1189,7 +1192,7 @@ button{-webkit-tap-highlight-color:transparent}
         <sc-if value="{{ envDone }}" hint-placeholder-val="{{ false }}">
         <div class="letter-in" style="display: flex; flex-direction: column; gap: 14px">
         <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
-          <div style="border-radius: 14px; background: #F3C46B; color: #33241B; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
+          <div style="border-radius: 16px; background: #F8E6B4; color: #5A3E10; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 1px"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
             <span style="font-size: 14px; font-weight: 600; line-height: 1.4">Importante: cuando guardes tu carta, ya no se puede cambiar. Después solo podrás agregarle cosas nuevas.</span>
           </div>
@@ -1197,30 +1200,27 @@ button{-webkit-tap-highlight-color:transparent}
 
         <div style="position: relative; border-radius: 20px; padding: 4px 2px 10px; background-color: transparent; overflow: visible">
 
-          <div style="position: relative; filter: drop-shadow(0 6px 14px rgba(70,45,20,0.28))">
+          <div style="position: relative; filter: none">
             <div style="{{ paperStyle }}">
-              <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.16; mix-blend-mode: multiply; pointer-events: none">
-                <filter id="granoPapel"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-                <rect width="100%" height="100%" filter="url(#granoPapel)"/>
-              </svg>
+              
               <div style="position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 34px 28px 40px">
-                <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'EB Garamond', Garamond, Georgia, serif; font-size: 17px; color: #3A2E24; white-space: nowrap"><span style="flex: 1; max-width: 48px; height: 1px; background: #5A4A3A"></span>{{ letterDate }}<span style="flex: 1; max-width: 48px; height: 1px; background: #5A4A3A"></span></span>
-                <label for="carta8" style="text-align: center; font-family: 'EB Garamond', Garamond, Georgia, serif; font-size: 38px; font-weight: 500; line-height: 1.1; color: #241A12; margin: 6px 0 4px">Querida yo</label>
+                <span aria-hidden="true" style="align-self: center; border-radius: 999px; background: #EDF0E3; color: #4F5430; font-size: 13px; font-weight: 700; padding: 5px 14px">🌿 {{ letterDate }}</span>
+                <label for="carta8" style="text-align: left; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400; line-height: 1.1; color: #A34A30; margin: 8px 0 2px">Querida yo,</label>
                 
                 
                 <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
-                  <textarea id="carta8" value="{{ letter }}" onChange="{{ onLetter }}" placeholder="Hoy empiezo este reto porque…" style="margin-top: 6px; min-height: 260px; resize: none; border: 0; outline: none; background-color: transparent; padding: 2px; font-family: 'EB Garamond', Garamond, Georgia, serif; font-size: 20px; line-height: 1.6; color: #2B2118; text-align: justify; hyphens: auto; box-sizing: border-box; width: 100%"></textarea>
+                  <textarea id="carta8" value="{{ letter }}" onChange="{{ onLetter }}" placeholder="Hoy empiezo este reto porque…" style="margin-top: 6px; min-height: 260px; resize: none; border: 0; outline: none; background-color: transparent; background-image: repeating-linear-gradient(180deg, transparent 0, transparent 31px, #EFE2D0 31px, #EFE2D0 32px); background-attachment: local; padding: 0 2px; font-family: 'Outfit', system-ui, sans-serif; font-size: 17px; line-height: 32px; color: #33241B; text-align: left; box-sizing: border-box; width: 100%"></textarea>
                 </sc-if>
                 <sc-if value="{{ letterSealed }}" hint-placeholder-val="{{ false }}">
-                  <p style="margin: 6px 0 0; min-height: 200px; white-space: pre-wrap; font-family: 'EB Garamond', Garamond, Georgia, serif; font-size: 20px; line-height: 1.6; color: #2B2118; text-align: justify; hyphens: auto">{{ letter }}</p>
+                  <p style="margin: 6px 0 0; min-height: 192px; white-space: pre-wrap; background-image: repeating-linear-gradient(180deg, transparent 0, transparent 31px, #EFE2D0 31px, #EFE2D0 32px); background-attachment: local; font-family: 'Outfit', system-ui, sans-serif; font-size: 17px; line-height: 32px; color: #33241B">{{ letter }}</p>
                   <sc-for list="{{ letterAdds }}" as="a" hint-placeholder-count="0">
                     <div style="border-top: 1px dashed rgba(110,75,45,0.4); padding-top: 8px; display: flex; flex-direction: column; gap: 2px">
-                      <span style="font-family: 'EB Garamond', Garamond, Georgia, serif; font-style: italic; font-size: 17px; color: #5A4632">P. D. · {{ a.fecha }}</span>
-                      <p style="margin: 0; white-space: pre-wrap; font-family: 'EB Garamond', Garamond, Georgia, serif; font-size: 19px; line-height: 1.6; color: #2B2118; text-align: justify; hyphens: auto">{{ a.t }}</p>
+                      <span style="font-size: 13px; font-weight: 700; color: #A34A30">P. D. · {{ a.fecha }}</span>
+                      <p style="margin: 0; white-space: pre-wrap; font-family: 'Outfit', system-ui, sans-serif; font-size: 17px; line-height: 32px; color: #33241B">{{ a.t }}</p>
                     </div>
                   </sc-for>
                 </sc-if>
-                <span style="align-self: flex-end; font-family: 'EB Garamond', Garamond, Georgia, serif; font-style: italic; font-size: 22px; color: #2B2118; margin-top: 10px">Con amor, yo</span>
+                <span style="align-self: flex-end; font-family: 'DM Serif Display', Georgia, serif; font-style: italic; font-size: 22px; color: #A34A30; margin-top: 10px">Con amor, yo 🤍</span>
               </div>
             </div>
           </div>
@@ -1228,7 +1228,7 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
 
         <sc-if value="{{ letterOpen }}" hint-placeholder-val="{{ true }}">
-          <button type="button" onClick="{{ sealLetter }}" style="align-self: center; border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 48px; padding: 0 22px; display: flex; align-items: center; gap: 8px">
+          <button type="button" onClick="{{ sealLetter }}" style="align-self: center; border: 0; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 48px; padding: 0 22px; display: flex; align-items: center; gap: 8px">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
             Guardar y sellar mi carta
           </button>
@@ -3756,7 +3756,7 @@ class Component extends DCLogic {
     for (let y = 3; y <= 97; y += 3) edge.push((100 - rnd() * 3).toFixed(2) + '% ' + y + '%');
     for (let x = 100; x >= 0; x -= 3) edge.push(x + '% ' + (100 - rnd() * 1.8).toFixed(2) + '%');
     for (let y = 97; y >= 3; y -= 3) edge.push((rnd() * 3).toFixed(2) + '% ' + y + '%');
-    const paperStyle = 'position: relative; overflow: hidden; border-radius: 22px; background-color: #DCC7A6; background-image: radial-gradient(ellipse at 50% 42%, rgba(240,226,200,0.95) 0%, rgba(232,214,184,0.7) 40%, transparent 78%), radial-gradient(circle at 14% 22%, rgba(170,110,50,0.20), transparent 3%), radial-gradient(circle at 82% 12%, rgba(170,110,50,0.16), transparent 2.5%), radial-gradient(circle at 6% 58%, rgba(150,95,40,0.18), transparent 2%), radial-gradient(circle at 90% 74%, rgba(150,95,40,0.14), transparent 3%), radial-gradient(circle at 30% 92%, rgba(150,95,40,0.12), transparent 4%), linear-gradient(180deg, #D9C2A0, #CFB58E); box-shadow: inset 0 0 40px 14px rgba(120,80,40,0.35), inset 0 0 90px 30px rgba(150,105,60,0.18);';
+    const paperStyle = 'position: relative; overflow: hidden; border-radius: 24px; background-color: #FFFBF3; box-shadow: inset 6px 0 0 #F6D5C9, 0 6px 18px rgba(51,36,27,0.10);';
     const doneDays = Object.keys(s.days).filter((k) => s.days[k]).length;
     const days = [];
     for (let n = 1; n <= 21; n++) { const on = !!s.days[n]; days.push({ n: n, label: 'Día ' + n + (on ? ', cumplido' : ''),
