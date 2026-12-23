@@ -39,15 +39,15 @@ textarea,input{font-family:inherit}
       </div>
     </sc-if>
 
-    <!-- ============ HOY · self care planner ============ -->
-    <sc-if value="{{ onInicio }}" hint-placeholder-val="{{ true }}">
+    <!-- ============ HOY · self care planner (guardado, apagado) ============ -->
+    <sc-if value="{{ hoyPlanner }}" hint-placeholder-val="{{ false }}">
       <div style="padding: 66px 8px 0">
         <iframe src="/hoy.html" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
       </div>
     </sc-if>
 
-    <!-- ============ INICIO (anterior, guardado) ============ -->
-    <sc-if value="{{ hoyViejo }}" hint-placeholder-val="{{ false }}">
+    <!-- ============ INICIO ============ -->
+    <sc-if value="{{ onInicio }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 22px; padding: 28px 20px 24px">
         <div style="display: flex; justify-content: space-between; align-items: center">
           <div style="display: flex; flex-direction: column; gap: 2px">
@@ -3035,7 +3035,7 @@ class Component extends DCLogic {
       envStatus: s.envOpening ? 'Abriendo…' : s.letterSealed ? 'Tu carta está sellada. Toca el sobre para leerla o agregarle algo.' : 'Toca el sobre para escribir tu carta',
       openEnv: () => { if (me.state.envOpening) return; const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; set({ envOpening: true }); setTimeout(() => set({ envOpen: true, envOpening: false }), quick ? 200 : 1250); },
       onInicio: (s.tab === 'inicio' || s.tab === 'ajustes') && !sub, lockMsg: s.tab === 'inicio' && !sub ? s.lockMsg || false : false, onCuenta: s.tab === 'cuenta' && !sub, onTienda: sub === 'tienda', onPerfil: sub === 'perfil',
-      hoyViejo: false, onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
+      hoyPlanner: false, onQuest: sub === 'doy' || sub === 'descubro', onOrden: sub === 'orden', onHabitos: sub === 'habitos', onMetas: sub === 'metas',
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: false, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
