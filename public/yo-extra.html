@@ -85,7 +85,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .dcal button.has::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C0632A}
 .dcal button.tdy{background:#6B7043;color:#fff}
 .dcal button.tdy.has::after{background:#fff}
-.dsub{margin:0 4px;text-align:center;font-size:15px;line-height:1.45;color:var(--soft)}
+.dsub{display:none;margin:0 4px;text-align:center;font-size:15px;line-height:1.45;color:var(--soft)}
 .dcal button .lk{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#4A3226;border:1.5px solid #F7F0E6;display:flex;align-items:center;justify-content:center;pointer-events:none}.dcal button .lk svg{width:9px;height:9px}
 .dcal button.past{background:#B29985;color:#fff}
 .dback{align-self:flex-start;border:0;background:#fff;border-radius:999px;min-height:42px;padding:0 16px 0 10px;font-weight:700;font-size:14px;color:var(--brown);box-shadow:0 2px 6px rgba(51,36,27,.08)}
@@ -322,26 +322,25 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
       btn.setAttribute('aria-label',dd+' de '+MESL[SM]+(ks.length?', '+ks.length+(ks.length===1?' página':' páginas'):'')+'. Toca para escribir');
       btn.onclick=function(){ openPage(ks.length?ks[ks.length-1]:(tdy?nowKey():dk+'T09:00')); }; cal.appendChild(btn); })(dd); }
     box.appendChild(cal);
-    if(!keys.length) box.appendChild(el('div','dempty','Todavía no hay páginas en '+MESL[SM]+'. Toca un día para escribir.'));
     keys.slice().reverse().forEach(function(k){ var e=data.diario[k], tx=(e.t||'').trim(), b=el('button','dpg','<b>'+(e.m?e.m+' ':'')+(+k.slice(8,10))+' de '+MESL[SM]+(hora(k)?' · '+hora(k):'')+'</b>'+esc(tx.length>160?tx.slice(0,160)+'…':tx));
       b.type='button'; b.onclick=function(){ openPage(k); }; box.appendChild(b); });
   }
-  ui.dall=false; function closePageQuiet(){ var dt0=document.querySelector('.dtop'); if(dt0) dt0.classList.remove('pg'); var pg=document.getElementById('d-page'); if(pg) pg.style.display='none'; var dm=document.getElementById('d-main'); if(dm) dm.style.display='flex'; if(typeof page!=='undefined') page.k=null; }
+  ui.dall=false; function closePageQuiet(){ var ds0=document.querySelector('.dsub'); if(ds0) ds0.style.display='none'; var dt0=document.querySelector('.dtop'); if(dt0) dt0.classList.remove('pg'); var pg=document.getElementById('d-page'); if(pg) pg.style.display='none'; var dm=document.getElementById('d-main'); if(dm) dm.style.display='flex'; if(typeof page!=='undefined') page.k=null; }
   document.getElementById('d-yr').onclick=function(){ var y=+((ui.dm2||'').split('-')[0])||new Date().getFullYear(); ui.dall=true; ui.dgy=y; closePageQuiet(); saveUi(); renderDiario(); };
   document.getElementById('d-hoy').onclick=function(){ var n0=new Date(); ui.dall=false; ui.dm2=n0.getFullYear()+'-'+n0.getMonth(); saveUi(); renderDiario(); var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); openPage(ks.length?ks[ks.length-1]:nowKey()); };
   // Página completa del diario (como una hoja bonita): Guardar, Editar, Eliminar. Los días que ya pasaron quedan con candadito.
   var page={k:null,edit:false,mood:''};
   try{ if(S==='diario') window.parent.__zilYxBack=function(){ if(page.k){ closePage(); return true; } if(ui.dall){ ui.dall=false; saveUi(); renderDiario(); return true; } return false; }; else window.parent.__zilYxBack=null; }catch(e){}
   function openPage(k){ page={k:k,edit:!data.diario[k],mood:(data.diario[k]||{}).m||''}; showPage(); window.scrollTo(0,0); }
-  function closePage(){ document.querySelector('.dtop').classList.remove('pg'); page.k=null; document.getElementById('d-page').style.display='none'; document.getElementById('d-main').style.display='flex'; renderDiario(); }
+  function closePage(){ document.querySelector('.dtop').classList.remove('pg'); document.querySelector('.dsub').style.display='none'; page.k=null; document.getElementById('d-page').style.display='none'; document.getElementById('d-main').style.display='flex'; renderDiario(); }
   function showPage(){ var k=page.k, e=data.diario[k]||{t:'',m:''}, locked=k.slice(0,10)<today()&&!!data.diario[k], pg=document.getElementById('d-page');
     if(locked) page.edit=false;
-    document.getElementById('d-main').style.display='none'; pg.style.display='flex'; document.querySelector('.dtop').classList.add('pg');
+    document.getElementById('d-main').style.display='none'; pg.style.display='flex'; document.querySelector('.dtop').classList.add('pg'); document.querySelector('.dsub').style.display='block';
     var dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)), DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
     pg.innerHTML='<div class="dpaper"><span class="ddate">🌙 '+DN[dt.getDay()]+' '+(+k.slice(8,10))+' de '+MESL[+k.slice(5,7)-1]+(hora(k)?' · '+hora(k):'')+'</span>'
       
       +(page.edit?'<textarea id="dp-t" aria-label="Escribe tu día" placeholder="Hoy me pasó… Hoy sentí… Hoy soñé…">'+esc(e.t)+'</textarea>':'<p class="dtxt">'+esc(e.t)+'</p>')
-      +'<span class="dsign">Con amor, yo 🤍</span></div>'
+      +'<span class="dsign">Con amor, yo</span></div>'
       +(locked?'<p class="dlock">🔒 Este día ya pasó. Tu página quedó guardada.</p>'
         :page.edit?'<div class="dbtns"><button type="button" class="g" id="dp-save">Guardar</button>'+(data.diario[k]?'<button type="button" class="e" id="dp-cancel">Cancelar</button>':'')+'</div>'
         :'<div class="dbtns"><button type="button" class="e" id="dp-edit">✏️ Editar</button><button type="button" class="x" id="dp-del">🗑 Eliminar</button></div>');
@@ -381,6 +380,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   window.addEventListener('scroll',function(){ ui.y=window.scrollY; saveUi(); },{passive:true});
   if(window.zilLang&&lang()==='en') window.zilLang('en');
 })();
+
+/* La ventanita crece con su contenido: así no queda un rectángulo vacío abajo ni dos scrolls */
+(function(){ var fe=null; try{ fe=window.frameElement; }catch(e){} if(!fe) return;
+  fe.style.minHeight='0'; fe.setAttribute('scrolling','no');
+  var last=0; function fit(){ var h=Math.ceil(document.body.getBoundingClientRect().height)+8; if(Math.abs(h-last)>2){ last=h; fe.style.height=h+'px'; } }
+  fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(document.body); setInterval(fit,700);
+  document.documentElement.style.overflow='hidden'; })();
 </script>
 </body>
 </html>
