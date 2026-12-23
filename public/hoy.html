@@ -70,29 +70,38 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .trio .sleep{display:flex;justify-content:center;gap:5px;grid-template-columns:none}
 .trio .sl{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.6);display:grid;place-items:center;font:600 10.5px 'Outfit',sans-serif;color:var(--ink)}
 .trio .sl.on{background:var(--slc,#C9D2A4);border-color:var(--slb,#6B7043)}
+.one{display:flex;flex-direction:column;gap:6px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c27{flex:0 0 auto;border-radius:24px;background:#E3E7D1;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;margin:0 0 12px;box-shadow:0 4px 14px rgba(51,36,27,.08);font-family:'Outfit',sans-serif;color:#33241B}
+.c27e{font-size:34px;line-height:1}.c27 b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:32px;line-height:1.05}
+.c27f{font-size:13.5px;color:#4F5430}
+.c27 button{align-self:flex-start;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#33241B;font:700 14px 'Outfit',sans-serif;padding:0 18px;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(51,36,27,.12)}
+.pend.lock{border-style:solid;border-color:rgba(74,50,38,.3);cursor:default;opacity:.85}.pend.lock .pt{background:#4A3226;color:#F3C46B}
 </style>
 </head>
 <body>
 <div class="phone">
-    <div class="frame">
+    <div class="c27">
+      <span class="c27e" aria-hidden="true">🌳</span>
+      <b>Mi 2027</b>
+      <span class="c27f">✨ Con fe, orden y disciplina, lo logro</span>
+      <button type="button" id="m27">Ver mi 2027 ›</button>
+    </div>
+  <div class="frame">
     <span class="sp" style="top:6px;right:12px">✦</span>
-    <h1>SELF CARE PLANNER</h1>
-    <div class="date"><span>FECHA : <span id="fecha"></span></span><button type="button" id="m27" class="m27">🌳 Mi 2027 ›</button></div>
-    <div class="grid">
-      <div class="col">
-        <div class="lab">POR HACER</div>
-        <div class="box" id="checks"></div>
-        <div class="lab">METAS DE HOY</div>
-        <div class="box" id="goals"></div>
-        <div class="lab">MI EJERCICIO</div>
-        <div id="exs"></div>
-      </div>
-      <div class="col">
-        <div class="lab">MIS PREGUNTAS DE HOY</div>
+    <h1>PLAN DE AUTOCUIDADO</h1>
+    <div class="date"><span>FECHA : <span id="fecha"></span></span></div>
+    <div class="one">
+      <div class="lab">POR HACER</div>
+      <div class="box" id="checks"></div>
+      <div class="lab">METAS DE HOY</div>
+      <div class="box" id="goals"></div>
+      <div class="lab">MI EJERCICIO</div>
+      <div id="exs"></div>
+      <div class="lab">MIS PREGUNTAS DE HOY</div>
+      <div class="two2">
         <button type="button" class="box pend qp" id="q-doy"></button>
         <button type="button" class="box pend qp" id="q-descubro"></button>
-        <div class="lab">COSAS LINDAS DE HOY</div>
-        <button type="button" class="box pend qp" id="bend"><span class="pt" id="bend-t"></span><span class="pb" id="bend-b"></span><span class="pg" id="bend-g"></span></button>
       </div>
     </div>
     <div class="trio">
@@ -102,6 +111,10 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
       <div class="drops" id="drops"></div>
       <div class="tl">HORAS DE SUEÑO</div>
       <div class="sleep" id="sleep"></div>
+    </div>
+    <div class="one" style="margin-top:8px">
+      <div class="lab">COSAS LINDAS DE HOY</div>
+      <button type="button" class="box pend qp" id="bend"><span class="pt" id="bend-t"></span><span class="pb" id="bend-b"></span><span class="pg" id="bend-g"></span></button>
     </div>
   </div>
 </div>
@@ -176,13 +189,13 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
   var DAYMS=864e5, QA=(h&&h.state.qAns)||{}, QSt=(h&&h.state.qStart)||{};
   [['doy','💭 Me doy cuenta'],['descubro','🌷 Me descubro']].forEach(function(q){ var k=q[0], A=QA[k]||{}, run=0; while(run<21&&A[run+1]) run++;
     var st=QSt[k]||(Date.now()-run*DAYMS), cur=Math.max(1,Math.min(21,Math.floor((Date.now()-st)/DAYMS)+1)), ok=!!A[cur], b=document.getElementById('q-'+k);
-    b.classList.toggle('done',ok); b.innerHTML='<span class="pt">'+(ok?'✓ Listo':'⏳ Pendiente')+'</span><span class="pb">'+q[1]+'</span><span class="pg">'+(ok?'Día '+cur+' contestado':'Día '+cur+' · toca para contestar ›')+'</span>';
-    b.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:k, qDraft:'', envOpen:false, envOpening:false}); }; });
-  var BL=(h&&h.state.blessed)||[], bd=!!(h&&h.state.blessedSaved)&&BL.some(function(x){ return String(x||'').trim(); }), bt=document.getElementById('bend');
-  bt.classList.toggle('done',bd); document.getElementById('bend-t').textContent=bd?'✓ Listo':'⏳ Pendiente';
-  document.getElementById('bend-b').textContent=bd?BL.filter(function(x){ return String(x||'').trim(); }).map(function(x){ return '✨ '+x; }).join(' · '):'Tus 3 cosas lindas';
-  document.getElementById('bend-g').textContent=bd?'👼 Ver Mi día bendecido ›':'👼 Toca para escribirlas ›';
-  bt.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:'bendecido'}); };
+    b.classList.toggle('lock',ok); b.disabled=ok; b.innerHTML='<span class="pt">'+(ok?'🔒 Completado':'⏳ Pendiente')+'</span><span class="pb">'+q[1]+'</span><span class="pg">'+(ok?'Se abre mañana':'Día '+cur+' · toca para contestar ›')+'</span>';
+    b.onclick=function(){ if(ok) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:k, qDraft:'', envOpen:false, envOpening:false}); }; });
+  var BL=(h&&h.state.blessed)||[], bd=!!(h&&h.state.blessedDate===TK), bt=document.getElementById('bend');
+  bt.classList.toggle('lock',bd); bt.disabled=bd; document.getElementById('bend-t').textContent=bd?'🔒 Completado':'⏳ Pendiente';
+  document.getElementById('bend-b').textContent=bd?BL.filter(function(x){ return String(x||'').trim(); }).map(function(x){ return '✨ '+x; }).join(' · '):'👼 Tus 3 cosas lindas';
+  document.getElementById('bend-g').textContent=bd?'Se abre mañana':'Toca para escribirlas ›';
+  bt.onclick=function(){ if(bd) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:'bendecido'}); };
   
   try { if(h&&h.state.lang==='en'&&window.zilLang) window.zilLang('en'); } catch(e){}
 })();
