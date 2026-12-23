@@ -77,6 +77,17 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .c27f{font-size:13.5px;color:#4F5430}
 .c27 button{align-self:flex-start;margin-top:8px;border:0;border-radius:999px;background:#fff;color:#33241B;font:700 14px 'Outfit',sans-serif;padding:0 18px;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(51,36,27,.12)}
 .pend.lock{border-style:solid;border-color:rgba(74,50,38,.3);cursor:default;opacity:.85}.pend.lock .pt{background:#4A3226;color:#F3C46B}
+body.pop .c27,body.pop h1,body.pop .date,body.pop .sp,body.pop [data-pop]{display:none!important}
+body.pop [data-pop].on{display:flex!important}
+body.pop .phone{min-height:0;padding:4px;background:transparent}body.pop .frame{border:0;padding:4px}body.pop .lab{display:none}
+body.pop .trio{border:0;background:transparent;gap:8px}body.pop .trio .tl{font-size:12px;margin-top:4px}
+body.pop .ck{min-height:34px;font-size:15px}body.pop .ck i{width:20px;height:20px;font-size:11px}
+body.pop .qp{padding:14px;min-height:96px;gap:4px;align-items:center;text-align:center}body.pop .qp .pb{font-size:17px}body.pop .qp .pg{font-size:12px}body.pop .qp .pt{font-size:11px;padding:3px 10px}body.pop .two2{grid-template-columns:1fr;gap:10px}
+.lin-row{display:flex;align-items:center;gap:10px}.lin-row b{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#F3C46B;color:#33241B;display:grid;place-items:center;font:700 14px 'Outfit',sans-serif}
+.lin-row input,.lin-row span{flex:1;min-width:0;border:1.6px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink)}
+.lin-row span{background:#FBF6EE}
+.lin-save{align-self:flex-end;border:0;border-radius:999px;background:#F3C46B;color:#33241B;font:700 15px 'Outfit',sans-serif;padding:0 22px;min-height:44px;cursor:pointer}
+.lin-lock{font:700 13.5px 'Outfit',sans-serif;color:#7A5236;text-align:center}
 </style>
 </head>
 <body>
@@ -92,19 +103,19 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
     <h1>PLAN DE AUTOCUIDADO</h1>
     <div class="date"><span>FECHA : <span id="fecha"></span></span></div>
     <div class="one">
-      <div class="lab">POR HACER</div>
-      <div class="box" id="checks"></div>
-      <div class="lab">METAS DE HOY</div>
-      <div class="box" id="goals"></div>
-      <div class="lab">MI EJERCICIO</div>
-      <div id="exs"></div>
-      <div class="lab">MIS PREGUNTAS DE HOY</div>
+      <div class="one" data-pop="hacer"><div class="lab">POR HACER</div>
+      <div class="box" id="checks"></div></div>
+      <div class="one" data-pop="metas"><div class="lab">METAS DE HOY</div>
+      <div class="box" id="goals"></div></div>
+      <div class="one" data-pop="ejercicio"><div class="lab">MI EJERCICIO</div>
+      <div id="exs"></div></div>
+      <div class="one" data-pop="preguntas"><div class="lab">MIS PREGUNTAS DE HOY</div>
       <div class="two2">
         <button type="button" class="box pend qp" id="q-doy"></button>
         <button type="button" class="box pend qp" id="q-descubro"></button>
-      </div>
+      </div></div>
     </div>
-    <div class="trio">
+    <div class="trio" data-pop="animo">
       <div class="tl">CÓMO ME SIENTO</div>
       <div class="moods" id="moods"></div>
       <div class="tl">AGUA</div>
@@ -112,10 +123,11 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
       <div class="tl">HORAS DE SUEÑO</div>
       <div class="sleep" id="sleep"></div>
     </div>
-    <div class="one" style="margin-top:8px">
+    <div class="one" data-pop="lindas-x" style="margin-top:8px">
       <div class="lab">COSAS LINDAS DE HOY</div>
       <button type="button" class="box pend qp" id="bend"><span class="pt" id="bend-t"></span><span class="pb" id="bend-b"></span><span class="pg" id="bend-g"></span></button>
     </div>
+    <div class="one" data-pop="lindas" style="display:none"><div id="lin" class="one"></div></div>
   </div>
 </div>
 
@@ -163,7 +175,7 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
   G.forEach(function(g){ var key=WK+':'+g.id+'-'+TI, b=document.createElement('button'); b.type='button'; b.className='ck'; b.innerHTML='<i></i><span></span>'; b.querySelector('span').textContent=g.t;
     function dr(){ var v=tbl[key]||0; b.classList.toggle('on',v===1); b.classList.toggle('mid',v===2); b.classList.toggle('no',v===3); b.querySelector('i').textContent=['','✓','½','✕'][v]; }
     b.onclick=function(){ var nx=((tbl[key]||0)+1)%4; if(nx) tbl[key]=nx; else delete tbl[key]; tblDirty=true; dr(); save(); }; dr(); gb.appendChild(b); });
-  var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'calendario', sub:null}); }; cb.appendChild(ad);
+  var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];
     sb.style.setProperty('--slc',c[0]); sb.style.setProperty('--slb',c[1]); sb.querySelectorAll('.sl').forEach(function(x,i){ x.classList.toggle('on',i<d.sl); }); stx.textContent=d.sl?c[2]:''; }
@@ -177,8 +189,8 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
   vb.setAttribute('aria-label','Ver el video del día '+(di+1)+': '+VIDS[di][0]);
   vb.onclick=function(){ if(YT[di]) window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
   var xb=document.createElement('button'); xb.type='button'; xb.className='ex';
-  function drX(){ var on=exSt[di]===1; xb.classList.toggle('on',on); xb.innerHTML='<i>'+(on?'✓':'')+'</i>'+(on?'¡Lo hice!':'Marcar como hecho'); }
-  xb.onclick=function(){ if(exSt[di]===1) delete exSt[di]; else exSt[di]=1; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);
+  function drX(){ var on=exSt[di]===1; xb.classList.toggle('on',on); xb.disabled=on; xb.innerHTML='<i>'+(on?'✓':'')+'</i>'+(on?'🔒 Completado · se abre mañana':'Marcar como completado'); }
+  xb.onclick=function(){ if(exSt[di]===1) return; exSt[di]=1; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);
   var MO=[['Muy mal','M8 16.5c1.5-2 6.5-2 8 0'],['Mal','M8.5 16c1.5-1 5.5-1 7 0'],['Regular','M8.5 15.5h7'],['Bien','M8.5 14.5c1.5 1 5.5 1 7 0'],['Muy bien','M8 14c1.5 2.5 6.5 2.5 8 0']];
   var mb=document.getElementById('moods'); function drM(){ mb.querySelectorAll('button').forEach(function(x,i){ x.classList.toggle('on',mood===i); }); }
   MO.forEach(function(m,i){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',m[0]);
@@ -190,13 +202,26 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
   [['doy','💭 Me doy cuenta'],['descubro','🌷 Me descubro']].forEach(function(q){ var k=q[0], A=QA[k]||{}, run=0; while(run<21&&A[run+1]) run++;
     var st=QSt[k]||(Date.now()-run*DAYMS), cur=Math.max(1,Math.min(21,Math.floor((Date.now()-st)/DAYMS)+1)), ok=!!A[cur], b=document.getElementById('q-'+k);
     b.classList.toggle('lock',ok); b.disabled=ok; b.innerHTML='<span class="pt">'+(ok?'🔒 Completado':'⏳ Pendiente')+'</span><span class="pb">'+q[1]+'</span><span class="pg">'+(ok?'Se abre mañana':'Día '+cur+' · toca para contestar ›')+'</span>';
-    b.onclick=function(){ if(ok) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:k, qDraft:'', envOpen:false, envOpening:false}); }; });
+    b.onclick=function(){ if(ok) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'yo', sub:k, qDraft:'', envOpen:false, envOpening:false}); }; });
   var BL=(h&&h.state.blessed)||[], bd=!!(h&&h.state.blessedDate===TK), bt=document.getElementById('bend');
   bt.classList.toggle('lock',bd); bt.disabled=bd; document.getElementById('bend-t').textContent=bd?'🔒 Completado':'⏳ Pendiente';
   document.getElementById('bend-b').textContent=bd?BL.filter(function(x){ return String(x||'').trim(); }).map(function(x){ return '✨ '+x; }).join(' · '):'👼 Tus 3 cosas lindas';
   document.getElementById('bend-g').textContent=bd?'Se abre mañana':'Toca para escribirlas ›';
   bt.onclick=function(){ if(bd) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'yo', sub:'bendecido'}); };
   
+  // Ventanita (desde las bolitas de Hoy): solo se ve una parte
+  var POP=(location.search.match(/pop=(\w+)/)||[])[1];
+  if(POP){ document.body.classList.add('pop'); var el=document.querySelector('[data-pop="'+POP+'"]'); if(el) el.classList.add('on'); }
+  // Cosas lindas de hoy (las mismas 3 de Mi día bendecido): al guardar, candado hasta mañana
+  (function(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK;
+    var cur=(st.blessedDate&&st.blessedDate!==TK)?['','','']:(st.blessed||['','','']).slice(0,3); while(cur.length<3) cur.push('');
+    if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><span></span>'; r.querySelector('span').textContent=v; box.appendChild(r); });
+      var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l); return; }
+    var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'">'; var x=r.querySelector('input'); x.value=v||''; box.appendChild(r); return x; });
+    var sb=document.createElement('button'); sb.type='button'; sb.className='lin-save'; sb.textContent='Guardar mi día'; box.appendChild(sb);
+    sb.onclick=function(){ var b=ins.map(function(x){ return x.value.trim(); }); if(!b.some(Boolean)){ ins[0].focus(); return; } var h2=host(); if(!h2) return;
+      var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); h2.setState({blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L}); }; })();
+  if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   try { if(h&&h.state.lang==='en'&&window.zilLang) window.zilLang('en'); } catch(e){}
 })();
 </script>
