@@ -2940,7 +2940,7 @@ class Component extends DCLogic {
         style: 'position: relative; border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
           + (past && ms ? 'border: 2px solid ' + ST[ms].c + '; background: ' + ST[ms].c + '; color: ' + (ms === 2 ? '#33241B' : '#FFFFFF') + ';' : fut ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563; cursor: default;' : sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || (past && ms && ms !== 2) ? 'color: #FFFFFF;' : past && ms === 2 ? 'color: #33241B;' : 'color: #9C4A2F;') }; }),
-      showHead: gk === 'm' || gk === 's', weekTop: false,
+      showHead: gk === 'd', weekTop: false,
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + ('104px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
       labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
@@ -4040,7 +4040,7 @@ class Component extends DCLogic {
       ovPlanL: ovSel ? PLANS27[ovSel][2].map((it) => ({ e: it.e || '⭐', t: it.t, d: (+it.d.slice(8, 10)) + ' ' + MESC[+it.d.slice(5, 7) - 1] })) : [],
       ovPlanEmpty: !!ovSel && !PLANS27[ovSel][2].length,
       ovRings: [
-        ['🎯', 'Metas de hoy', pctMetas, '#6B7043', hoyMetasOk + ' de ' + LISTS.d.length + ' completadas hoy', () => set({ tab: 'inicio', sub: null, hoyPop: 'metas' })],
+        ['🎯', 'Metas de hoy', pctMetas, '#6B7043', hoyMetasOk + ' de ' + LISTS.d.length + ' completadas hoy', () => set({ tab: 'inicio', sub: 'metas', hoyPop: null })],
         ['💰', 'Finanzas', pctFin, '#D9A441', inT > 0 ? (libre < 0 ? 'Te pasaste ' + money(-libre) : money(libre) + ' disponible') : 'Anota tu Income', () => set({ tab: 'finanzas', sub: null })],
         ['✅', 'Hábitos', pctHab, '#C4643F', hbAll ? Math.round(hbDone) + ' de ' + hbAll + ' esta semana' : 'Agrega tus hábitos', () => set({ tab: 'inicio', sub: 'habitos' })],
         ['😊', 'Ánimo', moodNow !== undefined && moodNow !== null ? (moodNow + 1) / 5 * 100 : 0, '#8C6FA8', moodNow !== undefined && moodNow !== null ? 'Hoy: ' + MOODS[moodNow][0] : 'Cuéntame cómo estás', () => set({ tab: 'inicio', sub: 'emociones' })],
@@ -4075,7 +4075,7 @@ class Component extends DCLogic {
       lindas: s.blessedDate === TODAY
     };
     const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#8A6416', '#F1D48E'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#9C4A2F', '#F6D5C9'], ['preguntas', 'Conciencia', PATH.conciencia, '#4F5430', '#EDF0E3'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#4C6FA5', '#D7DEEB'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E4A66', '#E9D3DC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
-      pick: () => set({ hoyPop: k, lockMsg: null }),
+      pick: k === 'metas' ? () => set({ sub: 'metas', hoyPop: null, lockMsg: null, envOpen: false, envOpening: false }) : () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
     const todoVals = {
@@ -4163,7 +4163,7 @@ class Component extends DCLogic {
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       metasWeekRange: rng(VDAYS[0], VDAYS[6]), metasNotNow: WKO !== 0,
       metasPrevWk: () => set({ metasWk: (me.state.metasWk || 0) - 1 }), metasNextWk: () => set({ metasWk: (me.state.metasWk || 0) + 1 }), metasThisWk: () => set({ metasWk: 0 }),
-      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth), tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: doneToday + ' de ' + LISTS.d.length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
+      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth).reverse(), tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: doneToday + ' de ' + LISTS.d.length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
       metasEditing, metasViewing: !metasEditing,
       toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
       metasEditLabel: metasEditing ? 'Listo' : 'Editar',
