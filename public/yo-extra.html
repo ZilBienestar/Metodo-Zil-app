@@ -158,9 +158,9 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 </section>
 
 <section class="sec" id="s-diario">
+  <div class="dtop"><button type="button" id="d-yr" aria-label="Ver todos los meses del año">‹ <span id="d-yrl"></span></button><button type="button" id="d-hoy" class="h">Hoy</button></div>
   <div id="d-main" style="display:flex;flex-direction:column;gap:12px">
   <p class="dsub">Escribe tu día: lo que sentiste, lo que viviste y lo que soñaste. 🌙</p>
-  <div class="dtop"><button type="button" id="d-yr" aria-label="Ver todos los meses del año">‹ <span id="d-yrl"></span></button><button type="button" id="d-hoy" class="h">Hoy</button></div>
   <div id="d-years" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
   <div id="d-page" style="display:none;flex-direction:column;gap:12px"></div>
@@ -324,7 +324,8 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     keys.slice().reverse().forEach(function(k){ var e=data.diario[k], tx=(e.t||'').trim(), b=el('button','dpg','<b>'+(e.m?e.m+' ':'')+(+k.slice(8,10))+' de '+MESL[SM]+(hora(k)?' · '+hora(k):'')+'</b>'+esc(tx.length>160?tx.slice(0,160)+'…':tx));
       b.type='button'; b.onclick=function(){ openPage(k); }; box.appendChild(b); });
   }
-  document.getElementById('d-yr').onclick=function(){ var y=+((ui.dm2||'').split('-')[0])||new Date().getFullYear(); ui.dall=!ui.dall; ui.dgy=y; saveUi(); renderDiario(); };
+  ui.dall=false; function closePageQuiet(){ var pg=document.getElementById('d-page'); if(pg) pg.style.display='none'; var dm=document.getElementById('d-main'); if(dm) dm.style.display='flex'; if(typeof page!=='undefined') page.k=null; }
+  document.getElementById('d-yr').onclick=function(){ var y=+((ui.dm2||'').split('-')[0])||new Date().getFullYear(); ui.dall=true; ui.dgy=y; closePageQuiet(); saveUi(); renderDiario(); };
   document.getElementById('d-hoy').onclick=function(){ var n0=new Date(); ui.dall=false; ui.dm2=n0.getFullYear()+'-'+n0.getMonth(); saveUi(); renderDiario(); var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); openPage(ks.length?ks[ks.length-1]:nowKey()); };
   // Página completa del diario (como una hoja bonita): Guardar, Editar, Eliminar. Los días que ya pasaron quedan con candadito.
   var page={k:null,edit:false,mood:''};
