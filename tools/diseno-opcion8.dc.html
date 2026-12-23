@@ -72,15 +72,14 @@ textarea,input{font-family:inherit}
           <div style="border-radius: 18px; background: #F6ECE8; padding: 6px 14px 10px; background-image: repeating-linear-gradient(transparent 0 43px, #D8CBC3 43px 44px); display: flex; flex-direction: column">
             <sc-for list="{{ todoItems }}" as="t" hint-placeholder-count="3">
               <div style="display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%">
-                <button type="button" onClick="{{ t.go }}" aria-label="{{ t.aria }}" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; color: #33241B">
-                  <span style="{{ t.dot }}">{{ t.mark }}</span>
+                <button type="button" onClick="{{ t.go }}" aria-label="{{ t.aria }}" style="{{ t.dot }}">{{ t.mark }}</button>
+                <button type="button" onClick="{{ t.edit }}" aria-label="{{ t.editAria }}" style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; color: #33241B">
                   <span style="min-width: 0; display: flex; flex-direction: column">
                     <span style="{{ t.txt }}">{{ t.t }}</span>
                     <sc-if value="{{ t.hasSt }}" hint-placeholder-val="{{ false }}"><span style="{{ t.stStyle }}">{{ t.st }}</span></sc-if>
                   </span>
                   <span style="margin-left: auto; flex: 0 0 auto; font-size: 14px; font-weight: 700; color: #7A5236">{{ t.h }}</span>
                 </button>
-                <button type="button" onClick="{{ t.ver }}" aria-label="{{ t.verAria }}" style="flex: 0 0 auto; border: 0; border-radius: 999px; background: #7D6B5D; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; padding: 0 12px; min-height: 32px">Ver</button>
               </div>
             </sc-for>
             <sc-if value="{{ todoNone }}" hint-placeholder-val="{{ false }}">
@@ -89,6 +88,69 @@ textarea,input{font-family:inherit}
             <button type="button" onClick="{{ todoAdd }}" style="align-self: flex-start; min-height: 44px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 15px; font-weight: 700; color: #7A5236">+ Agregar en mi calendario</button>
           </div>
         </div>
+        <sc-if value="{{ calFormOn }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; color: #33241B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
+            <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Fecha
+                <input type="date" class="zdate" value="{{ calFormDate }}" onChange="{{ calFormDateIn }}" aria-label="Fecha" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; font-weight: 400; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box; text-align: left">
+              </label>
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
+                <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; font-weight: 400; padding: 0 6px; color: #33241B; display: flex; align-items: center; justify-content: space-between; font-family: inherit; box-sizing: border-box">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+              </div>
+            </div>
+            <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="position: relative; border-radius: 18px; background: #F7F0E6; padding: 0 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px">
+                <span aria-hidden="true" style="position: absolute; left: 8px; right: 8px; top: 80px; height: 40px; border-radius: 12px; background: #E8D8C2"></span>
+                <div data-wheel="h" role="listbox" aria-label="Hora" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calHours }}" as="o" hint-placeholder-count="12"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="m" role="listbox" aria-label="Minutos" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="60"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="ap" role="listbox" aria-label="a. m. o p. m." style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calAmPm }}" as="o" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+              </div>
+            </div>
+              <button type="button" onClick="{{ calWheelToggle }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #4A3226; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px">Listo</button>
+            </sc-if>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 1
+                <select onChange="{{ calFormAl }}" aria-label="Alerta 1" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                  <sc-for list="{{ calAlerts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 2
+                <select onChange="{{ calFormAl2 }}" aria-label="Alerta 2" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                  <sc-for list="{{ calAlerts2 }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Repetir</label>
+              <select onChange="{{ calFormRep }}" aria-label="Repetir" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
+                <sc-for list="{{ calReps }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+              </select>
+            </div>
+            <sc-if value="{{ calFormDiasOn }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; margin-bottom: -4px">Días de la semana</span>
+              <div role="group" aria-label="Qué días" style="display: flex; gap: 5px">
+                <sc-for list="{{ calDiasBtns }}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{ d.go }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="{{ d.style }}">{{ d.l }}</button></sc-for>
+              </div>
+            </sc-if>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" onClick="{{ calSave }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 18px">Guardar</button>
+              <button type="button" onClick="{{ calCancel }}" style="border: 2px solid #9C4A2F; border-radius: 999px; background: transparent; color: #9C4A2F; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 16px">Cancelar</button>
+              <sc-if value="{{ calFormEdit }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ calDel }}" style="margin-left: auto; border: 0; border-radius: 999px; background: transparent; color: #A34A30; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 8px; text-decoration: underline">Borrar</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
 
         <div role="group" aria-label="Ver ejercicios" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #A34A30; border-radius: 999px; overflow: hidden">
           <button type="button" onClick="{{ goTodos }}" style="border: 0; min-height: 44px; font-weight: 700; font-size: 14px; background: #A34A30; color: #FFFFFF">Todos</button>
@@ -3050,16 +3112,17 @@ class Component extends DCLogic {
       onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Vision board', bucket: '🌈 Bucket list', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?s=' + s.sub
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
+    const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
     const todoVals = {
       todoFecha: NOW.getDate() + ' de ' + MESES[NOW.getMonth()],
       todoNone: !todoL.length,
-      todoAdd: () => set({ tab: 'calendario', sub: null, calDate: TODAY }),
+      todoAdd: () => { openForm(TODAY, Math.min(23, NOW.getHours() + 1), 0); toForm(); },
       todoItems: todoL.map((e) => { const key = TODAY + '|' + e.id; const v = (s.evDone || {})[key] || 0; const H = e.h || 0; const hr = ((H % 12) || 12) + ':' + String(e.m || 0).padStart(2, '0') + (H < 12 ? ' am' : ' pm');
         const t = String(e.t || '').replace(/ · Mi 2027$/, '');
         return { hasSt: v > 0, st: v === 1 ? 'Completado' : 'No completado', stStyle: 'font-size: 11.5px; font-weight: 700; color: ' + (v === 1 ? '#4F5430' : '#8E3B22'),
-          ver: () => set({ tab: 'calendario', sub: null, calView: 'dia', calDate: TODAY, calForm: null, calJump: true, calFocusSlot: H * 2 + ((e.m || 0) >= 30 ? 1 : 0) }), verAria: 'Ver ' + t + ' en el calendario',
-          t: t, h: hr, mark: v === 1 ? '✓' : v === 2 ? '✕' : '', aria: t + ', ' + hr + '. ' + (v === 1 ? 'Hecho' : v === 2 ? 'No hecho' : 'Sin marcar') + '. Toca para cambiar',
-          dot: 'flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; ' + (v === 1 ? 'background: #C9D2A4; border: 2px solid #6B7043; color: #4F5430;' : v === 2 ? 'background: #EFBCA9; border: 2px solid #B5543A; color: #8E3B22;' : 'background: #FFFFFF; border: 2px solid #A08C7C; color: transparent;'),
+          edit: () => { openForm(e.orig || TODAY, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2, e.dias); toForm(); }, editAria: 'Editar ' + t,
+          t: t, h: hr, mark: v === 1 ? '✓' : v === 2 ? '✕' : '', aria: t + ': ' + (v === 1 ? 'Completado' : v === 2 ? 'No completado' : 'Sin marcar') + '. Toca para cambiar',
+          dot: 'flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; ' + (v === 1 ? 'background: #C9D2A4; border: 2px solid #6B7043; color: #4F5430;' : v === 2 ? 'background: #EFBCA9; border: 2px solid #B5543A; color: #8E3B22;' : 'background: #FFFFFF; border: 2px solid #A08C7C; color: transparent;'),
           txt: 'min-width: 0; font-family: \'Cormorant Garamond\', Georgia, serif; font-size: 19px; ' + (v ? 'text-decoration: line-through; color: #8A7563;' : 'color: #33241B;'),
           go: () => { const all = Object.assign({}, me.state.evDone || {}); const nx = ((all[key] || 0) + 1) % 3; if (nx) all[key] = nx; else delete all[key]; set({ evDone: all }); } }; })
     };
