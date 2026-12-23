@@ -229,7 +229,7 @@ body.pop .qsum{display:block}
   var di=0; while(di<20&&exSt[di]===1&&!(d.exDay===di)) di++; if(typeof d.exDay==='number') di=d.exDay;
   var vb=document.createElement('button'); vb.type='button'; vb.className='vid'; vb.innerHTML='<b>▶</b><span><em>Día '+(di+1)+' de 21</em>'+VIDS[di][0]+' · '+VIDS[di][1]+'</span>';
   vb.setAttribute('aria-label','Ver el video del día '+(di+1)+': '+VIDS[di][0]);
-  vb.onclick=function(){ if(YT[di]) window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
+  vb.onclick=function(){ if(!YT[di]) return; try{ if(window.parent.zilVideo){ window.parent.zilVideo(YT[di]); return; } }catch(e){} window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
   var xb=document.createElement('button'); xb.type='button'; xb.className='ex';
   function drX(){ var on=exSt[di]===1; xb.classList.toggle('on',on); xb.disabled=on; xb.innerHTML='<i>'+(on?'✓':'')+'</i>'+(on?'🔒 Completado · se abre mañana':'Marcar como completado'); }
   xb.onclick=function(){ if(exSt[di]===1) return; exSt[di]=1; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);

@@ -2069,6 +2069,30 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
   };
   // Guarda sin volver a pintar la pantalla (para las ventanitas, así no parpadean)
   DCLogic.prototype.setStateQuiet = function (patch) { Object.assign(this.state, patch); save(this.state, Object.keys(patch)); };
+  // Video de YouTube dentro de la app (ventanita con ✕), sin salir a una página en blanco
+  window.zilVideo = function (id) {
+    if (!id) return;
+    var old = document.getElementById('zil-video'); if (old) old.remove();
+    var bg = document.createElement('div'); bg.id = 'zil-video';
+    bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-label', 'Video del ejercicio');
+    bg.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(20,14,10,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px';
+    var box = document.createElement('div'); box.style.cssText = 'width:100%;max-width:560px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000';
+    var fr = document.createElement('iframe');
+    fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0';
+    fr.title = 'Video del ejercicio'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; fr.allowFullscreen = true;
+    fr.style.cssText = 'width:100%;height:100%;border:0;display:block';
+    box.appendChild(fr);
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+    var cl = document.createElement('button'); cl.type = 'button'; cl.textContent = '✕ Cerrar video';
+    cl.style.cssText = 'min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#F7F0E6;color:#33241B;font:800 15px Outfit,sans-serif';
+    cl.onclick = function () { bg.remove(); };
+    var yt = document.createElement('a'); yt.href = 'https://youtu.be/' + encodeURIComponent(id); yt.target = '_blank'; yt.rel = 'noopener'; yt.textContent = 'Abrir en YouTube ›';
+    yt.style.cssText = 'min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:transparent;color:#F7F0E6;font:700 14px Outfit,sans-serif;text-decoration:underline';
+    row.appendChild(cl); row.appendChild(yt);
+    bg.appendChild(box); bg.appendChild(row);
+    bg.addEventListener('click', function (e) { if (e.target === bg) bg.remove(); });
+    document.body.appendChild(bg); cl.focus();
+  };
   window.DCLogic = DCLogic;
 
   var HOLE = /\{\{\s*([\w.]+)\s*\}\}/g;
@@ -3693,7 +3717,7 @@ class Component extends DCLogic {
     const exLab = ['Marcar', 'Completado', 'A medias', 'No completado'];
     const YT = ["no3YXyM67Gk", "uJbkKCkWlHo", "61dNReepWpw", "vpURLl8bzUo", "qRgsDSbq8jQ", "CCQPHZ3tpIA", "uUI3d3HBfXE", "htsLKAxiLvw", "0E1cFFTvTpg", "J_W34Q_ByfA", "gJZNlwVQFxs", "ke9DcvSUk1s", "yAmmZQk6VDo", "S9LyGNOEzAY", "gwwG0R-9Ep4", "YlyPu0IzyIU", "N39keWqMDxE", "Fqx4fhPdf88", "qksc8nca1E8", "i4RaX3bs31w", "0qbz62mhbu8"];
     const vid = (i) => { const k = 'ex:' + i; const f = !!s.favs[k]; const st = (s.exSt || {})[i] || 0; const dn = 'Día ' + (i + 1); return { t: dn, aria: 'Ver video del ' + dn + ' en YouTube',
-      open: () => { if (YT[i]) window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
+      open: () => { if (!YT[i]) return; if (window.zilVideo) window.zilVideo(YT[i]); else window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
       stLabel: exLab[st], stAria: dn + ': ' + (st ? exLab[st] : 'sin marcar') + '. Toca para cambiar',
       cycle: () => { const E = Object.assign({}, me.state.exSt); E[i] = ((E[i] || 0) + 1) % 4; set({ exSt: E }); },
       stStyle: 'margin: 0 6px 8px; width: calc(100% - 12px); min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700; ' + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),

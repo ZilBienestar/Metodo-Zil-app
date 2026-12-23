@@ -2758,7 +2758,7 @@ class Component extends DCLogic {
     const exLab = ['Marcar', 'Completado', 'A medias', 'No completado'];
     const YT = ["no3YXyM67Gk", "uJbkKCkWlHo", "61dNReepWpw", "vpURLl8bzUo", "qRgsDSbq8jQ", "CCQPHZ3tpIA", "uUI3d3HBfXE", "htsLKAxiLvw", "0E1cFFTvTpg", "J_W34Q_ByfA", "gJZNlwVQFxs", "ke9DcvSUk1s", "yAmmZQk6VDo", "S9LyGNOEzAY", "gwwG0R-9Ep4", "YlyPu0IzyIU", "N39keWqMDxE", "Fqx4fhPdf88", "qksc8nca1E8", "i4RaX3bs31w", "0qbz62mhbu8"];
     const vid = (i) => { const k = 'ex:' + i; const f = !!s.favs[k]; const st = (s.exSt || {})[i] || 0; const dn = 'Día ' + (i + 1); return { t: dn, aria: 'Ver video del ' + dn + ' en YouTube',
-      open: () => { if (YT[i]) window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
+      open: () => { if (!YT[i]) return; if (window.zilVideo) window.zilVideo(YT[i]); else window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
       stLabel: exLab[st], stAria: dn + ': ' + (st ? exLab[st] : 'sin marcar') + '. Toca para cambiar',
       cycle: () => { const E = Object.assign({}, me.state.exSt); E[i] = ((E[i] || 0) + 1) % 4; set({ exSt: E }); },
       stStyle: 'margin: 0 6px 8px; width: calc(100% - 12px); min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700; ' + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
