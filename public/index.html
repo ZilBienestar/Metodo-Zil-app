@@ -1823,7 +1823,7 @@ button{-webkit-tap-highlight-color:transparent}
     </button>
   </sc-if>
   <sc-if value="{{ iaShowBtn }}" hint-placeholder-val="{{ true }}">
-    <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Hablar con tu asistente" style="position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top, 0px)); z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
+    <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Mi cuenta" style="position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top, 0px)); z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
       <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 22px; line-height: 1">Z</span>
       <span aria-hidden="true" style="position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%; background: #A87A24; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
     </button>
@@ -1871,8 +1871,8 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </sc-if>
 
-  <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #4A3226; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 6px 4px">
-    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+  <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #4A3226; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
       <button type="button" onClick="{{ n.go }}" style="{{ n.style }}">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.path }}"></path></svg>
         <span style="font-size: 10.5px; font-weight: 600; white-space: nowrap; letter-spacing: -0.01em">{{ n.label }}</span>
@@ -3636,7 +3636,6 @@ class Component extends DCLogic {
       ['calendario', 'Calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'],
       ['finanzas', 'Finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5'],
       ['yo', 'Mi yo', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
-      ['cuenta', 'Cuenta', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0'],
       ['overview', 'Overview', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2']
     ];
     const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
@@ -3918,8 +3917,8 @@ class Component extends DCLogic {
     };
     const iaVals = {
       iaListeningNow: !!s.iaListening,
-      iaShowBtn: !s.iaOpen, iaOpen: !!s.iaOpen,
-      iaOpenBtn: () => set({ iaOpen: true, iaMsg: null, iaUndo: null }),
+      iaShowBtn: true, iaOpen: false,
+      iaOpenBtn: () => set({ tab: 'cuenta', sub: null, lockMsg: null, iaOpen: false }),
       iaClose: () => { try { if (window.__zilIaRec) window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaOpen: false, iaListening: false }); },
       iaText: s.iaText || '', iaTextIn: (e) => { me.state.iaText = e.target.value; },
       iaCanMic: iaCanMic, iaNoMic: !iaCanMic,
