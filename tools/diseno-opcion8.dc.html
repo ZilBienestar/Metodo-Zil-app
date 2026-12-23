@@ -1499,7 +1499,7 @@ textarea,input{font-family:inherit}
     <sc-if value="{{ onYo }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <div style="margin-top: 52px; text-align: center">
-          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; font-weight: 400; line-height: 1.05">💗 Mi yo</h1>
+          <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; font-weight: 400; line-height: 1.05">💗 Yo</h1>
           <p style="margin: 6px 0 0; font-size: 15px; color: #6E5A4B">Lo que sientes, lo que agradeces y lo que guardas para siempre.</p>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -1670,7 +1670,6 @@ textarea,input{font-family:inherit}
   <sc-if value="{{ iaShowBtn }}" hint-placeholder-val="{{ true }}">
     <button type="button" onClick="{{ iaOpenBtn }}" aria-label="Mi cuenta" style="position: absolute; right: 16px; top: calc(18px + env(safe-area-inset-top, 0px)); z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #F7F0E6; background: #6B7043; box-shadow: 0 6px 16px rgba(51,36,27,0.32); display: flex; align-items: center; justify-content: center; padding: 0">
       <span aria-hidden="true" style="color: #FFFFFF; font-weight: 700; font-size: 22px; line-height: 1">Z</span>
-      <span aria-hidden="true" style="position: absolute; right: -7px; bottom: -7px; width: 20px; height: 20px; border-radius: 50%; background: #A87A24; border: 2px solid #F7F0E6; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
     </button>
   </sc-if>
   <sc-if value="{{ fotoViewOn }}" hint-placeholder-val="{{ false }}">
@@ -2703,7 +2702,7 @@ class Component extends DCLogic {
       ['inicio', 'Hoy', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
       ['calendario', 'Calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'],
       ['finanzas', 'Finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5'],
-      ['yo', 'Mi yo', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+      ['yo', 'Yo', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
       ['overview', 'Overview', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2']
     ];
     const nav = NAV.map((n) => ({ label: n[1], path: n[2], go: () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
