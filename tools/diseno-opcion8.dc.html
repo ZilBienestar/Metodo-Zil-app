@@ -90,7 +90,10 @@ textarea,input{font-family:inherit}
             <div role="dialog" aria-label="{{ hoyPopTitle }}" onClick="{{ hoyPopStop }}" style="width: 100%; max-width: 380px; border-radius: 26px; background: #F7F0E6; box-shadow: 0 18px 40px rgba(46,32,22,0.3); overflow: hidden; display: flex; flex-direction: column">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 6px 20px">
                 <span style="{{ hoyPopTS }}">{{ hoyPopTitle }}</span>
+                <span style="display: flex; align-items: center; gap: 8px; flex: 0 0 auto">
+                <button type="button" onClick="{{ hoyPopFav }}" aria-label="{{ hoyPopFavLabel }}" style="flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 0; background: #F6EBC9; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="{{ hoyPopFavFill }}" stroke="#C9A24A" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
                 <button type="button" onClick="{{ hoyPopClose }}" aria-label="Cerrar" style="flex: 0 0 40px; width: 40px; height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 50%; background: #EADBC8; color: #33241B; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; line-height: 1">✕</button>
+                </span>
               </div>
               <iframe src="{{ hoyPopSrc }}" title="{{ hoyPopTitle }}" style="display: block; width: 100%; height: {{ hoyPopH }}; border: 0; background: transparent"></iframe>
             </div>
@@ -2902,9 +2905,10 @@ class Component extends DCLogic {
     const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const qBus = norm(s.buscar).trim();
     const shownGroups = !qBus ? allGroups : allGroups.map((g) => ({ h: g.h, items: g.items.filter((k) => norm(k.title + ' ' + k.sub + ' ' + g.h).indexOf(qBus) >= 0) })).filter((g) => g.items.length);
-    const favItems = Object.keys(WIN).filter((k) => s.favs['win:' + k] && !LOCKED[k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }))
-      .concat([['calendario', 'Mi calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4', '#A34A30'], ['finanzas', 'Mis finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5', '#A87A24']].filter((t) => s.favs['tab:' + t[0]]).map((t) => ({ title: t[1], sub: 'Ventana', path: t[2], chip: chipOf(t[3]), go: () => set({ tab: t[0], sub: null }) })))
-      .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} })));
+    const POPF = [['metas', 'Metas de hoy', PATH.metas, '#C0632A'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#A87A24'], ['preguntas', 'Conciencia', PATH.conciencia, '#6B7043'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#B5543A'], ['lindas', 'Cosas lindas', PATH.emociones, '#7A5236']].filter((p) => s.favs['pop:' + p[0]]).map((p) => ({ title: p[1], sub: 'Hoy', path: p[2], chip: chipOf(p[3]), go: () => set({ tab: 'inicio', sub: null, hoyPop: p[0] }) }));
+    const favItems = POPF.concat(Object.keys(WIN).filter((k) => s.favs['win:' + k] && !LOCKED[k]).map((k) => ({ title: WIN[k], sub: 'Ventana', path: WLOOK[k][1], chip: chipOf(WLOOK[k][0]), go: () => set({ sub: k, qDraft: '', envOpen: false, envOpening: false }) }))
+      .concat([['calendario', 'Mi calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4', '#A34A30'], ['finanzas', 'Mis finanzas', 'M12 3v18M16.5 7.5c-.7-1.4-2.4-2.3-4.5-2.3-2.6 0-4.5 1.3-4.5 3.3 0 4.5 9 2.5 9 7 0 2-1.9 3.3-4.5 3.3-2.2 0-4-.9-4.7-2.5', '#A87A24'], ['yo', 'Yo', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', '#6B7043'], ['overview', 'Overview', 'M12 3a9 9 0 1 0 9 9M12 7v5l3 2', '#4C6FA5']].filter((t) => s.favs['tab:' + t[0]]).map((t) => ({ title: t[1], sub: 'Ventana', path: t[2], chip: chipOf(t[3]), go: () => set({ tab: t[0], sub: null }) })))
+      .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} }))));
 
     // ---------- calendario (como el del iPhone: el día con su semana arriba, y el mes) ----------
     const CV = s.calView === 'mes' ? 'mes' : s.calView === 'ano' ? 'ano' : 'dia';
@@ -3325,6 +3329,7 @@ class Component extends DCLogic {
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
     const todoVals = {
+      hoyPopFav: togFav('pop:' + (s.hoyPop || '')), hoyPopFavFill: isFav('pop:' + (s.hoyPop || '')) ? '#E9C46A' : 'none', hoyPopFavLabel: (isFav('pop:' + (s.hoyPop || '')) ? 'Quitar de favoritos' : 'Guardar en favoritos'),
       hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #D7DEEB; color: #3E5A80; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
       hoyPopClose: () => { const v = document.getElementById('zil-video'); if (v) v.remove(); set({ hoyPop: null }); }, hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
       porHacerOn: true,
@@ -3395,9 +3400,9 @@ class Component extends DCLogic {
         card: 'border-radius: 20px; background: ' + p[3] + '; color: #FFFFFF; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px',
         bar: 'height: 12px; border-radius: 999px; background: #FFFFFF; width: ' + Math.max(pc, 6) + '%;' }; }),
       goTodos: go('todos'), goFavoritos: go('favoritos'),
-      tabStarOn: !s.iaOpen && !sub && (s.tab === 'calendario' || s.tab === 'finanzas'),
+      tabStarOn: !s.iaOpen && !sub && (s.tab === 'calendario' || s.tab === 'finanzas' || s.tab === 'yo' || s.tab === 'overview'),
       tabStarTog: togFav('tab:' + s.tab), tabStarFill: isFav('tab:' + s.tab) ? '#E9C46A' : 'none',
-      tabStarLabel: (isFav('tab:' + s.tab) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + (s.tab === 'finanzas' ? 'Mis finanzas' : 'Mi calendario'),
+      tabStarLabel: (isFav('tab:' + s.tab) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + ({ finanzas: 'Mis finanzas', yo: 'Yo', overview: 'Overview' }[s.tab] || 'Mi calendario'),
       calTabFavTog: togFav('tab:calendario'), calTabFavFill: isFav('tab:calendario') ? '#E9C46A' : 'none', calTabFavLabel: isFav('tab:calendario') ? 'Quitar de favoritos: Mi calendario' : 'Guardar en favoritos: Mi calendario',
       finTabFavTog: togFav('tab:finanzas'), finTabFavFill: isFav('tab:finanzas') ? '#E9C46A' : 'none', finTabFavLabel: isFav('tab:finanzas') ? 'Quitar de favoritos: Mis finanzas' : 'Guardar en favoritos: Mis finanzas',
       canFav: !!sub && !!WIN[sub], winStarSoft: isFav('win:' + sub) ? '#E9C46A' : 'none', toggleWinFav: togFav('win:' + sub), winStarFill: isFav('win:' + sub) ? '#FFFFFF' : 'none',
