@@ -1487,11 +1487,18 @@ textarea,input{font-family:inherit}
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ yoTiles }}" as="t" hint-placeholder-count="5">
+            <div style="position: relative; display: flex; flex-direction: column">
             <button type="button" onClick="{{ t.go }}" style="{{ t.st }}">
               <span aria-hidden="true" style="font-size: 30px">{{ t.e }}</span>
               <b style="font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 21px; line-height: 1.1">{{ t.t }}</b>
               <span style="font-size: 12.5px; color: #5B4739">{{ t.s }}</span>
             </button>
+            <sc-if value="{{ t.star }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ t.fav }}" aria-label="{{ t.favLabel }}" style="position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="{{ t.starFill }}" stroke="#C9973B" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>
+              </button>
+            </sc-if>
+            </div>
           </sc-for>
         </div>
         <h2 style="margin: 6px 2px 0; font-size: 13px; letter-spacing: 0.06em; color: #6E5A4B; font-weight: 800">MIS RESPUESTAS</h2>
@@ -3040,7 +3047,7 @@ class Component extends DCLogic {
     const yoVals = {
       onYo: s.tab === 'yo' && !s.sub,
       yoTiles: [['💭', 'Me doy cuenta', 'Tu pregunta del día', '#E3E7D1', 'doy'], ['🌷', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['🙏', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#EFBCA9', 'bendecido'], ['📝', 'Mis notas', 'Ideas y recordatorios', '#D9BFA6', 'notas'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida']]
-        .map(([e, t, sx, bg, k]) => ({ e: e, t: t, s: sx, go: () => set({ sub: k }), st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg })),
+        .map(([e, t, sx, bg, k]) => ({ e: e, t: t, s: sx, go: () => set({ sub: k }), star: k === 'doy' || k === 'descubro', fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#C9973B' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + t, st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg })),
       yoCards: yoCardsL, yoNoCards: yoCardsL.length === 0
     };
     return Object.assign(calVals, finVals, iaVals, ovVals, yoVals, {
