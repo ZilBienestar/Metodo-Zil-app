@@ -264,6 +264,7 @@
     build(tpl, vals, frag);
     app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
+    Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
     if (view === lastView) {
       Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (scrolls[i]) z.scrollTop = scrolls[i]; });
       if (focus && focus.path) {
