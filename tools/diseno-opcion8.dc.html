@@ -441,6 +441,32 @@ textarea,input{font-family:inherit}
           <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
           <button type="button" onClick="{{ finNext }}" aria-label="Mes siguiente" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
         </div>
+        <button type="button" onClick="{{ finYearTog }}" aria-expanded="{{ finYearOnA }}" style="align-self: center; border: 0; border-radius: 999px; background: #F1E2C2; color: #7A5236; font-weight: 800; font-size: 14px; min-height: 44px; padding: 0 18px; box-shadow: 0 2px 8px rgba(51,36,27,0.08)">{{ finYearBtn }}</button>
+        <sc-if value="{{ finYearOn }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 22px; background: #FFFFFF; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <button type="button" onClick="{{ finYearPrev }}" aria-label="Año anterior" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F7F0E6; color: #4A3226; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; color: #33241B">{{ finYear }}</span>
+              <button type="button" onClick="{{ finYearNext }}" aria-label="Año siguiente" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F7F0E6; color: #4A3226; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center">
+              <span style="border-radius: 14px; background: #E3E1CC; padding: 8px 4px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; color: #4F5430">Income del año</span><span style="font-size: 15px; font-weight: 800; color: #33241B">{{ finYIn }}</span></span>
+              <span style="border-radius: 14px; background: #F2D9CE; padding: 8px 4px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; color: #A34A30">Gastos del año</span><span style="font-size: 15px; font-weight: 800; color: #33241B">{{ finYG }}</span></span>
+              <span style="border-radius: 14px; background: #F1E2C2; padding: 8px 4px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; color: #7A5236">Te quedó</span><span style="font-size: 15px; font-weight: 800; color: #33241B">{{ finYLib }}</span></span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{ finYearMonths }}" as="fm" hint-placeholder-count="12">
+                <button type="button" onClick="{{ fm.go }}" aria-label="{{ fm.aria }}" style="{{ fm.style }}">
+                  <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 18px; color: #33241B">{{ fm.name }}</span>
+                  <span style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #4F5430; font-weight: 700">💰 Income</span><span style="font-weight: 800; color: #33241B">{{ fm.inc }}</span></span>
+                  <span style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #A34A30; font-weight: 700">🛍️ Gastos</span><span style="font-weight: 800; color: #33241B">{{ fm.gas }}</span></span>
+                  <span style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px dashed #E2D2BC; padding-top: 3px"><span style="color: #7A5236; font-weight: 700">Te quedó</span><span style="{{ fm.libStyle }}">{{ fm.lib }}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <span style="font-size: 13px; color: #6E5A4B; text-align: center">Toca un mes para ver sus detalles.</span>
+          </div>
+        </sc-if>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06); align-items: center">
           <div role="img" aria-label="{{ finDonutAria }}" style="{{ finDonut }}">
             <div style="position: absolute; inset: 30px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
@@ -2124,6 +2150,22 @@ class Component extends DCLogic {
     const trCard = sum(finMes.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)));
     const dPa = sum(finMes.filter((f) => f.tipo === 'd' && movOf(f) === 'pague')) + trCard;
     const libre = inT - gT - vGu - dPa;
+    // Todos los meses del año (Mis finanzas)
+    const monthTot = (mk) => { const M = FIN.filter((f) => (f.fecha || '').slice(0, 7) === mk);
+      const i = sum(M.filter((f) => f.tipo === 'i')), g = sum(M.filter((f) => f.tipo === 'g')), v = sum(M.filter((f) => f.tipo === 'v' && movOf(f) === 'guarde'));
+      const d = sum(M.filter((f) => f.tipo === 'd' && movOf(f) === 'pague')) + sum(M.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)));
+      return { i: i, g: g, l: i - g - v - d, n: M.length }; };
+    let yIn = 0, yG = 0, yLib = 0; const finYearMonths = [];
+    if (s.finYearOn) { const FY = finD.getFullYear();
+      for (let mi = 0; mi < 12; mi++) { const mk = FY + '-' + String(mi + 1).padStart(2, '0'); const T = monthTot(mk); yIn += T.i; yG += T.g; yLib += T.l;
+        const cur = mi === finD.getMonth(), nowM = FY === NOW.getFullYear() && mi === NOW.getMonth(), nm2 = MESES[mi].charAt(0).toUpperCase() + MESES[mi].slice(1);
+        const off = (FY - NOW.getFullYear()) * 12 + (mi - NOW.getMonth());
+        finYearMonths.push({ name: nm2 + (nowM ? ' · hoy' : ''), inc: money(T.i), gas: money(T.g), lib: (T.l < 0 ? '−' : '') + money(Math.abs(T.l)),
+          libStyle: 'font-weight: 800; color: ' + (T.l < 0 ? '#A34A30' : '#4F5430'),
+          aria: nm2 + ' ' + FY + ': income ' + money(T.i) + ', gastos ' + money(T.g) + '. Toca para verlo',
+          go: () => set({ finOff: off, finYearOn: false, finEdit: null }),
+          style: 'border: 0; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; text-align: left; background: ' + (T.n ? '#FBF6EE' : '#F7F0E6') + '; '
+            + (cur ? 'box-shadow: 0 0 0 2.5px #C9973B;' : 'box-shadow: inset 0 0 0 1px #EADBC8;') }); } }
     const ahorroTot = sum(hasta.filter((f) => f.tipo === 'v'));
     const debeTot = sum(hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'debo'));
     const pagoTot = sum(hasta.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
@@ -2464,6 +2506,10 @@ class Component extends DCLogic {
       finCardSelIn: (e) => set({ finCardSel: e.target.value }),
 
       finMesTxt: MESES[finD.getMonth()].charAt(0).toUpperCase() + MESES[finD.getMonth()].slice(1), finYear: String(finD.getFullYear()),
+      finYearOn: !!s.finYearOn, finYearOnA: s.finYearOn ? 'true' : 'false', finYearBtn: s.finYearOn ? '✕ Cerrar los meses de ' + finD.getFullYear() : '📅 Ver todos los meses de ' + finD.getFullYear(),
+      finYearTog: () => set({ finYearOn: !me.state.finYearOn }),
+      finYearPrev: () => set({ finOff: (me.state.finOff || 0) - 12, finEdit: null }), finYearNext: () => set({ finOff: (me.state.finOff || 0) + 12, finEdit: null }),
+      finYearMonths: finYearMonths, finYIn: money(yIn), finYG: money(yG), finYLib: (yLib < 0 ? '−' : '') + money(Math.abs(yLib)),
       finNotNow: (s.finOff || 0) !== 0, finToNow: () => set({ finOff: 0, finEdit: null }), finNowTxt: MESES[NOW.getMonth()],
       finPrev: () => set({ finOff: (me.state.finOff || 0) - 1, finEdit: null }), finNext: () => set({ finOff: (me.state.finOff || 0) + 1, finEdit: null }),
       finDonut: 'position: relative; width: 200px; height: 200px; border-radius: 50%; background: ' + (stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#EFE4D4') + ';',
