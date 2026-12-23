@@ -237,25 +237,6 @@ button{-webkit-tap-highlight-color:transparent}
           </div>
         </sc-if>
 
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-          <sc-for list="{{ qCards }}" as="k" hint-placeholder-count="2">
-            <div style="position: relative; border-radius: 20px; background: #FFFFFF; overflow: hidden; box-shadow: 0 4px 14px rgba(51,36,27,0.08)">
-              <button type="button" onClick="{{ k.go }}" style="border: 0; padding: 0; width: 100%; background: transparent; display: flex; flex-direction: column; text-align: left">
-                <span style="width: 100%; height: 104px; background: #6B7043; display: flex; align-items: center; justify-content: center">
-                  <svg aria-hidden="true" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20a7 7 0 0 1 14 0M12 4v3M5.6 7.6l2 2M18.4 7.6l-2 2"></path></svg>
-                </span>
-                <span style="padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 3px">
-                  <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #A34A30">3 min</span>
-                  <span style="font-size: 15px; font-weight: 700; line-height: 1.25; color: #33241B">{{ k.title }}</span>
-                </span>
-              </button>
-              <button type="button" onClick="{{ k.fav }}" aria-label="{{ k.favLabel }}" style="position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
-                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="{{ k.starFill }}" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>
-              </button>
-            </div>
-          </sc-for>
-        </div>
-
         <div style="border-radius: 24px; background: #E9D8BE; padding: 18px 20px; display: flex; gap: 14px; align-items: center">
           <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"></path></svg>
           <span style="display: flex; flex-direction: column; gap: 4px">
