@@ -328,6 +328,7 @@
     lastHtml = html;
     if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
+    if (window.zilTheme) { var thm = comp.state.theme === 'masc' ? 'masc' : 'fem'; if (window.zilTheme.mode() !== thm || !document.__ztDone) window.zilTheme.set(thm); }
     Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
     if (view === lastView) {
       Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (scrolls[i]) z.scrollTop = scrolls[i]; });

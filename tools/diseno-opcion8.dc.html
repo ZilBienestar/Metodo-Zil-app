@@ -1684,6 +1684,13 @@ textarea,input{font-family:inherit}
               <button type="button" onClick="{{ langEn }}" aria-pressed="{{ langEnOn }}" data-notr="1" style="{{ langEnSt }}">English</button>
             </span>
           </div>
+          <div style="border-bottom: 1px solid #EFE4D4; background: #FFFFFF; padding: 10px 16px; min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 16px; font-weight: 600; color: #33241B; white-space: nowrap">🎨 Apariencia</span>
+            <span role="group" aria-label="Colores de la app" style="display: flex; gap: 6px">
+              <button type="button" onClick="{{ thFem }}" aria-pressed="{{ thFemOn }}" style="{{ thFemSt }}"><span aria-hidden="true" style="display: inline-flex; gap: 2px; margin-right: 6px"><i style="width: 9px; height: 9px; border-radius: 50%; background: #F6D5C9; display: inline-block"></i><i style="width: 9px; height: 9px; border-radius: 50%; background: #6B7043; display: inline-block"></i></span>Femenino</button>
+              <button type="button" onClick="{{ thMasc }}" aria-pressed="{{ thMascOn }}" style="{{ thMascSt }}"><span aria-hidden="true" style="display: inline-flex; gap: 2px; margin-right: 6px"><i data-zkeep="1" style="width: 9px; height: 9px; border-radius: 50%; background: #B3C3DC; display: inline-block"></i><i data-zkeep="1" style="width: 9px; height: 9px; border-radius: 50%; background: #2F4A5E; display: inline-block"></i></span>Masculino</button>
+            </span>
+          </div>
           <button type="button" style="border: 0; background: #FFFFFF; padding: 0 16px; min-height: 56px; display: flex; align-items: center; text-align: left; font-size: 16px; font-weight: 700; color: #B5543A">Cerrar sesión</button>
         </div>
       </div>
@@ -3300,6 +3307,10 @@ class Component extends DCLogic {
       notaFotoX: () => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: null }); },
       fotoBusy: !!s.fotoBusy, fotoViewOn: !!s.fotoView, fotoViewUrl: (s.fotoView && s.fotoView.url) || '', fotoViewLoading: !!(s.fotoView && s.fotoView.loading), fotoClose: () => set({ fotoView: null }),
       goPerfil: go('perfil'),
+      thFem: () => { set({ theme: 'fem' }); if (window.zilTheme) window.zilTheme.set('fem'); }, thMasc: () => { set({ theme: 'masc' }); if (window.zilTheme) window.zilTheme.set('masc'); },
+      thFemOn: s.theme !== 'masc' ? 'true' : 'false', thMascOn: s.theme === 'masc' ? 'true' : 'false',
+      thFemSt: 'display: inline-flex; align-items: center; border-radius: 999px; min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.theme !== 'masc' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
+      thMascSt: 'display: inline-flex; align-items: center; border-radius: 999px; min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.theme === 'masc' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
       langEs: () => set({ lang: 'es' }), langEn: () => set({ lang: 'en' }), langEsOn: s.lang !== 'en' ? 'true' : 'false', langEnOn: s.lang === 'en' ? 'true' : 'false',
       langEsSt: 'border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.lang !== 'en' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;'),
       langEnSt: 'border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (s.lang === 'en' ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;'), goCuenta: () => set({ tab: 'cuenta', sub: null }),
