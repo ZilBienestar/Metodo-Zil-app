@@ -128,7 +128,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   function blank(){ return {vision:[],vq:'',bucket:[],viajes:[],diario:{},recuerdos:[]}; }
   function load(){ var h=host(), d; if(h) d=h.state[KEY]; else { try{ d=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){} } return Object.assign(blank(), d||{}); }
   var data=load();
-  function store(){ var h=host(); if(h){ var p={}; p[KEY]=data; h.setState(p); } try{ localStorage.setItem(LS, JSON.stringify(data)); }catch(e){} }
+  function store(){ var h=host(); if(h){ var p={}; p[KEY]=data; if(h.setStateQuiet) h.setStateQuiet(p); else h.setState(p); } try{ localStorage.setItem(LS, JSON.stringify(data)); }catch(e){} }
   var ui={}; try{ ui=JSON.parse(sessionStorage.getItem(UIK)||'{}'); }catch(e){}
   function saveUi(){ try{ sessionStorage.setItem(UIK, JSON.stringify(ui)); }catch(e){} }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
