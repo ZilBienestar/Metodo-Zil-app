@@ -71,7 +71,9 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dcard{border:0;border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:78px;justify-content:center;box-shadow:0 2px 6px rgba(51,36,27,.06)}
 .dcard b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:18px;color:var(--ink)}
-.dcard span{font-size:11.5px;font-weight:700;color:var(--soft)}
+.dcard span{font-size:10.5px;font-weight:700;color:var(--soft);min-height:12px}
+.dcard{align-items:stretch!important;justify-content:flex-start!important;padding:8px 6px 6px!important}.dcard b{font-size:16px!important;text-align:left;padding-left:2px}
+.dmini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}.dmini em{font-style:normal;height:13px;line-height:13px;font-size:8px;text-align:center;border-radius:50%;color:#5B4739}
 .dcard.cur{box-shadow:0 0 0 2.5px #C0632A}
 .dyr{display:flex;align-items:center;justify-content:space-between}
 .dyr b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:26px}
@@ -83,6 +85,24 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .dcal button.has::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C0632A}
 .dcal button.tdy{background:#6B7043;color:#fff}
 .dcal button.tdy.has::after{background:#fff}
+.dsub{margin:0 4px;text-align:center;font-size:15px;line-height:1.45;color:var(--soft)}
+.dcal button .lk{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#33241B;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}
+.dcal button.past{background:#EDE3D6;color:#8A7563}
+.dback{align-self:flex-start;border:0;background:#fff;border-radius:999px;min-height:42px;padding:0 16px 0 10px;font-weight:700;font-size:14px;color:var(--brown);box-shadow:0 2px 6px rgba(51,36,27,.08)}
+.dpaper{background:#FFFBF3;border-radius:24px;box-shadow:inset 6px 0 0 #E3D5E8,0 6px 18px rgba(51,36,27,.10);padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px}
+.dpaper .ddate{align-self:center;white-space:nowrap;border-radius:999px;background:#E3D5E8;color:#5E4480;font-size:13px;font-weight:800;padding:6px 14px}
+.dpaper h3{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;color:#5E4480}
+.dpaper .dq{font-size:13px;font-weight:700;color:var(--soft)}
+.dpaper .dmoods{display:flex;gap:6px;justify-content:space-between}
+.dpaper .dmoods button{flex:1;border:2px solid #EADBC8;background:#fff;border-radius:14px;min-height:46px;font-size:22px}
+.dpaper .dmoods button.on{background:#E3D5E8;border-color:#B79BC6}
+.dpaper .dmoods button:disabled{opacity:.55}
+.dpaper textarea,.dpaper .dtxt{border:0;outline:none;width:100%;box-sizing:border-box;min-height:288px;resize:none;background-color:transparent;background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,#EFE2D0 31px,#EFE2D0 32px);background-attachment:local;font:400 17px/32px 'Outfit',sans-serif;color:var(--ink);padding:0 2px;white-space:pre-wrap;margin:0}
+.dpaper .dsign{align-self:flex-end;font-family:'DM Serif Display',Georgia,serif;font-style:italic;font-size:20px;color:#5E4480}
+.dbtns{display:flex;gap:8px}
+.dbtns button{flex:1;border:0;border-radius:999px;min-height:48px;font-weight:800;font-size:15px}
+.dbtns .g{background:#6B7043;color:#fff}.dbtns .e{background:#F1E2C2;color:#7A5236}.dbtns .x{background:#F6D5C9;color:#8E3B22}
+.dlock{text-align:center;font-size:13px;font-weight:700;color:var(--soft)}
 /* frasco de recuerdos */
 .jar{position:relative;width:190px;margin:6px auto 0}
 .lid{width:120px;height:22px;margin:0 auto;border-radius:8px 8px 4px 4px;background:#C9973B;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
@@ -132,8 +152,12 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 </section>
 
 <section class="sec" id="s-diario">
+  <div id="d-main" style="display:flex;flex-direction:column;gap:12px">
+  <p class="dsub">Escribe tu día: lo que sentiste, lo que viviste y lo que soñaste. 🌙</p>
   <button type="button" class="dw" id="d-hoy">✏️ Escribir ahora<small id="d-now"></small></button>
   <div id="d-years" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+  <div id="d-page" style="display:none;flex-direction:column;gap:12px"></div>
 </section>
 
 <section class="sec" id="s-recuerdos">
@@ -269,7 +293,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
       var nb=el('button',null,'›'); nb.type='button'; nb.setAttribute('aria-label','Año siguiente'); nb.onclick=function(){ ui.dgy=GY+1; saveUi(); renderDiario(); };
       yr.appendChild(pb); yr.appendChild(el('b',null,GY+' Dream Diary')); yr.appendChild(nb); box.appendChild(yr);
       var COL=['#E3E1CC','#F2D9CE','#F1E2C2','#E8D8CA','#F4DCC8','#D7DEEB'], g=el('div','dgrid');
-      MESC.forEach(function(mn,m){ var n=keysOf(GY,m).length, c=el('button','dcard'+(GY===NY&&m===NM?' cur':''),'<b>'+mn+'</b><span>'+(n?n+(n===1?' página':' páginas'):'—')+'</span>');
+      var WC=['#C0632A','#6B7043','#8C6FA8','#4C6FA5','#C9973B','#B5543A','#3F7A70'];
+      MESC.forEach(function(mn,m){ var mk=keysOf(GY,m), n=mk.length, days={}; mk.forEach(function(k){ days[+k.slice(8,10)]=1; });
+        var off=(new Date(GY,m,1).getDay()+6)%7, nd=new Date(GY,m+1,0).getDate(), cells='';
+        for(var b0=0;b0<off;b0++) cells+='<em></em>';
+        for(var q=1;q<=nd;q++){ var tk=GY+'-'+String(m+1).padStart(2,'0')+'-'+String(q).padStart(2,'0'), w=days[q], td=tk===today();
+          cells+='<em style="'+(w?'background:'+WC[(q+m)%WC.length]+';color:#fff;font-weight:800;':'')+(td?'box-shadow:inset 0 0 0 1.5px #33241B;font-weight:800;':'')+'">'+q+'</em>'; }
+        var c=el('button','dcard'+(GY===NY&&m===NM?' cur':''),'<b>'+mn+'</b><div class="dmini">'+cells+'</div><span>'+(n?n+(n===1?' página':' páginas'):'')+'</span>');
         c.type='button'; c.style.background=COL[m%COL.length]; c.setAttribute('aria-label',mn+' '+GY+(n?', '+n+' páginas':', sin páginas')+'. Toca para verlo');
         c.onclick=function(){ ui.dm2=GY+'-'+m; ui.dall=false; saveUi(); renderDiario(); }; g.appendChild(c); });
       box.appendChild(g);
@@ -280,19 +310,42 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     var cal=el('div','dcal'); ['L','M','X','J','V','S','D'].forEach(function(d){ cal.appendChild(el('i',null,d)); });
     var off=(new Date(SY,SM,1).getDay()+6)%7, nd=new Date(SY,SM+1,0).getDate(); for(var b0=0;b0<off;b0++) cal.appendChild(el('span'));
     for(var dd=1; dd<=nd; dd++){ (function(dd){ var dk=SY+'-'+String(SM+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0'); var ks=keys.filter(function(k){ return k.slice(0,10)===dk; });
-      var tdy=dk===today(), btn=el('button',(ks.length?'has ':'')+(tdy?'tdy':''),String(dd)); btn.type='button';
+      var tdy=dk===today(), past=dk<today(), btn=el('button',(ks.length?'has ':'')+(tdy?'tdy':'')+(past&&!ks.length?' past':''),String(dd)+(past?'<span class="lk">🔒</span>':'')); btn.type='button';
       btn.setAttribute('aria-label',dd+' de '+MESL[SM]+(ks.length?', '+ks.length+(ks.length===1?' página':' páginas'):'')+'. Toca para escribir');
-      btn.onclick=function(){ if(ks.length) editDay(ks[ks.length-1]); else editDay(tdy?nowKey():dk+'T09:00'); }; cal.appendChild(btn); })(dd); }
+      btn.onclick=function(){ openPage(ks.length?ks[ks.length-1]:(tdy?nowKey():dk+'T09:00')); }; cal.appendChild(btn); })(dd); }
     box.appendChild(cal);
     if(!keys.length) box.appendChild(el('div','dempty','Todavía no hay páginas en '+MESL[SM]+'. Toca un día para escribir.'));
     keys.slice().reverse().forEach(function(k){ var e=data.diario[k], tx=(e.t||'').trim(), b=el('button','dpg','<b>'+(e.m?e.m+' ':'')+(+k.slice(8,10))+' de '+MESL[SM]+(hora(k)?' · '+hora(k):'')+'</b>'+esc(tx.length>160?tx.slice(0,160)+'…':tx));
-      b.type='button'; b.onclick=function(){ editDay(k); }; box.appendChild(b); });
+      b.type='button'; b.onclick=function(){ openPage(k); }; box.appendChild(b); });
     if(!(SY===NY&&SM===NM)){ var bk=el('button','dnew','Volver a '+MESL[NM]); bk.type='button'; bk.onclick=function(){ ui.dm2=NY+'-'+NM; saveUi(); renderDiario(); }; box.appendChild(bk); }
   }
-  document.getElementById('d-hoy').onclick=function(){ editDay(nowKey()); };
+  document.getElementById('d-hoy').onclick=function(){ var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); openPage(ks.length?ks[ks.length-1]:nowKey()); };
+  // Página completa del diario (como una hoja bonita): Guardar, Editar, Eliminar. Los días que ya pasaron quedan con candadito.
+  var page={k:null,edit:false,mood:''};
+  function openPage(k){ page={k:k,edit:!data.diario[k],mood:(data.diario[k]||{}).m||''}; showPage(); window.scrollTo(0,0); }
+  function closePage(){ page.k=null; document.getElementById('d-page').style.display='none'; document.getElementById('d-main').style.display='flex'; renderDiario(); }
+  function showPage(){ var k=page.k, e=data.diario[k]||{t:'',m:''}, locked=k.slice(0,10)<today()&&!!data.diario[k], pg=document.getElementById('d-page');
+    if(locked) page.edit=false;
+    document.getElementById('d-main').style.display='none'; pg.style.display='flex';
+    var dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)), DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    pg.innerHTML='<button type="button" class="dback" id="dp-back">‹ Volver al diario</button>'
+      +'<div class="dpaper"><span class="ddate">🌙 '+DN[dt.getDay()]+' '+(+k.slice(8,10))+' de '+MESL[+k.slice(5,7)-1]+(hora(k)?' · '+hora(k):'')+'</span>'
+      +'<h3>Querido diario,</h3><span class="dq">¿Cómo te sentiste?</span><div class="dmoods" id="dp-m">'+MOODS.map(function(m){ return '<button type="button"'+(m===page.mood?' class="on"':'')+(page.edit?'':' disabled')+' aria-label="Me sentí '+m+'">'+m+'</button>'; }).join('')+'</div>'
+      +(page.edit?'<textarea id="dp-t" aria-label="Escribe tu día" placeholder="Hoy me pasó… Hoy sentí… Hoy soñé…">'+esc(e.t)+'</textarea>':'<p class="dtxt">'+esc(e.t)+'</p>')
+      +'<span class="dsign">Con amor, yo 🤍</span></div>'
+      +(locked?'<p class="dlock">🔒 Este día ya pasó. Tu página quedó guardada.</p>'
+        :page.edit?'<div class="dbtns"><button type="button" class="g" id="dp-save">Guardar</button>'+(data.diario[k]?'<button type="button" class="e" id="dp-cancel">Cancelar</button>':'')+'</div>'
+        :'<div class="dbtns"><button type="button" class="e" id="dp-edit">✏️ Editar</button><button type="button" class="x" id="dp-del">🗑 Eliminar</button></div>');
+    document.getElementById('dp-back').onclick=closePage;
+    pg.querySelectorAll('#dp-m button').forEach(function(b){ b.onclick=function(){ if(!page.edit) return; page.mood=b.classList.contains('on')?'':b.textContent; pg.querySelectorAll('#dp-m button').forEach(function(x){ x.classList.toggle('on',x.textContent===page.mood); }); }; });
+    var sv=document.getElementById('dp-save'); if(sv) sv.onclick=function(){ var t=document.getElementById('dp-t').value; if(!t.trim()&&!page.mood){ closePage(); return; } data.diario[k]={t:t,m:page.mood}; ui.dm2=(+k.slice(0,4))+'-'+(+k.slice(5,7)-1); saveUi(); store(); page.edit=false; showPage(); };
+    var cn=document.getElementById('dp-cancel'); if(cn) cn.onclick=function(){ page.edit=false; page.mood=(data.diario[k]||{}).m||''; showPage(); };
+    var ed=document.getElementById('dp-edit'); if(ed) ed.onclick=function(){ page.edit=true; showPage(); var ta=document.getElementById('dp-t'); if(ta) ta.focus(); };
+    var dl=document.getElementById('dp-del'); if(dl) dl.onclick=function(){ if(!confirm('¿Eliminar esta página de tu diario?')) return; delete data.diario[k]; store(); closePage(); };
+  }
   // Al abrir el Diario, se abre de una vez la página de hoy (con la fecha y la hora de ahora)
   var autoOk=true; try{ var PW=window.parent; if(PW&&PW.__zilSubOpen!==undefined){ autoOk=PW.__zilDiarioAuto!==PW.__zilSubOpen; PW.__zilDiarioAuto=PW.__zilSubOpen; } }catch(e){}
-  if(S==='diario'&&autoOk){ setTimeout(function(){ var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); editDay(ks.length?ks[ks.length-1]:nowKey()); }, 60); }
+  if(S==='diario'&&autoOk){ setTimeout(function(){ var t=today(), ks=Object.keys(data.diario).filter(function(k){ return k.slice(0,10)===t; }).sort(); openPage(ks.length?ks[ks.length-1]:nowKey()); }, 30); }
   setInterval(function(){ var n=document.getElementById('d-now'); if(n) n.textContent=fmtK(nowKey()); },20000);
 
   // ---------- Frasco de recuerdos ----------
