@@ -330,7 +330,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     var dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)), DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
     pg.innerHTML='<button type="button" class="dback" id="dp-back">‹ Volver al diario</button>'
       +'<div class="dpaper"><span class="ddate">🌙 '+DN[dt.getDay()]+' '+(+k.slice(8,10))+' de '+MESL[+k.slice(5,7)-1]+(hora(k)?' · '+hora(k):'')+'</span>'
-      +'<h3>Querido diario,</h3><span class="dq">¿Cómo te sentiste?</span><div class="dmoods" id="dp-m">'+MOODS.map(function(m){ return '<button type="button"'+(m===page.mood?' class="on"':'')+(page.edit?'':' disabled')+' aria-label="Me sentí '+m+'">'+m+'</button>'; }).join('')+'</div>'
+      +'<h3>Querido diario,</h3>'
       +(page.edit?'<textarea id="dp-t" aria-label="Escribe tu día" placeholder="Hoy me pasó… Hoy sentí… Hoy soñé…">'+esc(e.t)+'</textarea>':'<p class="dtxt">'+esc(e.t)+'</p>')
       +'<span class="dsign">Con amor, yo 🤍</span></div>'
       +(locked?'<p class="dlock">🔒 Este día ya pasó. Tu página quedó guardada.</p>'

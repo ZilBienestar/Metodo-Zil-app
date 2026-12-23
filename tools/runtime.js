@@ -279,6 +279,33 @@
   }
 
   var lastHtml = '';
+  // Si la ventanita (iframe) sigue siendo la misma, se cambia todo lo de alrededor pero la ventanita se queda quieta (no se recarga ni parpadea)
+  function keepFrame(frag) {
+    var nf = frag.querySelector('iframe'), of = app.querySelector('iframe');
+    if (!nf || !of || nf.getAttribute('src') !== of.getAttribute('src')) return false;
+    var path = [], n = nf;
+    while (n && n !== frag) { var p = n.parentNode; path.unshift(Array.prototype.indexOf.call(p.childNodes, n)); n = p; }
+    var o = app, m = frag;
+    for (var i = 0; i < path.length; i++) {
+      if (o.childNodes.length !== m.childNodes.length) return false;
+      var oc = o.childNodes[path[i]], mc = m.childNodes[path[i]];
+      if (!oc || !mc || oc.nodeName !== mc.nodeName) return false;
+      o = oc; m = mc;
+    }
+    if (o !== of) return false;
+    o = app; m = frag;
+    for (var j = 0; j < path.length; j++) {
+      var keep = path[j], newKids = Array.prototype.slice.call(m.childNodes), oldKids = Array.prototype.slice.call(o.childNodes);
+      for (var k = 0; k < newKids.length; k++) if (k !== keep) o.replaceChild(newKids[k], oldKids[k]);
+      var oc2 = oldKids[keep], mc2 = newKids[keep];
+      if (oc2.nodeType === 1 && oc2 !== of) {
+        Array.prototype.slice.call(oc2.attributes).forEach(function (at) { if (!mc2.hasAttribute(at.name)) oc2.removeAttribute(at.name); });
+        Array.prototype.forEach.call(mc2.attributes, function (at) { if (oc2.getAttribute(at.name) !== at.value) oc2.setAttribute(at.name, at.value); });
+      }
+      o = oc2; m = mc2;
+    }
+    return true;
+  }
   function render() {
     pending = false;
     if (!comp) return;
@@ -299,7 +326,7 @@
     if (hasFrame) { var tmpD = document.createElement('div'); tmpD.appendChild(frag.cloneNode(true)); html = tmpD.innerHTML; }
     if (hasFrame && view === lastView && html === lastHtml && app.querySelector('iframe')) return;
     lastHtml = html;
-    app.replaceChildren(frag);
+    if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
     if (view === lastView) {
