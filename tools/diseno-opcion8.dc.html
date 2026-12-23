@@ -335,7 +335,7 @@ textarea,input{font-family:inherit}
             </sc-if>
             <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
               <div style="{{ g.grid }}">
-                <textarea rows="1" data-fit="1" value="{{ r.t }}" onChange="{{ r.editLive }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 4px; outline-color: #E2D2BC"></textarea>
+                <textarea rows="1" data-fit="1" value="{{ r.t }}" onChange="{{ r.editLive }}" onBlur="{{ r.blurDel }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 4px; outline-color: #E2D2BC"></textarea>
                 <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
                   <button type="button" onClick="{{ c.cycle }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.dis }}" style="{{ c.style }}">{{ c.cap }}<sc-if value="{{ c.lockd }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #4A3226; border: 1.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
                     <sc-if value="{{ c.done }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
@@ -2074,6 +2074,8 @@ class Component extends DCLogic {
       rows: LISTS[gk].map((rw, ri) => ({ t: rw.t, one: s.metasOne === gk + ':' + ri, notOne: s.metasOne !== gk + ':' + ri,
         pick1: () => set({ metasOne: gk + ':' + ri }), close1: () => set({ metasOne: null }),
         editLive: (e) => { const v = e.target.value.replace(/\n/g, ' '); setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === ri ? { id: x.id, t: v } : x); }); },
+        // Si la dejas vacía y sales del renglón, se borra en ese momento (sin esperar a cerrar la página)
+        blurDel: (e) => { if (String(e.target.value || '').trim()) return; const id = rw.id; setTimeout(() => { const cur = (me.state.metasRows || {})[gk] || []; const at = id ? cur.findIndex((x) => x.id === id) : ri; const it = cur[at]; if (!it || String(it.t || '').trim()) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== at); }); }, 250); },
         edit1: (e) => { const v = (e.target.value || '').trim(); if (!v) return; setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === ri ? { id: x.id, t: v } : x); }); },
         del1: () => { if (!window.confirm('¿Borrar la meta "' + rw.t + '"?')) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== ri); }); set({ metasOne: null }); },
         edit: (e) => { const v = e.target.value; setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === ri ? { id: x.id, t: v } : x); }); },

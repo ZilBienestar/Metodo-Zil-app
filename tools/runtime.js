@@ -206,7 +206,8 @@
         var a = n.attributes[i], name = a.name;
         if (name.indexOf('hint-') === 0) continue;
         var one = ONLY.exec(a.value);
-        if (name === 'onclick' || name === 'onchange' || name === 'oninput') {
+        if (name === 'onblur') { var fb = one ? lookup(one[1], scope) : null; if (typeof fb === 'function') el.addEventListener('blur', fb); }
+        else if (name === 'onclick' || name === 'onchange' || name === 'oninput') {
           var fn = one ? lookup(one[1], scope) : null;
           if (typeof fn === 'function') {
             if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
