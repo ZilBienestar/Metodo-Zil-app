@@ -3886,7 +3886,7 @@ class Component extends DCLogic {
     const iaVals = {
       iaListeningNow: !!s.iaListening,
       iaShowBtn: true, iaOpen: false,
-      iaOpenBtn: () => set({ tab: 'cuenta', sub: null, lockMsg: null, iaOpen: false }),
+      iaOpenBtn: () => set({ sub: 'perfil', lockMsg: null, iaOpen: false, envOpen: false, envOpening: false }),
       iaClose: () => { try { if (window.__zilIaRec) window.__zilIaRec.stop(); } catch (e) { /* nada */ } set({ iaOpen: false, iaListening: false }); },
       iaText: s.iaText || '', iaTextIn: (e) => { me.state.iaText = e.target.value; },
       iaCanMic: iaCanMic, iaNoMic: !iaCanMic,
