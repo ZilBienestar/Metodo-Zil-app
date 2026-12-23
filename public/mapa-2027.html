@@ -85,6 +85,9 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 /* trimestres */
 button.qc{border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .qms{display:flex;flex-direction:column;gap:3px;margin-top:4px;border-top:1px solid #F0E4D6;padding-top:6px}
+.qbody .qms{border-top:0;margin-top:0;padding-top:0}
+.qwmes{display:flex;gap:8px;justify-content:center;padding:10px 12px;border-bottom:1px solid #EADBC8}
+.qwmes button{border:0;border-radius:999px;background:#F3E8DE;color:#7A5236;font:inherit;font-size:13px;font-weight:800;padding:0 14px;min-height:36px;cursor:pointer}
 .qmo{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
 .qmo i{font-style:italic;font-family:'Fraunces',Georgia,serif;font-size:8.5px;width:17px;height:17px;border-radius:50%;background:#2E2016;color:#F7F0E6;display:grid;place-items:center;flex:0 0 auto}
 .qwin{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
@@ -236,6 +239,7 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
 <button type="button" class="swipe" id="swipe">Relaciones y Crecimiento →</button>
 <div class="qwin" id="qwin" role="dialog" aria-modal="true" aria-labelledby="qwin-t">
   <div class="qwtop"><button type="button" id="qwin-x" aria-label="Volver">‹</button><b id="qwin-t">Q1</b><span></span></div>
+  <div class="qwmes" id="qwin-m"></div>
   <div class="qwbody" id="qwin-l"></div>
 </div>
 <div class="sheet" id="mes" role="dialog" aria-modal="true" aria-labelledby="mes-t"><div class="card">
@@ -314,17 +318,19 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
       var dots=''; for(var k=0;k<10;k++) dots+='<i class="'+(k<on?'on':'')+'"></i>';
       var msg=!L.length?'🗓️ Ponle fecha a una meta para este trimestre':pct===100?'🎉 ¡Lo lograste!':(dn||pr)?'⏳ Sigue así: ya estás avanzando.':'🚀 Es hora de empezar: cada pasito cuenta.';
       var ms=[0,1,2].map(function(k){ return '<span class="qmo"><i style="background:'+QCOL[q]+'">Q'+(q+1)+'</i>'+MESL[q*3+k].charAt(0).toUpperCase()+MESL[q*3+k].slice(1)+'</span>'; }).join('');
-      return '<button type="button" class="qc" data-qq="'+q+'" aria-label="Abrir el trimestre Q'+(q+1)+'"><div class="qtop" style="background:'+QBG[q]+'"><span class="qb" style="background:'+QCOL[q]+'">Q'+(q+1)+'</span><small>'+['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'][q]+'</small></div><div class="qbody"><span>Metas del trimestre: <b>'+L.length+'</b></span><span class="qp"><b>Progreso</b> <span class="qdots">'+dots+'</span> '+pct+'%</span><span class="qm">'+msg+'</span><span class="qn"><em class="d">Hechas: '+dn+'</em> | <em class="p">En progreso: '+pr+'</em> | Sin empezar: '+ns+'</span><span class="qms">'+ms+'</span></div></button>'; }).join(''); }); }
+      return '<button type="button" class="qc" data-qq="'+q+'" aria-label="Abrir el trimestre Q'+(q+1)+'"><div class="qtop" style="background:'+QBG[q]+'"><span class="qb" style="background:'+QCOL[q]+'">Q'+(q+1)+'</span><small>'+['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'][q]+'</small></div><div class="qbody"><span class="qms">'+ms+'</span></div></button>'; }).join(''); }); }
   function resumen(L){ var dn=L.filter(function(x){return x.st==='done';}).length, pr=L.filter(function(x){return x.st==='prog';}).length, ns=L.length-dn-pr, pct=L.length?Math.round(dn/L.length*100):0, on=Math.round(pct/10), dots='';
     for(var k=0;k<10;k++) dots+='<i class="'+(k<on?'on':'')+'"></i>';
     var msg=!L.length?'🗓️ Todavía no hay metas con fecha en este mes':pct===100?'🎉 ¡Lo lograste!':(dn||pr)?'⏳ Sigue así: ya estás avanzando.':'🚀 Es hora de empezar: cada pasito cuenta.';
     return '<span class="qp"><b>Progreso</b> <span class="qdots">'+dots+'</span> '+pct+'%</span><span class="qm">'+msg+'</span><span class="qn"><em class="d">Hechas: '+dn+'</em> | <em class="p">En progreso: '+pr+'</em> | Sin empezar: '+ns+'</span>'; }
   var qwin=document.getElementById('qwin');
   function openQ(q){ document.getElementById('qwin-t').textContent='Q'+(q+1)+' · '+['Enero a marzo','Abril a junio','Julio a septiembre','Octubre a diciembre'][q];
-    var box=document.getElementById('qwin-l'); box.innerHTML='';
+    var box=document.getElementById('qwin-l'); box.innerHTML=''; box.scrollTop=0;
+    var mb=document.getElementById('qwin-m'); mb.innerHTML='';
+    [0,1,2].forEach(function(k){ var m=q*3+k, c=document.createElement('button'); c.type='button'; c.textContent=MESL[m].charAt(0).toUpperCase()+MESL[m].slice(1); c.onclick=function(){ var r=document.getElementById('qm-'+m); if(r) box.scrollTo({top:r.offsetTop-box.offsetTop-8,behavior:'smooth'}); }; mb.appendChild(c); });
     for(var k=0;k<3;k++){ (function(m){ var L=[]; ['salud','prof','rel','crec'].forEach(function(a){ (data[a]||[]).forEach(function(it,i){ if(it.d&&it.d.slice(0,4)==='2027'&&(+it.d.slice(5,7)-1)===m) L.push({a:a,i:i,it:it}); }); });
       L.sort(function(x,y){ return x.it.d<y.it.d?-1:1; });
-      var row=document.createElement('section'); row.className='mrowq';
+      var row=document.createElement('section'); row.className='mrowq'; row.id='qm-'+m;
       var pct=L.length?Math.round(L.filter(function(o){return o.it.st==='done';}).length/L.length*100):0;
       row.innerHTML='<div class="mh"><b>'+MESL[m].charAt(0).toUpperCase()+MESL[m].slice(1)+'</b><span class="qtag" style="background:'+QCOL[q]+'">Q'+(q+1)+'</span><span class="mc">Metas del mes: '+L.length+' · '+pct+'%</span></div><div class="mg"></div><div class="mres"><b>Resumen del mes</b>'+resumen(L.map(function(o){return o.it;}))+'</div>';
       var g=row.querySelector('.mg');
