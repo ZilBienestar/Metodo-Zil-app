@@ -3146,7 +3146,7 @@ class Component extends DCLogic {
       animo: false,
       lindas: s.blessedDate === TODAY
     };
-    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#4F5430', '#EDF0E3'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#8A6416', '#F1D48E'], ['preguntas', 'Conciencia', PATH.conciencia, '#8E4A66', '#E9D3DC'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#3F7A70', '#D6E4E1'], ['lindas', 'Cosas lindas', PATH.emociones, '#7A5236', '#D9BFA6']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
+    const hoyCircles = [['metas', 'Metas de hoy', PATH.metas, '#3E5A80', '#D7DEEB'], ['ejercicio', 'Ejercicio', 'M13 4a2 2 0 1 0 0 .01M9 21l2-6 3 3v3M7 12l3-3 3 2 3 1M11 15l-2-3', '#8A6416', '#F1D48E'], ['preguntas', 'Conciencia', PATH.conciencia, '#6A4A7E', '#E3D5E8'], ['animo', 'Cómo me siento', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 14.5c1.5 1.5 5.5 1.5 7 0', '#3F7A70', '#D6E4E1'], ['lindas', 'Cosas lindas', PATH.emociones, '#8E4A66', '#E9D3DC']].map(([k, n, pth, c, t]) => ({ name: n, path: pth, locked: HDONE[k], aria: n + (HDONE[k] ? ', completado hoy' : ''),
       pick: () => set({ hoyPop: k, lockMsg: null }),
       ring: 'position: relative; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + t + '; color: ' + c + ';' }));
     const HP = HPOP[s.hoyPop];
