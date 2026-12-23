@@ -92,6 +92,7 @@ body.pop .qp{padding:14px;min-height:96px;gap:4px;align-items:center;text-align:
 #q-doy.lock,#q-descubro.lock,#bend.lock{background:#F2F5EA;border-color:#C9D2A4}
 .qsum{display:none;font:700 13px 'Outfit',sans-serif;text-align:center;border-radius:999px;padding:6px 12px;background:#F8E6B4;color:#6B4E12;align-self:center}.qsum.ok{background:#E4EAD3;color:#4F5430}
 body.pop .qsum{display:block}
+.mhead{font:800 12px 'Outfit',sans-serif;letter-spacing:.08em;color:#7A5236;margin:10px 0 2px}.mhead:first-child{margin-top:2px}
 .mrow{display:flex;flex-direction:column;gap:6px;padding:8px 2px;border-bottom:1px solid #EADBC8}
 .mtop{display:flex;align-items:center;gap:6px}.mt{flex:1;min-width:0;font-size:16px}
 .mi{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:#FFFDF9;font-size:15px;cursor:pointer}
@@ -186,24 +187,29 @@ body.pop .qsum{display:block}
   var TI=(n.getDay()+6)%7, mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-TI), WK=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');
   var tbl=Object.assign({}, (h&&h.state.tbl)||{}), gb=document.getElementById('goals');
   if(!G.length){ var gv=document.createElement('div'); gv.className='vac'; gv.textContent='Agrega tus metas del día en Mis metas.'; gb.appendChild(gv); }
-  function mrSave(nd){ var hh=host(); if(!hh) return; var cur=hh.state.metasRows||window.parent.__zilMRdef||{m:[],s:[],d:[]}; var nx=Object.assign({}, cur, {d:nd}); if(!nx.s) nx.s=[]; if(!nx.m) nx.m=[]; if(timer) flush(); hh.setState({metasRows:nx}); }
+  function mrSave(lk2,nd){ var hh=host(); if(!hh) return; var cur=hh.state.metasRows||window.parent.__zilMRdef||{m:[],s:[],d:[]}; var o={}; o[lk2]=nd; var nx=Object.assign({}, cur, o); if(!nx.s) nx.s=[]; if(!nx.m) nx.m=[]; if(!nx.d) nx.d=[]; if(timer) flush(); hh.setState({metasRows:nx}); }
   var POPM=/pop=metas/.test(location.search);
-  G.forEach(function(g,gi){ var key=WK+':'+g.id+'-'+TI, v=tbl[key]||0, row=document.createElement('div'); row.className='mrow';
-    if(!POPM){ var b=document.createElement('button'); b.type='button'; b.className='ck'+(v===1?' on':v===3?' no':''); b.innerHTML='<i>'+['','✓','½','✕'][v]+'</i><span></span>'+(v===1?'<small>🔒 Completado</small>':''); b.querySelector('span').textContent=g.t; b.disabled=v===1; gb.appendChild(b); return; }
-    row.innerHTML='<div class="mtop"><span class="mt"></span><button type="button" class="mi" aria-label="Editar meta">✏️</button><button type="button" class="mi" aria-label="Borrar meta">🗑️</button></div><div class="mst"></div>';
-    row.querySelector('.mt').textContent=g.t;
-    var st=row.querySelector('.mst');
-    if(v===1){ st.innerHTML='<span class="chip ok on">🔒 Completada</span>'; }
-    else { st.innerHTML='<button type="button" class="chip ok">✓ Completada</button><button type="button" class="chip no'+(v===3?' on':'')+'">✕ No completada</button>';
-      var cs=st.querySelectorAll('button'); cs[0].onclick=function(){ tbl[key]=1; tblDirty=true; flush(); }; cs[1].onclick=function(){ if(tbl[key]===3) delete tbl[key]; else tbl[key]=3; tblDirty=true; flush(); }; }
-    var bs=row.querySelectorAll('.mi');
-    bs[0].onclick=function(){ var t=row.querySelector('.mt'); var inp=document.createElement('input'); inp.className='minp'; inp.value=g.t; t.replaceWith(inp); inp.focus();
-      bs[0].textContent='💾'; bs[0].setAttribute('aria-label','Guardar meta'); bs[0].onclick=function(){ var nt=inp.value.trim(); if(!nt) return; var nd=G.map(function(x){ return x.id===g.id?{id:x.id,t:nt}:x; }); mrSave(nd); }; };
-    bs[1].onclick=function(){ if(!confirm('¿Borrar esta meta?')) return; mrSave(G.filter(function(x){ return x.id!==g.id; })); };
-    gb.appendChild(row); });
-  if(POPM){ var nr=document.createElement('div'); nr.className='mnew'; nr.innerHTML='<input class="minp" placeholder="Nueva meta de hoy…" aria-label="Nueva meta de hoy"><button type="button" class="madd">＋ Agregar</button>'; gb.appendChild(nr);
-    var lk=document.createElement('button'); lk.type='button'; lk.className='addc'; lk.style.marginTop='8px'; lk.textContent='📅 Ver mis metas de la semana y del día ›'; lk.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lk);
-    nr.querySelector('.madd').onclick=function(){ var t=nr.querySelector('input').value.trim(); if(!t){ nr.querySelector('input').focus(); return; } mrSave(G.concat([{id:'d'+Date.now().toString(36), t:t}])); }; }
+  var GS=(MR&&MR.s)||(window.parent.__zilMRdef&&window.parent.__zilMRdef.s)||[];
+  function drawGoals(L,lk2,head,ph){
+    if(POPM&&head){ var hd=document.createElement('div'); hd.className='mhead'; hd.textContent=head; gb.appendChild(hd); }
+    L.forEach(function(g){ var key=WK+':'+g.id+'-'+TI, v=tbl[key]||0, row=document.createElement('div'); row.className='mrow';
+      if(!POPM){ var b=document.createElement('button'); b.type='button'; b.className='ck'+(v===1?' on':v===3?' no':''); b.innerHTML='<i>'+['','✓','½','✕'][v]+'</i><span></span>'+(v===1?'<small>🔒 Completado</small>':''); b.querySelector('span').textContent=g.t; b.disabled=v===1; gb.appendChild(b); return; }
+      row.innerHTML='<div class="mtop"><span class="mt"></span><button type="button" class="mi" aria-label="Editar meta">✏️</button><button type="button" class="mi" aria-label="Borrar meta">🗑️</button></div><div class="mst"></div>';
+      row.querySelector('.mt').textContent=g.t;
+      var st=row.querySelector('.mst');
+      if(v===1){ st.innerHTML='<span class="chip ok on">🔒 Completada</span>'; }
+      else { st.innerHTML='<button type="button" class="chip ok">✓ Completada</button><button type="button" class="chip no'+(v===3?' on':'')+'">✕ No completada</button>';
+        var cs=st.querySelectorAll('button'); cs[0].onclick=function(){ tbl[key]=1; tblDirty=true; flush(); }; cs[1].onclick=function(){ if(tbl[key]===3) delete tbl[key]; else tbl[key]=3; tblDirty=true; flush(); }; }
+      var bs=row.querySelectorAll('.mi');
+      bs[0].onclick=function(){ var t=row.querySelector('.mt'); var inp=document.createElement('input'); inp.className='minp'; inp.value=g.t; t.replaceWith(inp); inp.focus();
+        bs[0].textContent='💾'; bs[0].setAttribute('aria-label','Guardar meta'); bs[0].onclick=function(){ var nt=inp.value.trim(); if(!nt) return; mrSave(lk2, L.map(function(x){ return x.id===g.id?{id:x.id,t:nt}:x; })); }; };
+      bs[1].onclick=function(){ if(!confirm('¿Borrar esta meta?')) return; mrSave(lk2, L.filter(function(x){ return x.id!==g.id; })); };
+      gb.appendChild(row); });
+    if(POPM){ var nr=document.createElement('div'); nr.className='mnew'; nr.innerHTML='<input class="minp" aria-label="'+ph+'"><button type="button" class="madd">＋ Agregar</button>'; nr.querySelector('input').placeholder=ph; gb.appendChild(nr);
+      nr.querySelector('.madd').onclick=function(){ var t=nr.querySelector('input').value.trim(); if(!t){ nr.querySelector('input').focus(); return; } mrSave(lk2, L.concat([{id:lk2+Date.now().toString(36), t:t}])); }; } }
+  drawGoals(G,'d','🎯 METAS DE HOY','Nueva meta de hoy…');
+  if(POPM){ drawGoals(GS,'s','📅 METAS DE LA SEMANA','Nueva meta de la semana…');
+    var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='8px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];

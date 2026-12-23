@@ -3131,7 +3131,7 @@ class Component extends DCLogic {
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
-    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' ' + MESES[NOW.getMonth()].slice(0, 3), '360px'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
+    const HPOP = { metas: ['🎯 Metas de hoy · ' + NOW.getDate() + ' ' + MESES[NOW.getMonth()].slice(0, 3), '62vh'], ejercicio: ['🏃‍♀️ Mi ejercicio', '150px'], preguntas: ['☀️ Conciencia', '250px'], animo: ['😊 Cómo me siento', '270px'], lindas: ['👼 Cosas lindas de hoy', '300px'] };
     const qDoneHoy = (k) => { const A = (s.qAns || {})[k] || {}; let run = 0; while (run < 21 && A[run + 1]) run++; const st = (s.qStart || {})[k] || (Date.now() - run * DAYMS); const cur = Math.max(1, Math.min(21, Math.floor((Date.now() - st) / DAYMS) + 1)); return !!A[cur]; };
     const HPLAN = (s.hoyPlan || {})[TODAY] || {};
     const GROWS = ((s.metasRows || {}).d) || [{ id: 'd1' }, { id: 'd2' }, { id: 'd3' }];
