@@ -976,7 +976,7 @@ button{-webkit-tap-highlight-color:transparent}
     <sc-if value="{{ onCalendario }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 28px 20px 24px">
         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 40px">
-          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F4DCC8; color: #A34A30; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">🗓️</span>Mi calendario</h1>
+          <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #E3E1CC; color: #4F5430; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">🗓️</span>Mi calendario</h1>
         </div>
 
         <div style="border-radius: 24px; background: #D9BFA6; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 14px; color: #4A3226">
@@ -987,7 +987,13 @@ button{-webkit-tap-highlight-color:transparent}
               </button>
             </sc-if>
             <sc-if value="{{ calIsMonth }}" hint-placeholder-val="{{ false }}">
-              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; line-height: 1; color: #4A3226; padding-left: 6px">{{ calMonthTitle }}</span>
+              <button type="button" onClick="{{ calToYear }}" aria-label="{{ calYearAria }}" style="flex: 0 0 auto; border: 0; border-radius: 999px; background: rgba(255,255,255,0.55); color: #4A3226; font-weight: 700; font-size: 15px; min-height: 42px; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 2px">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>{{ calYearLabel }}
+              </button>
+              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1; color: #4A3226; padding-left: 2px; white-space: nowrap">{{ calMonthTitle }}</span>
+            </sc-if>
+            <sc-if value="{{ calIsYear }}" hint-placeholder-val="{{ false }}">
+              <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; line-height: 1; color: #4A3226; padding-left: 6px">{{ calYearLabel }}</span>
             </sc-if>
             <span style="flex: 1 1 auto"></span>
             <sc-if value="{{ calIsDay }}" hint-placeholder-val="{{ true }}">
@@ -1107,6 +1113,25 @@ button{-webkit-tap-highlight-color:transparent}
             </sc-for>
           </div>
           <span style="font-size: 14px; color: #5B4739; text-align: center">Toca un día para verlo y poner tus cosas.</span>
+        </sc-if>
+        <sc-if value="{{ calIsYear }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <button type="button" onClick="{{ calPrev }}" aria-label="Año anterior" style="border: 0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 2px; box-shadow: 0 2px 6px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>{{ calPrevYear }}</button>
+            <span style="font-size: 14px; color: #5B4739">{{ calYearCount }}</span>
+            <button type="button" onClick="{{ calNext }}" aria-label="Año siguiente" style="border: 0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 8px 0 14px; display: flex; align-items: center; gap: 2px; box-shadow: 0 2px 6px rgba(51,36,27,0.08)">{{ calNextYear }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{ calYearMonths }}" as="ym" hint-placeholder-count="12">
+              <button type="button" onClick="{{ ym.go }}" aria-label="{{ ym.aria }}" style="{{ ym.style }}">
+                <span style="{{ ym.titleStyle }}">{{ ym.name }}</span>
+                <span style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; width: 100%">
+                  <sc-for list="{{ ym.cells }}" as="yc" hint-placeholder-count="35"><span style="{{ yc.s }}">{{ yc.n }}</span></sc-for>
+                </span>
+                <span style="font-size: 10px; font-weight: 700; color: #8A7563; min-height: 12px">{{ ym.count }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 14px; color: #5B4739; text-align: center">Toca un mes para verlo completo.</span>
         </sc-if>
       </div>
     </sc-if>
@@ -3769,7 +3794,7 @@ class Component extends DCLogic {
       .concat(favVids.map((i) => ({ title: 'Ejercicio · Día ' + (i + 1), sub: 'Video', path: PLAY, chip: chipOf(TH[i % TH.length]), go: () => {} })));
 
     // ---------- calendario (como el del iPhone: el día con su semana arriba, y el mes) ----------
-    const CV = s.calView === 'mes' ? 'mes' : 'dia';
+    const CV = s.calView === 'mes' ? 'mes' : s.calView === 'ano' ? 'ano' : 'dia';
     const pd = (k) => { const a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); };
     const CD = s.calDate ? pd(s.calDate) : new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
     const CDK = dk(CD);
@@ -3876,9 +3901,34 @@ class Component extends DCLogic {
       recToCal: () => set({ sub: null, tab: 'calendario', calView: 'dia', calDate: null, calForm: null, calJump: true })
     };
     const pm = new Date(CD.getFullYear(), CD.getMonth() - 1, 1), nm = new Date(CD.getFullYear(), CD.getMonth() + 1, 1);
+    // Vista del año: los 12 meses chiquitos (solo se calcula cuando está abierta)
+    let yearEv = 0; const calYearMonths = [];
+    if (CV === 'ano') {
+      const Y = CD.getFullYear(), MCOL = ['#E3E1CC', '#F2D9CE', '#F1E2C2', '#E8D8CA', '#F4DCC8', '#D7DEEB'];
+      for (let mi = 0; mi < 12; mi++) {
+        const f = new Date(Y, mi, 1), nd = new Date(Y, mi + 1, 0).getDate(), isCur = Y === NOW.getFullYear() && mi === NOW.getMonth();
+        const cells = []; let cnt = 0;
+        for (let b = 0; b < wdi(f); b++) cells.push({ n: '', s: 'height: 12px' });
+        for (let n = 1; n <= nd; n++) { const k = dk(new Date(Y, mi, n)); const has = (EV[k] || []).length > 0; if (has) cnt += EV[k].length; const tdy = k === TODAY;
+          cells.push({ n: n, s: 'height: 12px; font-size: 8px; line-height: 12px; text-align: center; border-radius: 50%; font-weight: ' + (tdy || has ? '800' : '500') + '; '
+            + (tdy ? 'background: #C0632A; color: #FFFFFF;' : has ? 'color: #A34A30; text-decoration: underline;' : 'color: #5B4739;') }); }
+        yearEv += cnt;
+        calYearMonths.push({ name: Mcap(mi), count: cnt ? cnt + (cnt === 1 ? ' cosa' : ' cosas') : '',
+          aria: Mcap(mi) + ' ' + Y + (cnt ? ', ' + cnt + ' cosas' : '') + '. Toca para verlo',
+          go: () => calSet({ calView: 'mes', calDate: dk(new Date(Y, mi, 1)), calForm: null }),
+          style: 'border: 0; border-radius: 16px; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; background: ' + MCOL[mi % MCOL.length] + '; '
+            + (isCur ? 'box-shadow: 0 0 0 2.5px #C0632A;' : 'box-shadow: 0 2px 6px rgba(51,36,27,0.06);'),
+          titleStyle: 'font-family: \'DM Serif Display\', Georgia, serif; font-size: 16px; line-height: 1.1; text-align: left; padding-left: 2px; color: ' + (isCur ? '#A34A30' : '#33241B'), cells: cells });
+      }
+    }
     const calVals = Object.assign(notifVals, {
       onCalendario: s.tab === 'calendario' && !s.sub,
-      calIsDay: CV === 'dia', calIsMonth: CV === 'mes',
+      calIsDay: CV === 'dia', calIsMonth: CV === 'mes', calIsYear: CV === 'ano',
+      calYearLabel: String(CD.getFullYear()), calYearAria: 'Ver todos los meses de ' + CD.getFullYear(),
+      calToYear: () => calSet({ calView: 'ano', calForm: null }),
+      calPrevYear: String(CD.getFullYear() - 1), calNextYear: String(CD.getFullYear() + 1),
+      calYearCount: yearEv ? yearEv + (yearEv === 1 ? ' cosa este año' : ' cosas este año') : 'Sin cosas todavía',
+      calYearMonths: calYearMonths,
       calBackLabel: Mcap(CD.getMonth()), calBackAria: 'Ver todo ' + MESES[CD.getMonth()],
       calToMonth: () => calSet({ calView: 'mes', calForm: null }),
       calMonthTitle: Mcap(CD.getMonth()) + (CD.getFullYear() !== NOW.getFullYear() ? ' ' + CD.getFullYear() : ''),
@@ -3886,8 +3936,8 @@ class Component extends DCLogic {
       calMonthCount: monthEv ? monthEv + (monthEv === 1 ? ' cosa este mes' : ' cosas este mes') : 'Sin cosas todavía',
       calDayTitle: DLONG[wdi(CD)] + ', ' + CD.getDate() + ' de ' + MESES[CD.getMonth()] + ' de ' + CD.getFullYear(),
       calStrip, calCells, calMonthHead: WD.map((w) => w[2]), calMonthCells,
-      calPrev: () => calSet({ calDate: dk(CV === 'mes' ? pm : addD(CD, -1)), calForm: null }),
-      calNext: () => calSet({ calDate: dk(CV === 'mes' ? nm : addD(CD, 1)), calForm: null }),
+      calPrev: () => calSet({ calDate: dk(CV === 'ano' ? new Date(CD.getFullYear() - 1, CD.getMonth(), 1) : CV === 'mes' ? pm : addD(CD, -1)), calForm: null }),
+      calNext: () => calSet({ calDate: dk(CV === 'ano' ? new Date(CD.getFullYear() + 1, CD.getMonth(), 1) : CV === 'mes' ? nm : addD(CD, 1)), calForm: null }),
       calToday: () => calSet({ calView: 'dia', calDate: null, calForm: null }),
       calNew: () => openForm(CV === 'dia' ? CDK : TODAY, Math.min(23, nowH + 1), 0),
       calFormOn: !!cf, calFormEdit: !!(cf && cf.id), calFormT: cf ? cf.t : '',
