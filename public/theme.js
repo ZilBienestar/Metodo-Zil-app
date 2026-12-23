@@ -13,9 +13,11 @@
   function masc(hex) { var u = hex.toUpperCase(); if (cache[u]) return cache[u];
     var a = hex2hsl(u), h = a[0], s = a[1], l = a[2], nh, ns;
     if (s < 0.06 || u === '#FFFFFF') { cache[u] = u === '#FFFFFF' ? u : hsl2hex(212, Math.min(s, 0.06), l); return cache[u]; }
-    if (h < 22 || h >= 330) { nh = 212; ns = s * 0.85; }          /* rojos, rosados -> azul */
-    else if (h < 44) { nh = 204; ns = s * 0.7; }                 /* naranjas, cafés -> acero / azul marino */
-    else if (h < 58) { nh = 38; ns = s * 0.55; }                  /* amarillos -> caqui suave */
+    var warm = h < 58 || h >= 330;
+    if (warm && l > 0.86) { nh = 210; ns = s * 0.35; }           /* fondos claros cálidos -> gris azulado claro */
+    else if (h < 22 || h >= 330) { nh = 212; ns = s * 0.85; }     /* rojos, rosados -> azul */
+    else if (h < 44) { nh = h - 2; ns = s * 0.85; }               /* cafés y terracotas: se quedan cálidos (acento café) */
+    else if (h < 58) { nh = 38; ns = s * 0.85; }                  /* amarillos -> mostaza */
     else if (h < 170) { nh = 176 + (h - 58) * 0.08; ns = Math.min(1, s * 1.05); } /* verdes -> verde azulado */
     else if (h < 270) { nh = h; ns = s * 0.85; }                  /* azules: se quedan */
     else { nh = 228; ns = s * 0.8; }                              /* lilas -> índigo */
