@@ -61,6 +61,7 @@ h1{font-family:'Fraunces',serif;text-align:center;margin:0 0 18px;font-size:14px
 .timeline h2{font-family:'Fraunces',serif;font-size:21px;margin:0 0 14px;text-align:center}
 .steps{display:flex;justify-content:space-between;position:relative;gap:2px}
 .steps::before{content:'';position:absolute;top:22px;left:7%;right:7%;border-top:2.5px dashed var(--line)}
+.qsep{flex:0 0 2px;align-self:flex-start;height:44px;margin:0 6px;background:#C9A88A;border-radius:2px;position:relative;z-index:1;box-shadow:0 0 0 5px #fff}.head .qsep{height:34px}
 .step{text-align:center;position:relative;flex:1 1 0;min-width:0}
 .dot{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:21px;background:#FBEFD3;border:3px solid var(--mustard);position:relative}
 .step.off .dot{background:var(--bg);border:3px dashed var(--line)}
@@ -150,7 +151,6 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
     </div>
     </div>
     <div style="height:14px"></div>
-    <div class="qs" data-q="0,1"></div>
     <div class="stem"></div>
     <div class="cols">
     <!-- SALUD -->
@@ -211,7 +211,6 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
     </div>
     </div>
     <div style="height:14px"></div>
-    <div class="qs" data-q="2,3"></div>
     <div class="stem"></div>
     <div class="cols">
     <!-- RELACIONES -->
@@ -344,7 +343,7 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
   document.getElementById('qwin-x').onclick=function(){ qwin.classList.remove('on'); };
   function camino(){ var by={}; ['salud','prof','rel','crec'].forEach(function(a){ (data[a]||[]).forEach(function(it){ if(!it.d||it.d.slice(0,4)!=='2027') return; var m=+it.d.slice(5,7)-1; (by[m]=by[m]||[]).push(it); }); });
     document.querySelectorAll('.timeline .steps').forEach(function(st,h){ var html=''; for(var m=h*6;m<h*6+6;m++){ var L=(by[m]||[]).sort(function(x,y){ return x.d<y.d?-1:1; });
-      html+='<button type="button" data-m="'+m+'" aria-label="Ver lo de '+MESL[m]+'" class="step'+(L.length||(data.mesE||{})[m]?'':' off')+'"><div class="dot">'+((data.mesE||{})[m]?esc(data.mesE[m]):(L.length?esc(L[0].e||'⭐'):''))+(L.length>1?'<i class="n">'+L.length+'</i>':'')+'</div><b>'+MES[m]+'</b><span>'+esc(L.map(function(x){return x.t;}).join(', '))+'</span></button>'; }
+      html+='<button type="button" data-m="'+m+'" aria-label="Ver lo de '+MESL[m]+'" class="step'+(L.length||(data.mesE||{})[m]?'':' off')+'"><div class="dot">'+((data.mesE||{})[m]?esc(data.mesE[m]):(L.length?esc(L[0].e||'⭐'):''))+(L.length>1?'<i class="n">'+L.length+'</i>':'')+'</div><b>'+MES[m]+'</b><span>'+esc(L.map(function(x){return x.t;}).join(', '))+'</span></button>'+(m%3===2&&m%6!==5?'<i class="qsep" aria-hidden="true"></i>':''); }
       st.innerHTML=html; }); MBY=by; }
   var MBY={}, NAMEA={salud:'🌿 Salud',prof:'💼 Profesional',rel:'💛 Relaciones',crec:'🌻 Crecimiento personal'};
   var mes=document.getElementById('mes');
