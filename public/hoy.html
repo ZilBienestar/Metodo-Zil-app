@@ -102,6 +102,11 @@ body.pop .qsum{display:block}
 .chip.no{border-color:#E0A08C}.chip.no.on{background:#F6D5C9;color:#8E3B22}
 .minp{flex:1;min-width:0;border:1.6px solid #E2D2BC;border-radius:12px;padding:9px 11px;font:inherit;font-size:15px;background:#fff}
 .mnew{display:flex;gap:8px;padding-top:10px}.madd{flex:0 0 auto;border:0;border-radius:999px;background:#F1D48E;color:#33241B;font:700 13.5px 'Outfit',sans-serif;padding:0 14px;min-height:42px;cursor:pointer}
+.mrow2{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:10px;padding:6px 2px}
+.mname{border:0;background:transparent;text-align:left;font:800 15px 'Outfit',sans-serif;color:#120A05;padding:6px 0;cursor:pointer;line-height:1.25}
+.mcell{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font:800 18px 'Outfit',sans-serif;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #9C4A2F}
+.medit{display:flex;gap:6px;align-items:center;padding:4px 0}.mi.ok{background:#E4EAD3;color:#4F5430;font-weight:800}.mi.del{background:#F6D5C9}
+.mhint{font:600 12px 'Outfit',sans-serif;color:#6E5A4B;text-align:right;padding:2px 2px 4px}
 </style>
 </head>
 <body>
@@ -191,19 +196,20 @@ body.pop .qsum{display:block}
   var POPM=/pop=metas/.test(location.search);
   var GS=(MR&&MR.s)||(window.parent.__zilMRdef&&window.parent.__zilMRdef.s)||[];
   function drawGoals(L,lk2,head,ph){
+    if(POPM&&!head){ var ht=document.createElement('div'); ht.className='mhint'; ht.textContent='Toca el cuadrito: ✓ completado · – a medias · ✕ no completado'; gb.appendChild(ht); }
     if(POPM&&head){ var hd=document.createElement('div'); hd.className='mhead'; hd.textContent=head; gb.appendChild(hd); }
     L.forEach(function(g){ var key=WK+':'+g.id+'-'+TI, v=tbl[key]||0, row=document.createElement('div'); row.className='mrow';
       if(!POPM){ var b=document.createElement('button'); b.type='button'; b.className='ck'+(v===1?' on':v===3?' no':''); b.innerHTML='<i>'+['','✓','½','✕'][v]+'</i><span></span>'+(v===1?'<small>🔒 Completado</small>':''); b.querySelector('span').textContent=g.t; b.disabled=v===1; gb.appendChild(b); return; }
-      row.innerHTML='<div class="mtop"><span class="mt"></span><button type="button" class="mi" aria-label="Editar meta">✏️</button><button type="button" class="mi" aria-label="Borrar meta">🗑️</button></div><div class="mst"></div>';
-      row.querySelector('.mt').textContent=g.t;
-      var st=row.querySelector('.mst');
-      if(v===1){ st.innerHTML='<span class="chip ok on">🔒 Completada</span>'; }
-      else { st.innerHTML='<button type="button" class="chip ok">✓ Completada</button><button type="button" class="chip no'+(v===3?' on':'')+'">✕ No completada</button>';
-        var cs=st.querySelectorAll('button'); cs[0].onclick=function(){ tbl[key]=1; tblDirty=true; flush(); }; cs[1].onclick=function(){ if(tbl[key]===3) delete tbl[key]; else tbl[key]=3; tblDirty=true; flush(); }; }
-      var bs=row.querySelectorAll('.mi');
-      bs[0].onclick=function(){ var t=row.querySelector('.mt'); var inp=document.createElement('input'); inp.className='minp'; inp.value=g.t; t.replaceWith(inp); inp.focus();
-        bs[0].textContent='💾'; bs[0].setAttribute('aria-label','Guardar meta'); bs[0].onclick=function(){ var nt=inp.value.trim(); if(!nt) return; mrSave(lk2, L.map(function(x){ return x.id===g.id?{id:x.id,t:nt}:x; })); }; };
-      bs[1].onclick=function(){ if(!confirm('¿Borrar esta meta?')) return; mrSave(lk2, L.filter(function(x){ return x.id!==g.id; })); };
+      var STC=[null,['#6B7043','#FFFFFF','✓','Completado'],['#C9973B','#33241B','–','A medias'],['#B5543A','#FFFFFF','✕','No completado']];
+      row.className='mrow2';
+      row.innerHTML='<button type="button" class="mname"></button><button type="button" class="mcell"></button>';
+      var nb=row.querySelector('.mname'), cb2=row.querySelector('.mcell'); nb.textContent=g.t; nb.setAttribute('aria-label','Cambiar meta: '+g.t);
+      function drC(){ var v2=tbl[key]||0, c=STC[v2]; cb2.style.background=c?c[0]:'#FBF7F1'; cb2.style.color=c?c[1]:'#8A7563'; cb2.style.border=c?'0':'2px solid #E9DECF'; cb2.textContent=c?c[2]:''; cb2.setAttribute('aria-label',g.t+' hoy: '+(c?c[3]:'sin marcar')+'. Toca para cambiar'); }
+      drC(); cb2.onclick=function(){ var nx2=((tbl[key]||0)+1)%4; if(nx2) tbl[key]=nx2; else delete tbl[key]; tblDirty=true; drC(); save(); };
+      nb.onclick=function(){ var ed=document.createElement('div'); ed.className='medit'; ed.innerHTML='<input class="minp"><button type="button" class="mi ok" aria-label="Listo">✓</button><button type="button" class="mi del" aria-label="Borrar meta">🗑️</button>';
+        var inp=ed.querySelector('input'); inp.value=g.t; inp.setAttribute('aria-label','Cambiar meta: '+g.t); row.replaceWith(ed); inp.focus();
+        ed.querySelector('.ok').onclick=function(){ var nt=inp.value.trim(); if(!nt||nt===g.t){ ed.replaceWith(row); return; } mrSave(lk2, L.map(function(x){ return x.id===g.id?{id:x.id,t:nt}:x; })); };
+        ed.querySelector('.del').onclick=function(){ if(!confirm('¿Borrar esta meta?')) return; mrSave(lk2, L.filter(function(x){ return x.id!==g.id; })); }; };
       gb.appendChild(row); });
     if(POPM){ var nr=document.createElement('div'); nr.className='mnew'; nr.innerHTML='<input class="minp" aria-label="'+ph+'"><button type="button" class="madd">＋ Agregar</button>'; nr.querySelector('input').placeholder=ph; gb.appendChild(nr);
       nr.querySelector('.madd').onclick=function(){ var t=nr.querySelector('input').value.trim(); if(!t){ nr.querySelector('input').focus(); return; } mrSave(lk2, L.concat([{id:lk2+Date.now().toString(36), t:t}])); }; } }
