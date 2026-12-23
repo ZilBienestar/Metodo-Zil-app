@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy</title>
+<script src="/i18n-en.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2A20;--line:#4A3226;--brown:#7A5236;--box:#EBCFC1;--spark:#C4826C}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:transparent;display:flex;justify-content:center;font-family:'EB Garamond',Georgia,serif;color:var(--ink)}
+.phone{width:100%;max-width:420px;height:100dvh;padding:2px 2px 4px;position:relative;display:flex;flex-direction:column;
+  background:radial-gradient(120% 60% at 10% 10%,#F7F0E6 0,transparent 60%),radial-gradient(90% 50% at 90% 45%,#F2D9CC 0,transparent 70%),radial-gradient(120% 60% at 20% 95%,#E9C3B2 0,transparent 70%),#F5E6DC}
+.tag{position:absolute;top:4px;left:12px;background:#4A3226;color:#fff;font:600 10px 'Outfit',sans-serif;border-radius:999px;padding:3px 8px;z-index:2}
+.frame{flex:1;min-height:0;border:1.8px solid var(--line);border-radius:28px;padding:12px 9px 10px;position:relative;display:flex;flex-direction:column}
+.sp{position:absolute;color:var(--spark);font-size:20px;line-height:1}
+h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,26px);letter-spacing:.04em;line-height:1.1}
+.date{font-size:11px;letter-spacing:.05em;margin:4px 0 8px 6px;display:flex;align-items:center;justify-content:space-between}
+.m27{border:1.5px solid var(--line);background:#E3E7D1;color:#4F5430;border-radius:999px;font:600 11px 'Outfit',sans-serif;padding:3px 10px;cursor:pointer;margin-right:4px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.lab{border:1.5px solid var(--line);border-radius:999px;text-align:center;font-size:11px;letter-spacing:.05em;padding:3px 4px;line-height:1.15;background:rgba(255,255,255,.25)}
+.box{background:var(--box);border:1.3px solid rgba(74,50,38,.35);border-radius:10px;padding:4px 7px}
+.ck{display:flex;gap:6px;align-items:center;width:100%;border:0;background:transparent;padding:0;font:inherit;font-size:12px;color:var(--ink);text-align:left;cursor:pointer;min-height:19px}
+.ck i{flex:0 0 auto;width:12px;height:12px;border:1.4px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8px;color:#fff}
+.ck.on i{background:var(--brown);border-color:var(--brown)}.ck.on span{text-decoration:line-through;opacity:.6}
+.grow{flex:1;min-height:56px;display:flex}
+.lined{display:block;width:100%;height:100%;border:0;resize:none;outline:none;background:transparent repeating-linear-gradient(transparent 0 20px,rgba(74,50,38,.45) 20px 21px);line-height:21px;font:inherit;font-size:13px;color:var(--ink);padding:0 2px}
+.moods{display:flex;justify-content:space-between;padding:0 2px}
+.moods{gap:3px}.moods button{flex:1;height:30px;border-radius:9px;border:0;background:#5C4033;color:#F4E7D6;padding:0;cursor:pointer;display:grid;place-items:center}
+.moods button svg{width:20px;height:20px}.moods button.on{background:#F3C46B;color:#33241B}
+.drops{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 2px;justify-items:center}
+.drop{width:26px;height:26px;border-radius:50%;border:1.4px solid var(--brown);background:rgba(255,255,255,.5);padding:0;cursor:pointer;display:grid;place-items:center}
+.drop svg{width:12px;height:12px}.drop.on{background:var(--brown)}
+.sleep{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.sl{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:transparent;padding:0;font:inherit;font-size:10.5px;color:var(--ink);cursor:pointer}
+.sl i{width:15px;height:15px;border:1.4px solid var(--line);border-radius:4px;background:rgba(255,255,255,.55)}
+.sl.on i{background:var(--brown)}
+.ex{display:flex;gap:8px;align-items:center;border:0;background:transparent;padding:0 2px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;width:100%;min-height:24px}
+.ex i{flex:0 0 auto;width:17px;height:17px;border:1.4px solid var(--line);border-radius:5px;background:var(--box);display:grid;place-items:center;font-style:normal;color:#fff;font-size:10px}
+.ex.on i{background:var(--brown)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:calc(100% - 24px);max-width:396px;height:74px;border-radius:30px;background:#4A3226;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 8px;z-index:5;font-family:'Outfit',sans-serif}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#F1E4D2;font-size:11px;font-weight:600;border-radius:20px;padding:8px 0}
+.nav div.on{background:#F3C46B;color:#4A3226}.nav svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div class="phone">
+    <div class="frame">
+    <span class="sp" style="top:6px;right:12px">✦</span>
+    <h1>SELF CARE PLANNER</h1>
+    <div class="date"><span>FECHA : <span id="fecha"></span></span><button type="button" id="m27" class="m27">🌳 Mi 2027 ›</button></div>
+    <div class="grid">
+      <div class="col">
+        <div class="lab">MI AUTOCUIDADO</div>
+        <div class="box" id="checks"></div>
+        <div class="lab">HORAS DE SUEÑO</div>
+        <div class="sleep" id="sleep"></div>
+        <div class="lab">MI EJERCICIO</div>
+        <div id="exs"></div>
+        <span class="sp" style="position:relative;font-size:16px;margin:-2px 0 0 4px">✦</span>
+      </div>
+      <div class="col">
+        <div class="lab">AFIRMACIÓN DE HOY</div>
+        <div class="box grow"><textarea class="lined" aria-label="Afirmación de hoy" placeholder="Yo soy…"></textarea></div>
+        <div class="lab">CÓMO ME SIENTO</div>
+        <div class="moods" id="moods"></div>
+        <div class="lab">AGUA</div>
+        <div class="drops" id="drops"></div>
+        <div class="lab">COSAS LINDAS DE HOY</div>
+        <div class="box grow"><textarea class="lined" aria-label="Cosas lindas de hoy" placeholder="1.&#10;2.&#10;3."></textarea></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  var KEY='hoyPlan';
+  function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
+  var n=new Date(), TK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  document.getElementById('fecha').textContent=String(n.getDate()).padStart(2,'0')+' / '+String(n.getMonth()+1).padStart(2,'0')+' / '+n.getFullYear();
+  var h=host(), all={}; try{ all=Object.assign({}, h?h.state[KEY]:JSON.parse(localStorage.getItem('zil-hoyPlan')||'{}')); }catch(e){}
+  var d=Object.assign({ck:[],sl:0,ex:[],af:'',w:0,co:''}, all[TK]||{});
+  var mood=h&&h.state.moodLog?h.state.moodLog[TK]:d.mood;
+  var timer=null, moodDirty=false;
+  function flush(){ clearTimeout(timer); timer=null; all=Object.assign({},all); all[TK]=d; var hh=host(); var p={}; p[KEY]=all;
+    if(moodDirty&&hh){ var M=Object.assign({}, hh.state.moodLog||{}); if(mood===undefined||mood===null) delete M[TK]; else M[TK]=mood; p.moodLog=M; moodDirty=false; }
+    if(hh) hh.setState(p); try{ localStorage.setItem('zil-hoyPlan', JSON.stringify(all)); }catch(e){} }
+  function save(){ clearTimeout(timer); timer=setTimeout(flush,1500); }
+  document.addEventListener('visibilitychange',function(){ if(timer) flush(); }); window.addEventListener('pagehide',function(){ if(timer) flush(); });
+  document.getElementById('m27').onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'inicio', sub:'orden'}); };
+  var C=['Tender mi cama','Estiramientos','Desayunar','Salir a caminar','Mis vitaminas','Ordenar la casa','Bañarme','Skincare','Lavar la ropa','Leer un libro'];
+  function tog(L,i){ var k=L.indexOf(i); if(k<0) L.push(i); else L.splice(k,1); }
+  var cb=document.getElementById('checks');
+  C.forEach(function(t,i){ var b=document.createElement('button'); b.type='button'; b.className='ck'; b.innerHTML='<i></i><span>'+t+'</span>';
+    function dr(){ var on=d.ck.indexOf(i)>=0; b.classList.toggle('on',on); b.querySelector('i').textContent=on?'✓':''; }
+    b.onclick=function(){ tog(d.ck,i); dr(); save(); }; dr(); cb.appendChild(b); });
+  var sb=document.getElementById('sleep'); function drS(){ sb.querySelectorAll('.sl').forEach(function(x,i){ x.classList.toggle('on',i<d.sl); }); }
+  for(var hr=1;hr<=8;hr++){ (function(hr){ var b=document.createElement('button'); b.type='button'; b.className='sl'; b.innerHTML='<i></i>'+hr; b.setAttribute('aria-label',hr+' horas de sueño');
+    b.onclick=function(){ d.sl=(d.sl===hr)?hr-1:hr; drS(); save(); }; sb.appendChild(b); })(hr); } drS();
+  var eb=document.getElementById('exs'); ['Cardio','Fuerza','Estiramiento'].forEach(function(t,i){ var b=document.createElement('button'); b.type='button'; b.className='ex'; b.innerHTML='<i></i>'+t;
+    function dr(){ var on=d.ex.indexOf(i)>=0; b.classList.toggle('on',on); b.querySelector('i').textContent=on?'✓':''; }
+    b.onclick=function(){ tog(d.ex,i); dr(); save(); }; dr(); eb.appendChild(b); });
+  var MO=[['Muy mal','M8 16.5c1.5-2 6.5-2 8 0'],['Mal','M8.5 16c1.5-1 5.5-1 7 0'],['Regular','M8.5 15.5h7'],['Bien','M8.5 14.5c1.5 1 5.5 1 7 0'],['Muy bien','M8 14c1.5 2.5 6.5 2.5 8 0']];
+  var mb=document.getElementById('moods'); function drM(){ mb.querySelectorAll('button').forEach(function(x,i){ x.classList.toggle('on',mood===i); }); }
+  MO.forEach(function(m,i){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',m[0]);
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><path d="M9 9.5h.01M15 9.5h.01"></path><path d="'+m[1]+'"></path></svg>';
+    b.onclick=function(){ mood=(mood===i)?null:i; d.mood=mood; moodDirty=true; drM(); save(); }; mb.appendChild(b); }); drM();
+  var db=document.getElementById('drops'); for(var i=0;i<8;i++){ (function(i){ var b=document.createElement('button'); b.type='button'; b.className='drop'; b.setAttribute('aria-label','Vaso de agua '+(i+1)); b.onclick=function(){ d.w=(d.w===i+1)?i:i+1; drW(); save(); }; db.appendChild(b); })(i); }
+  function drW(){ db.querySelectorAll('.drop').forEach(function(b,i){ var on=i<d.w; b.classList.toggle('on',on); b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="'+(on?'#fff':'#7A5236')+'"/></svg>'; }); } drW();
+  var ta=document.querySelectorAll('textarea'); ta[0].value=d.af||''; ta[1].value=d.co||'';
+  ta[0].addEventListener('change',function(){ d.af=ta[0].value; flush(); }); ta[1].addEventListener('change',function(){ d.co=ta[1].value; flush(); });
+  ta.forEach(function(t){ t.addEventListener('input',function(){ if(timer){ clearTimeout(timer); timer=null; } }); });
+  try { if(h&&h.state.lang==='en'&&window.zilLang) window.zilLang('en'); } catch(e){}
+})();
+</script>
+</body>
+</html>
