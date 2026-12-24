@@ -564,6 +564,43 @@ textarea,input{font-family:inherit}
             </div>
             </div>
           </sc-if>
+          <sc-if value="{{ finAvOn }}" hint-placeholder-val="{{ false }}">
+            <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
+              <button type="button" onClick="{{ finAvClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
+              <div role="dialog" aria-modal="true" aria-label="{{ finAvName }}" style="position: relative; max-height: 80vh; overflow-y: auto; background: rgba(251,246,238,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+                <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0"></span>
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span aria-hidden="true" style="font-size: 24px">{{ finAvE }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; color: #24170F; overflow-wrap: anywhere">{{ finAvName }}</span>
+                  <button type="button" onClick="{{ finAvClose }}" aria-label="Cerrar" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #EFE4D4; color: #5B4739; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0">✕</button>
+                </div>
+                <div style="{{ finAvBg }}">
+                  <span style="font-size: 13px; font-weight: 700; color: #5B4739">{{ finAvBalL }}</span>
+                  <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.1; color: #24170F">{{ finAvBal }}</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 4px">
+                  <button type="button" onClick="{{ finAvPrev }}" aria-label="Mes anterior" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F4EBDD; color: #5B4739; font-size: 18px; font-weight: 800">‹</button>
+                  <span style="font-size: 16px; font-weight: 800; color: #24170F">{{ finAvMes }}</span>
+                  <button type="button" onClick="{{ finAvNext }}" aria-label="Mes siguiente" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F4EBDD; color: #5B4739; font-size: 18px; font-weight: 800">›</button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                  <div style="border-radius: 18px; background: #EEF2E0; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #4F6B2A">{{ finAvInL }}</span><span style="font-size: 20px; font-weight: 800; color: #4F6B2A">{{ finAvIn }}</span></div>
+                  <div style="border-radius: 18px; background: #FDF0EC; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #A34A30">{{ finAvOutL }}</span><span style="font-size: 20px; font-weight: 800; color: #A34A30">{{ finAvOut }}</span></div>
+                </div>
+                <div style="border-radius: 20px; background: #FFFFFF; padding: 6px 14px; display: flex; flex-direction: column">
+                  <sc-if value="{{ finAvEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; padding: 10px 0">No hay movimientos en esta cuenta este mes.</span></sc-if>
+                  <sc-for list="{{ finAvRows }}" as="r" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE4D4">
+                      <span aria-hidden="true" style="{{ r.eStyle }}">{{ r.e }}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.cat }}</span><span style="font-size: 15px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ r.desc }}</span></span>
+                      <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.fecha }}</span><span style="{{ r.amtStyle }}">{{ r.amt }}</span></span>
+                    </div>
+                  </sc-for>
+                </div>
+                <button type="button" onClick="{{ finAvEdit }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">✏️ Editar cuenta</button>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ finCanTr }}" hint-placeholder-val="{{ false }}">
             <button type="button" onClick="{{ finTrToggle }}" aria-expanded="{{ finTrOpenA }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #F7F0E6; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">⇄ Transferir entre mis cuentas</button>
           </sc-if>
@@ -2346,7 +2383,41 @@ class Component extends DCLogic {
     const acctBg = (a) => { const k = a.tipoC ? (s.finTipos || []).findIndex((x) => x.id === a.tipoC) : -1;
       if (k >= 0) return k < TIPO_COL.length ? TIPO_COL[k] : 'hsl(' + ((k * 47) % 360) + ', 45%, 88%)';
       return a.tipo === 'credito' ? '#E8D8CA' : a.tipo === 'ahorro' ? '#F6E7C4' : '#E3E7D1'; };
+    // ---------- resumen de una cuenta: lo que entró y salió ----------
+    const AV = s.finAv || null; const avA = AV && ACCTS.find((a) => a.id === AV.id);
+    const avD = new Date(NOW.getFullYear(), NOW.getMonth() + (AV ? AV.off : 0), 1);
+    const avMK = avD.getFullYear() + '-' + String(avD.getMonth() + 1).padStart(2, '0');
+    const avRows = (() => { if (!avA) return []; const cr = avA.tipo === 'credito'; const out = [];
+      FIN.forEach((f) => { if ((f.fecha || '').slice(0, 7) !== avMK) return; let d = null; let note = '';
+        if (f.tipo === 't') { if (f.from === avA.id) { d = -f.monto; note = 'Transferencia a ' + (acctName(f.to) || 'otra cuenta'); } else if (f.to === avA.id) { d = f.monto; note = 'Transferencia desde ' + (acctName(f.from) || 'otra cuenta'); } else return; }
+        else if (cr && f.tipo === 'd' && movOf(f) === 'pague' && newPay(f) && (cardOfPay(f) || {}).id === avA.id && f.acct !== avA.id) { d = f.monto; note = 'Pago a la tarjeta'; }
+        else if (f.acct === avA.id) { d = f.tipo === 'i' ? f.monto : takesIncome(f) ? -f.monto : 0; }
+        else return;
+        out.push({ f: f, d: d, note: note }); });
+      return out.sort((a, b) => (b.f.fecha || '').localeCompare(a.f.fecha || '') || (b.f.id > a.f.id ? 1 : -1)); })();
+    const avIn = avRows.reduce((t, r) => t + (r.d > 0 ? r.d : 0), 0), avOut = avRows.reduce((t, r) => t + (r.d < 0 ? -r.d : 0), 0);
+    const finAvVals = {
+      finAvOn: !!avA,
+      finAvClose: () => set({ finAv: null }),
+      finAvE: avA ? acctEm(avA) : '', finAvName: avA ? avA.name : '',
+      finAvBal: !avA ? '' : avA.tipo === 'credito' ? (acctBal[avA.id] > 0 ? 'Debes ' + money(acctBal[avA.id]) : acctBal[avA.id] < 0 ? 'A favor ' + money(-acctBal[avA.id]) : '$0') : (acctBal[avA.id] < 0 ? '−' : '') + money(Math.abs(acctBal[avA.id] || 0)),
+      finAvBalL: avA && avA.tipo === 'credito' ? 'Lo que debes hoy' : 'Lo que tienes hoy',
+      finAvBg: 'border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; background: ' + (avA ? acctBg(avA) : '#E3E7D1'),
+      finAvMes: MESES[avD.getMonth()].charAt(0).toUpperCase() + MESES[avD.getMonth()].slice(1) + ' ' + avD.getFullYear(),
+      finAvPrev: () => set({ finAv: Object.assign({}, me.state.finAv, { off: (me.state.finAv.off || 0) - 1 }) }),
+      finAvNext: () => set({ finAv: Object.assign({}, me.state.finAv, { off: (me.state.finAv.off || 0) + 1 }) }),
+      finAvInL: avA && avA.tipo === 'credito' ? 'Pagaste' : 'Entró', finAvOutL: avA && avA.tipo === 'credito' ? 'Cargaste' : 'Salió',
+      finAvIn: '+' + money(avIn), finAvOut: '−' + money(avOut),
+      finAvEmpty: avRows.length === 0,
+      finAvRows: avRows.map((r) => { const f = r.f; const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const mv = movOf(f);
+        return { e: f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
+          eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (r.d > 0 ? '#DDE5C4' : r.d < 0 ? '#F6D3C8' : '#EFE4D4'),
+          cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]),
+          amt: (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + money(f.monto), amtStyle: 'font-size: 15px; font-weight: 800; color: ' + (r.d > 0 ? '#4F6B2A' : r.d < 0 ? '#A34A30' : '#6E5A4B') }; }),
+      finAvEdit: () => { const a = avA; if (!a) return; set({ finAv: null, finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }); },
+    };
     const finVals = {
+      ...finAvVals,
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
       finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
@@ -2354,8 +2425,9 @@ class Component extends DCLogic {
       finAccts: ACCTS.map((a) => { const b = acctBal[a.id]; const cr = a.tipo === 'credito';
         return { id: a.id, e: acctEm(a), name: a.name, tipoL: (a.tipoC && (s.finTipos || []).find((x) => x.id === a.tipoC) || {}).n || ATIP[a.tipo][1], v: cr ? (b > 0 ? 'Debes ' + money(b) : b < 0 ? 'A favor ' + money(-b) : '$0') : (b < 0 ? '−' : '') + money(Math.abs(b)),
           vStyle: 'font-size: 18px; font-weight: 800; color: ' + (cr ? '#6B4A33' : b < 0 ? '#A34A30' : '#24170F'),
-          aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para editar',
-          go: () => set({ finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
+          aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para ver sus movimientos',
+          // Antes: tocar la cuenta abría directo "Editar cuenta". Ahora abre su resumen (lo que entró y salió), y desde ahí se edita.
+          go: () => set({ finAv: { id: a.id, off: s.finOff || 0 }, finAcctEdit: null, finAeErr: false }),
           style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + acctBg(a) + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
