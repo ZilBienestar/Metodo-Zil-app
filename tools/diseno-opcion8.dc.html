@@ -510,11 +510,14 @@ textarea,input{font-family:inherit}
           <sc-if value="{{ finNoAccts }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; line-height: 1.45">Agrega tus cuentas de banco, de ahorros y tus tarjetas de crédito con lo que tienen hoy. Así ves cuánto tienes y dónde.</span></sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
             <sc-for list="{{ finAccts }}" as="a" hint-placeholder-count="4">
-              <button type="button" onClick="{{ a.go }}" aria-label="{{ a.aria }}" data-reorder-id="{{ a.id }}" data-reorder-key="finAccts" style="{{ a.style }}">
-                <span style="display: flex; align-items: center; gap: 6px; width: 100%"><span aria-hidden="true" style="font-size: 18px">{{ a.e }}</span><span style="font-size: 14px; font-weight: 800; color: #24170F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ a.name }}</span></span>
+              <div data-reorder-id="{{ a.id }}" data-reorder-key="finAccts" style="position: relative; display: flex; min-width: 0">
+              <button type="button" onClick="{{ a.go }}" aria-label="{{ a.aria }}" style="{{ a.style }}">
+                <span style="display: flex; align-items: center; gap: 6px; width: 100%; padding-right: 30px; box-sizing: border-box"><span aria-hidden="true" style="font-size: 18px">{{ a.e }}</span><span style="font-size: 14px; font-weight: 800; color: #24170F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ a.name }}</span></span>
                 <span style="{{ a.vStyle }}">{{ a.v }}</span>
                 <span style="font-size: 11px; font-weight: 700; color: #6E5A4B">{{ a.tipoL }}</span>
               </button>
+              <button type="button" onClick="{{ a.edit }}" aria-label="{{ a.editAria }}" style="position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B4739" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"></path></svg></button>
+              </div>
             </sc-for>
           </div>
           <sc-if value="{{ finCanSort }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #6E5A4B; line-height: 1.4; margin-top: -4px">Para cambiar el orden, mantén presionada una cuenta y muévela a otro lugar.</span></sc-if>
@@ -583,12 +586,11 @@ textarea,input{font-family:inherit}
                   <span style="font-size: 16px; font-weight: 800; color: #24170F">{{ finAvMes }}</span>
                   <button type="button" onClick="{{ finAvNext }}" aria-label="Mes siguiente" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F4EBDD; color: #5B4739; font-size: 18px; font-weight: 800">›</button>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
-                  <div style="border-radius: 18px; background: #EEF2E0; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #4F6B2A">{{ finAvInL }}</span><span style="font-size: 20px; font-weight: 800; color: #4F6B2A">{{ finAvIn }}</span></div>
-                  <div style="border-radius: 18px; background: #FDF0EC; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #A34A30">{{ finAvOutL }}</span><span style="font-size: 20px; font-weight: 800; color: #A34A30">{{ finAvOut }}</span></div>
+                <div role="group" aria-label="Qué ver" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                  <sc-for list="{{ finAvVer }}" as="v" hint-placeholder-count="3"><button type="button" onClick="{{ v.go }}" aria-pressed="{{ v.on }}" style="{{ v.style }}"><span style="{{ v.lStyle }}">{{ v.l }}</span><span style="{{ v.nStyle }}">{{ v.n }}</span></button></sc-for>
                 </div>
                 <div style="border-radius: 20px; background: #FFFFFF; padding: 6px 14px; display: flex; flex-direction: column">
-                  <sc-if value="{{ finAvEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; padding: 10px 0">No hay movimientos en esta cuenta este mes.</span></sc-if>
+                  <sc-if value="{{ finAvEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; padding: 10px 0">{{ finAvEmptyT }}</span></sc-if>
                   <sc-for list="{{ finAvRows }}" as="r" hint-placeholder-count="3">
                     <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE4D4">
                       <span aria-hidden="true" style="{{ r.eStyle }}">{{ r.e }}</span>
@@ -2396,6 +2398,7 @@ class Component extends DCLogic {
         out.push({ f: f, d: d, note: note }); });
       return out.sort((a, b) => (b.f.fecha || '').localeCompare(a.f.fecha || '') || (b.f.id > a.f.id ? 1 : -1)); })();
     const avIn = avRows.reduce((t, r) => t + (r.d > 0 ? r.d : 0), 0), avOut = avRows.reduce((t, r) => t + (r.d < 0 ? -r.d : 0), 0);
+    const avShow = !(AV && AV.ver) ? avRows : avRows.filter((r) => AV.ver === 'in' ? r.d > 0 : r.d < 0);
     const finAvVals = {
       finAvOn: !!avA,
       finAvClose: () => set({ finAv: null }),
@@ -2408,8 +2411,13 @@ class Component extends DCLogic {
       finAvNext: () => set({ finAv: Object.assign({}, me.state.finAv, { off: (me.state.finAv.off || 0) + 1 }) }),
       finAvInL: avA && avA.tipo === 'credito' ? 'Pagaste' : 'Entró', finAvOutL: avA && avA.tipo === 'credito' ? 'Cargaste' : 'Salió',
       finAvIn: '+' + money(avIn), finAvOut: '−' + money(avOut),
-      finAvEmpty: avRows.length === 0,
-      finAvRows: avRows.map((r) => { const f = r.f; const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const mv = movOf(f);
+      finAvVer: (() => { const cur = (AV && AV.ver) || ''; const net = avIn - avOut;
+        return [['', 'Todo', (net < 0 ? '−' : '+') + money(Math.abs(net)), '#F4EBDD', '#4A3226'], ['in', avA && avA.tipo === 'credito' ? 'Pagaste' : 'Entró', '+' + money(avIn), '#EEF2E0', '#4F6B2A'], ['out', avA && avA.tipo === 'credito' ? 'Cargaste' : 'Salió', '−' + money(avOut), '#FDF0EC', '#A34A30']].map(([k, l, n, bg, col]) => ({ l: l, n: n, on: cur === k ? 'true' : 'false',
+          go: () => set({ finAv: Object.assign({}, me.state.finAv, { ver: k }) }),
+          style: 'border-radius: 18px; background: ' + bg + '; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-family: inherit; min-width: 0; border: 3px solid ' + (cur === k ? col : 'transparent'),
+          lStyle: 'font-size: 13px; font-weight: 800; color: ' + col, nStyle: 'font-size: 17px; font-weight: 800; color: ' + col + '; overflow-wrap: anywhere' })); })(),
+      finAvEmpty: avShow.length === 0, finAvEmptyT: !(AV && AV.ver) ? 'No hay movimientos en esta cuenta este mes.' : AV.ver === 'in' ? 'No entró nada en esta cuenta este mes.' : 'No salió nada de esta cuenta este mes.',
+      finAvRows: avShow.map((r) => { const f = r.f; const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const mv = movOf(f);
         return { e: f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
           eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (r.d > 0 ? '#DDE5C4' : r.d < 0 ? '#F6D3C8' : '#EFE4D4'),
           cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]),
@@ -2428,7 +2436,9 @@ class Component extends DCLogic {
           aria: a.name + ': ' + (cr ? 'debes ' : 'tienes ') + money(Math.abs(b)) + '. Toca para ver sus movimientos',
           // Antes: tocar la cuenta abría directo "Editar cuenta". Ahora abre su resumen (lo que entró y salió), y desde ahí se edita.
           go: () => set({ finAv: { id: a.id, off: s.finOff || 0 }, finAcctEdit: null, finAeErr: false }),
-          style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + acctBg(a) + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
+          editAria: 'Editar ' + a.name,
+          edit: () => set({ finAv: null, finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }),
+          style: '-webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; width: 100%; border: 0; border-radius: 16px; padding: 10px 12px; min-height: 84px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px; text-align: left; font-family: inherit; min-width: 0; background: ' + acctBg(a) + (AE && AE.id === a.id ? '; outline: 3px solid #C9973B' : '') }; }),
       finAcctNew: () => set({ finAcctEdit: { id: null, name: '', tipo: 'banco', emoji: '', inicial: '' }, finAeErr: false, finTr: null }),
       finAcctEditing: !!AE, finAeTitle: AE && AE.id ? 'Editar cuenta' : 'Nueva cuenta',
       finAeName: AE ? AE.name : '', finAeNameIn: (e) => set({ finAcctEdit: Object.assign({}, me.state.finAcctEdit, { name: e.target.value }) }),
