@@ -97,6 +97,14 @@ Deno.serve(async (req) => {
       if (soon.length) parts.push('Vence pronto: ' + soon.join(', '));
       if (parts.length) due.push({ key: row.user_id + '|inv|' + hoyK, title: '🛒 Mi inventario', body: parts.join('. ') + '.' });
     }
+    // Metas de la semana: solo el domingo a las 6 p. m. y el lunes a las 9 a. m. (de su reloj). Si ya puso las metas de esa semana, no suena.
+    // Si no las pone esos dos días, ya no hay más recordatorios esa semana.
+    const dw = t0.getUTCDay();
+    const metH = dw === 0 ? 18 * 60 : dw === 1 ? 9 * 60 : -1;
+    if (metH >= 0 && D.metasAviso !== false && minDia >= metH && minDia < metH + 5) {
+      const lunes = new Date(t0.getTime() + (dw === 0 ? 1 : 0) * 86400000).toISOString().slice(0, 10);
+      if (D.metasSWk !== lunes) due.push({ key: row.user_id + '|metas|' + hoyK, title: '🎯 Tus metas de la semana', body: dw === 0 ? 'Mañana empieza tu semana. Escribe tus metas: pocas y pequeñas. 🌿' : 'Hoy empieza tu semana. ¿Ya escribiste tus metas? Paso a paso. 🌿' });
+    }
     for (const a of due) {
       const { data: ins } = await db.from('push_enviados').upsert({ clave: a.key }, { onConflict: 'clave', ignoreDuplicates: true }).select('clave');
       if (!ins || !ins.length) continue;              // ya se mandó

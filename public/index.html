@@ -3114,6 +3114,12 @@ class Component extends DCLogic {
     const LISTS = { m: (MM[SEL_MK] || []), s: MR.s, d: MR.d };
     try { window.__zilMRdef = MR; } catch (e) { /* nada */ }
     if (s.sub !== 'metas' && s.metasRows && ['s', 'd'].some((k) => (s.metasRows[k] || []).some((x) => !String(x.t || '').trim()))) setTimeout(() => { const cur = me.state.metasRows; if (!cur) return; const nx = Object.assign({}, cur); ['s', 'd'].forEach((k) => { nx[k] = (cur[k] || []).filter((x) => String(x.t || '').trim()); }); set({ metasRows: nx }); }, 0);
+    // Recordatorio de metas de la semana (domingo y lunes, lo manda el servidor): cuando cambian las metas de la semana,
+    // se anota para qué semana quedaron (el lunes de esa semana; si es domingo, el lunes que viene). Si ya están, no se manda.
+    (() => { const sig = JSON.stringify(((s.metasRows || {}).s || []).map((x) => String(x.t || '').trim()).filter(Boolean));
+      if (s.metasSSig === sig) return; const n = new Date(); const dw = n.getDay(); const mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (dw === 0 ? 1 : 1 - dw));
+      const patch = { metasSSig: sig }; if (s.metasSSig !== undefined && sig !== '[]') patch.metasSWk = dk(mon);
+      setTimeout(() => me.setStateQuiet(patch), 0); })();
     const setMR = (fn) => { const cur = me.state.metasRows || MR; const mm = Object.assign({}, cur.mm || (() => { const o = {}; o[CUR_MK] = (cur.m || []).slice(); return o; })());
       const nx = { m: (mm[SEL_MK] || []).slice(), s: cur.s.slice(), d: cur.d.slice() }; fn(nx); mm[SEL_MK] = nx.m; set({ metasRows: { m: [], mm: mm, s: nx.s, d: nx.d } }); };
     const metasEditing = !!s.metasEdit;
