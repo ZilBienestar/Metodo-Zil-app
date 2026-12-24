@@ -438,9 +438,25 @@ textarea,input{font-family:inherit}
     <!-- ============ FINANZAS (menú de abajo) ============ -->
     <sc-if value="{{ onFinanzas }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 24px">
-        <div style="display: flex; justify-content: center; align-items: center; margin-top: 52px">
+        <div style="display: flex; justify-content: center; align-items: center; margin-top: 52px; position: relative">
+          <button type="button" onClick="{{ finQTog }}" aria-label="Buscar en mis finanzas" aria-expanded="{{ finQOnA }}" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08); padding: 0; flex: 0 0 auto"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button>
           <h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F1E2C2; color: #7A5236; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">💰</span>Mis finanzas</h1>
         </div>
+        <sc-if value="{{ finQOn }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; gap: 8px; align-items: center"><input type="search" value="{{ finQ }}" onChange="{{ finQIn }}" aria-label="Buscar en mis finanzas" placeholder="Buscar: súper, renta, Chime, 25…" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 16px; font-size: 16px; color: #33241B; font-family: inherit"><button type="button" onClick="{{ finQTog }}" aria-label="Cerrar búsqueda" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08); padding: 0; flex: 0 0 auto; font-size: 16px; font-weight: 800">✕</button></div>
+            <sc-if value="{{ finQHas }}" hint-placeholder-val="{{ false }}">
+              <div style="border-radius: 22px; background: #FFFFFF; padding: 8px 16px; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+                <span style="font-size: 13px; font-weight: 700; color: #6E5A4B; padding: 6px 0">{{ finQCount }}</span>
+                <sc-for list="{{ finQRows }}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{ r.go }}" style="border: 0; background: transparent; padding: 0; text-align: left; font-family: inherit; color: inherit"><div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE4D4">
+                      <span aria-hidden="true" style="{{ r.eStyle }}">{{ r.e }}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.cat }}</span><span style="font-size: 15px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ r.desc }}</span></span>
+                      <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.fecha }}</span><span style="{{ r.amtStyle }}">{{ r.amt }}</span></span>
+                    </div></button></sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
         <div style="display: flex; align-items: center; justify-content: space-between">
           <button type="button" onClick="{{ finPrev }}" aria-label="Mes anterior" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FFFFFF; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
           <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px; font-weight: 700; color: #8A7563">{{ finYear }}</span><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: #33241B">{{ finMesTxt }}</span><sc-if value="{{ finNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ finToNow }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 13px; font-weight: 800; min-height: 32px; padding: 0 12px; font-family: inherit">Volver a {{ finNowTxt }}</button></sc-if></span>
@@ -570,7 +586,7 @@ textarea,input{font-family:inherit}
           <sc-if value="{{ finAvOn }}" hint-placeholder-val="{{ false }}">
             <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
               <button type="button" onClick="{{ finAvClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
-              <div role="dialog" aria-modal="true" aria-label="{{ finAvName }}" style="position: relative; max-height: 80vh; overflow-y: auto; background: rgba(251,246,238,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+              <div role="dialog" aria-modal="true" aria-label="{{ finAvName }}" style="position: relative; max-height: 85vh; overflow: hidden; background: rgba(251,246,238,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
                 <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0"></span>
                 <div style="display: flex; align-items: center; gap: 10px">
                   <span aria-hidden="true" style="font-size: 24px">{{ finAvE }}</span>
@@ -586,10 +602,12 @@ textarea,input{font-family:inherit}
                   <span style="font-size: 16px; font-weight: 800; color: #24170F">{{ finAvMes }}</span>
                   <button type="button" onClick="{{ finAvNext }}" aria-label="Mes siguiente" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F4EBDD; color: #5B4739; font-size: 18px; font-weight: 800">›</button>
                 </div>
+                <div style="display: flex; gap: 8px; align-items: center"><input type="search" value="{{ finAvQ }}" onChange="{{ finAvQIn }}" aria-label="Buscar en esta cuenta" placeholder="🔍 Buscar en esta cuenta…" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 16px; font-size: 16px; color: #33241B; font-family: inherit"></div>
+                <sc-if value="{{ finAvQHas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E5A4B; margin-top: -4px">{{ finAvQCount }}</span></sc-if>
                 <div role="group" aria-label="Qué ver" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
                   <sc-for list="{{ finAvVer }}" as="v" hint-placeholder-count="3"><button type="button" onClick="{{ v.go }}" aria-pressed="{{ v.on }}" style="{{ v.style }}"><span style="{{ v.lStyle }}">{{ v.l }}</span><span style="{{ v.nStyle }}">{{ v.n }}</span></button></sc-for>
                 </div>
-                <div style="border-radius: 20px; background: #FFFFFF; padding: 6px 14px; display: flex; flex-direction: column">
+                <div style="flex: 1 1 auto; min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 20px; background: #FFFFFF; padding: 6px 14px; display: flex; flex-direction: column">
                   <sc-if value="{{ finAvEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; padding: 10px 0">{{ finAvEmptyT }}</span></sc-if>
                   <sc-for list="{{ finAvRows }}" as="r" hint-placeholder-count="3">
                     <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE4D4">
@@ -802,7 +820,8 @@ textarea,input{font-family:inherit}
           <button type="button" onClick="{{ finSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 16px; min-height: 48px; padding: 0 22px; min-height: 52px">Guardar</button>
         </div>
         <div style="border-radius: 22px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
-          <span style="font-size: 17px; font-weight: 800; color: #24170F">{{ finListTitle }}</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 17px; font-weight: 800; color: #24170F">{{ finListTitle }}</span><button type="button" onClick="{{ finLQTog }}" aria-label="Buscar en la lista" aria-expanded="{{ finLQOnA }}" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F4EBDD; color: #4A3226; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(51,36,27,0.08); padding: 0; flex: 0 0 auto; width: 40px; height: 40px; box-shadow: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button></div>
+          <sc-if value="{{ finLQOn }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px"><input type="search" value="{{ finLQ }}" onChange="{{ finLQIn }}" aria-label="Buscar en la lista" placeholder="Buscar en todos los meses…" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 16px; font-size: 16px; color: #33241B; font-family: inherit"><sc-if value="{{ finLQHas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E5A4B">{{ finLQCount }}</span></sc-if></div></sc-if>
           <sc-if value="{{ finVerShow }}" hint-placeholder-val="{{ false }}">
             <div class="zs" role="group" aria-label="Ver por categoría" style="display: flex; gap: 6px; overflow-x: auto; margin: -4px -4px 0; padding: 2px 4px">
               <sc-for list="{{ finVerChips }}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.l }}</button></sc-for>
@@ -2269,7 +2288,12 @@ class Component extends DCLogic {
     const acctByName = (n) => (s.finAccts || []).find((a) => a.name === n);
     const inVer = (f, k) => { if ((f.cat || 'Otros') === k) return true; const a = acctByName(k); return !!a && (f.acct === a.id || f.from === a.id || f.to === a.id); };
     const VER = s.finVer && s.finVer.t === FT ? s.finVer.k : '';
-    const listSrc = VER ? listAll.filter((f) => inVer(f, VER)) : listAll;
+    const nrmL = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const LQ = s.finLQOn ? nrmL(s.finLQ).trim() : '';
+    const listAny = FT === 'i' ? FIN.filter((f) => f.tipo === 'i' || takesIncome(f)) : FT === 'd' ? FIN.filter((f) => f.tipo === 'd').concat(FIN.filter((f) => f.tipo === 't' && isCardId(f.to) && !isCardId(f.from)).map(trAsPay)) : FT === 'v' ? FIN.filter((f) => f.tipo === 'v').concat(FIN.filter((f) => f.tipo === 't' && isSavId(f.to) && !isSavId(f.from)).map(trAsSave)) : FIN.filter((f) => f.tipo === FT);
+    const listSrc0 = VER ? listAll.filter((f) => inVer(f, VER)) : listAll;
+    // Buscar (lupa de la lista): busca en todos los meses de este tipo
+    const listSrc = LQ ? listAny.filter((f) => [f.desc, f.cat, String(f.monto), ((s.finAccts || []).find((a) => a.id === f.acct) || {}).name].map(nrmL).join(' ').indexOf(LQ) >= 0) : listSrc0;
     const ED = s.finEdit || null;
     const MOVL = { ya: 'Ya tengo', guarde: 'Guardé', debo: 'Debo', pague: 'Pagué' };
     const openT = (k) => () => set({ sub: 'findet', finTipo: k, finCat: '', finErr: false, finAddOpen: false, finDelOpen: false, finEdit: null });
@@ -2389,8 +2413,11 @@ class Component extends DCLogic {
     const AV = s.finAv || null; const avA = AV && ACCTS.find((a) => a.id === AV.id);
     const avD = new Date(NOW.getFullYear(), NOW.getMonth() + (AV ? AV.off : 0), 1);
     const avMK = avD.getFullYear() + '-' + String(avD.getMonth() + 1).padStart(2, '0');
+    const qN = (x) => norm0(x).trim();
+    const fMatch = (f, q) => !q || [f.desc, f.cat, acctName(f.acct), acctName(f.from), acctName(f.to), acctName(f.card), String(f.monto), f.tipo === 't' ? 'transferencia' : '', (FTY[f.tipo] || {}).l].map(norm0).join(' ').indexOf(q) >= 0;
+    const avQ = qN(AV && AV.q);
     const avRows = (() => { if (!avA) return []; const cr = avA.tipo === 'credito'; const out = [];
-      FIN.forEach((f) => { if ((f.fecha || '').slice(0, 7) !== avMK) return; let d = null; let note = '';
+      FIN.forEach((f) => { if (avQ ? !fMatch(f, avQ) : (f.fecha || '').slice(0, 7) !== avMK) return; let d = null; let note = '';
         if (f.tipo === 't') { if (f.from === avA.id) { d = -f.monto; note = 'Transferencia a ' + (acctName(f.to) || 'otra cuenta'); } else if (f.to === avA.id) { d = f.monto; note = 'Transferencia desde ' + (acctName(f.from) || 'otra cuenta'); } else return; }
         else if (cr && f.tipo === 'd' && movOf(f) === 'pague' && newPay(f) && (cardOfPay(f) || {}).id === avA.id && f.acct !== avA.id) { d = f.monto; note = 'Pago a la tarjeta'; }
         else if (f.acct === avA.id) { d = f.tipo === 'i' ? f.monto : takesIncome(f) ? -f.monto : 0; }
@@ -2399,6 +2426,21 @@ class Component extends DCLogic {
       return out.sort((a, b) => (b.f.fecha || '').localeCompare(a.f.fecha || '') || (b.f.id > a.f.id ? 1 : -1)); })();
     const avIn = avRows.reduce((t, r) => t + (r.d > 0 ? r.d : 0), 0), avOut = avRows.reduce((t, r) => t + (r.d < 0 ? -r.d : 0), 0);
     const avShow = !(AV && AV.ver) ? avRows : avRows.filter((r) => AV.ver === 'in' ? r.d > 0 : r.d < 0);
+    const MQ = s.finQOn ? qN(s.finQ) : '';
+    const mqRows = MQ ? FIN.filter((f) => fMatch(f, MQ)).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.id > a.id ? 1 : -1)) : [];
+    const finQVals = {
+      finQOn: !!s.finQOn, finQOnA: s.finQOn ? 'true' : 'false', finQ: s.finQ || '', finQIn: (e) => set({ finQ: e.target.value }),
+      finQTog: () => set({ finQOn: !me.state.finQOn, finQ: '' }), finQHas: !!MQ,
+      finQCount: mqRows.length ? mqRows.length + (mqRows.length === 1 ? ' resultado' : ' resultados') + (mqRows.length > 60 ? ' (te muestro los 60 más recientes)' : '') : 'No encontré nada con eso.',
+      finQRows: mqRows.slice(0, 60).map((f) => { const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const tr = f.tipo === 't'; const out = takesIncome(f);
+        const off = (+fp[0] - NOW.getFullYear()) * 12 + (+fp[1] - 1 - NOW.getMonth());
+        return { e: tr ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
+          eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (tr ? '#EFE4D4' : ft.tint),
+          cat: tr ? (acctName(f.from) || 'Cuenta') + ' → ' + (acctName(f.to) || 'Cuenta') : ft.l + ' · ' + (f.cat || 'Otros') + (f.acct && acctName(f.acct) ? ' · ' + acctName(f.acct) : ''),
+          desc: tr ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]) + '/' + fp[0].slice(2),
+          amt: (f.tipo === 'i' ? '+' : out ? '−' : '') + money(f.monto), amtStyle: 'font-size: 15px; font-weight: 800; color: ' + (f.tipo === 'i' ? '#4F6B2A' : out ? '#A34A30' : tr ? '#6E5A4B' : ft.col),
+          go: tr ? () => set({ lockMsg: 'Esta es una transferencia. Para verla, toca la cuenta en Mis cuentas.' }) : () => set({ sub: 'findet', finTipo: f.tipo, finOff: off, finCat: '', finErr: false, finAddOpen: false, finDelOpen: false, finEdit: null, finVer: null, finQOn: false, finQ: '' }) }; }),
+    };
     const finAvVals = {
       finAvOn: !!avA,
       finAvClose: () => set({ finAv: null }),
@@ -2416,16 +2458,19 @@ class Component extends DCLogic {
           go: () => set({ finAv: Object.assign({}, me.state.finAv, { ver: k }) }),
           style: 'border-radius: 18px; background: ' + bg + '; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-family: inherit; min-width: 0; border: 3px solid ' + (cur === k ? col : 'transparent'),
           lStyle: 'font-size: 13px; font-weight: 800; color: ' + col, nStyle: 'font-size: 17px; font-weight: 800; color: ' + col + '; overflow-wrap: anywhere' })); })(),
+      finAvQ: (AV && AV.q) || '', finAvQIn: (e) => set({ finAv: Object.assign({}, me.state.finAv, { q: e.target.value }) }),
+      finAvQHas: !!avQ, finAvQCount: avRows.length + (avRows.length === 1 ? ' resultado' : ' resultados') + ' en todos los meses',
       finAvEmpty: avShow.length === 0, finAvEmptyT: !(AV && AV.ver) ? 'No hay movimientos en esta cuenta este mes.' : AV.ver === 'in' ? 'No entró nada en esta cuenta este mes.' : 'No salió nada de esta cuenta este mes.',
       finAvRows: avShow.map((r) => { const f = r.f; const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const mv = movOf(f);
         return { e: f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
           eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (r.d > 0 ? '#DDE5C4' : r.d < 0 ? '#F6D3C8' : '#EFE4D4'),
-          cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]),
+          cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]) + (avQ ? '/' + fp[0].slice(2) : ''),
           amt: (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + money(f.monto), amtStyle: 'font-size: 15px; font-weight: 800; color: ' + (r.d > 0 ? '#4F6B2A' : r.d < 0 ? '#A34A30' : '#6E5A4B') }; }),
       finAvEdit: () => { const a = avA; if (!a) return; set({ finAv: null, finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }); },
     };
     const finVals = {
       ...finAvVals,
+      ...finQVals,
       onFinanzas: s.tab === 'finanzas' && !s.sub, onFinDet: s.sub === 'findet',
       finCash: (cashT < 0 ? '−' : '') + money(Math.abs(cashT)), finCashStyle: "font-family: 'DM Serif Display', Georgia, serif; font-size: 40px; line-height: 1.1; color: " + (cashT < 0 ? '#F2C2B2' : '#FBF6EE'),
       finCashNote: !ACCTS.length ? 'Agrega tus cuentas abajo para verlo.' : 'En tus cuentas de banco y ahorros, hoy. Sin contar crédito disponible.' + (credT > 0 ? ' Debes en tarjetas: ' + money(credT) + '.' : ''),
@@ -2720,7 +2765,9 @@ class Component extends DCLogic {
         if ((st.finAccts || []).some((a) => a.id === st.finAcctSel)) item.acct = st.finAcctSel;
         const I = Object.assign({}, st.inputs); I['in-fin-monto'] = ''; I['in-fin-desc'] = ''; I['in-fin-fecha'] = '';
         set({ fin: [item].concat(st.fin || []), inputs: I, finErr: false, finCat: '' }); },
-      finEmpty: listAll.length === 0, finListHint: listSrc.length > 0,
+      finLQOn: !!s.finLQOn, finLQOnA: s.finLQOn ? 'true' : 'false', finLQ: s.finLQ || '', finLQIn: (e) => set({ finLQ: e.target.value }),
+      finLQTog: () => set({ finLQOn: !me.state.finLQOn, finLQ: '' }), finLQHas: !!LQ, finLQCount: listSrc.length + (listSrc.length === 1 ? ' resultado' : ' resultados') + ' en todos los meses',
+      finEmpty: listAll.length === 0 && !LQ, finListHint: listSrc.length > 0,
       finVerShow: listAll.length > 0 || !!VER,
       finVerEmpty: !!VER && listSrc.length === 0, finVerEmptyT: 'No hay nada de ' + VER + ' este mes.',
       finVerChips: (() => { const ks = []; const add = (k) => { if (k && ks.indexOf(k) < 0) ks.push(k); };
