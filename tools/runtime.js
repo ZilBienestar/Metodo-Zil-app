@@ -206,16 +206,16 @@
         var a = n.attributes[i], name = a.name;
         if (name.indexOf('hint-') === 0) continue;
         var one = ONLY.exec(a.value);
-        if (name === 'onblur') { var fb = one ? lookup(one[1], scope) : null; if (typeof fb === 'function') el.addEventListener('blur', fb); }
+        if (name === 'onblur') { var fb = one ? lookup(one[1], scope) : null; if (typeof fb === 'function') on(el, 'blur', fb); }
         else if (name === 'onclick' || name === 'onchange' || name === 'oninput') {
           var fn = one ? lookup(one[1], scope) : null;
           if (typeof fn === 'function') {
-            if (name === 'onclick') el.addEventListener('click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
+            if (name === 'onclick') on(el, 'click', (function (f) { return function (ev) { typingAt = 0; heldForField = false; f(ev); }; })(fn));
             // Fechas y horas: se guardan al terminar de escoger (en iPhone la ruedita cambia muchas veces y la pantalla brincaba)
-            else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) el.addEventListener('change', fn);
+            else if (tag === 'input' && /^(date|time|datetime-local|month|week)$/i.test(n.getAttribute('type') || '')) on(el, 'change', fn);
             // Listas: al escoger, la lista ya se cerró; se suelta para que la pantalla se actualice enseguida.
-            else if (tag === 'select') el.addEventListener('change', (function (f) { return function (ev) { typingAt = 0; f(ev); try { ev.target.blur(); } catch (e) { /* nada */ } heldForField = false; schedule(); }; })(fn));
-            else el.addEventListener('input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
+            else if (tag === 'select') on(el, 'change', (function (f) { return function (ev) { typingAt = 0; f(ev); try { ev.target.blur(); } catch (e) { /* nada */ } heldForField = false; schedule(); }; })(fn));
+            else on(el, 'input', (function (f, isText) { return function (ev) { if (isText) typingAt = Date.now(); f(ev); }; })(fn, tag === 'textarea' || (tag === 'input' && !/^(checkbox|radio|range|file|date|time|color)$/i.test(n.getAttribute('type') || ''))));
           }
           continue;
         }
@@ -229,6 +229,45 @@
       if (tag === 'textarea') { var tv = el.value; build(n, scope, el); el.value = tv; } else build(n, scope, el);
       out.appendChild(el);
     }
+  }
+  // Cada elemento guarda sus funciones en __zh; así, al actualizar la pantalla sin rehacerla, se le cambian las funciones sin duplicar nada.
+  function on(el, type, fn) {
+    if (!el.__zh) el.__zh = {};
+    if (!(type in el.__zh)) el.addEventListener(type, function (ev) { var h = this.__zh && this.__zh[type]; if (h) h.call(this, ev); });
+    el.__zh[type] = fn;
+  }
+  // Actualizar la pantalla cambiando solo lo que cambió (en vez de borrarla y pintarla otra vez): así no parpadea.
+  function sameNode(a, b) {
+    if (a.nodeType !== b.nodeType) return false;
+    if (a.nodeType !== 1) return true;
+    if (a.nodeName !== b.nodeName) return false;
+    if (a.nodeName === 'INPUT' && (a.getAttribute('type') || '') !== (b.getAttribute('type') || '')) return false;
+    if (a.nodeName === 'IFRAME' && a.getAttribute('src') !== b.getAttribute('src')) return false;
+    return true;
+  }
+  function morphNode(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    var i, at;
+    for (i = a.attributes.length - 1; i >= 0; i--) { at = a.attributes[i]; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
+    for (i = 0; i < b.attributes.length; i++) { at = b.attributes[i]; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
+    var hz = b.__zh || {}, k;
+    for (k in hz) on(a, k, hz[k]);
+    if (a.__zh) for (k in a.__zh) if (!(k in hz)) a.__zh[k] = null;
+    var nm = a.nodeName;
+    if (nm === 'IFRAME') return;
+    if (nm === 'TEXTAREA') { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; return; }
+    morphKids(a, b);
+    if (nm === 'INPUT') { if (a !== document.activeElement && a.value !== b.value) a.value = b.value; if (a.checked !== b.checked) a.checked = b.checked; }
+    else if (nm === 'SELECT') { if (a.value !== b.value) a.value = b.value; }
+    else if (nm === 'OPTION') { if (a.selected !== b.selected) a.selected = b.selected; }
+  }
+  function morphKids(o, n) {
+    var nk = Array.prototype.slice.call(n.childNodes), ok = Array.prototype.slice.call(o.childNodes), i;
+    for (i = 0; i < nk.length; i++) {
+      var a = ok[i], b = nk[i];
+      if (!a) o.appendChild(b); else if (sameNode(a, b)) morphNode(a, b); else o.replaceChild(b, a);
+    }
+    for (i = nk.length; i < ok.length; i++) o.removeChild(ok[i]);
   }
   function pathOf(node, root) {
     var path = [];
@@ -306,6 +345,7 @@
     }
     return true;
   }
+  var MORPH = true; // poner false para volver a como era antes
   function render() {
     pending = false;
     if (!comp) return;
@@ -326,10 +366,13 @@
     if (hasFrame) { var tmpD = document.createElement('div'); tmpD.appendChild(frag.cloneNode(true)); html = tmpD.innerHTML; }
     if (hasFrame && view === lastView && html === lastHtml && app.querySelector('iframe')) return;
     lastHtml = html;
-    if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);
+    // Misma pantalla: se cambia solo lo que cambió (no parpadea). Pantalla nueva: se pinta de cero.
+    // (Antes: if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);)
+    if (MORPH && view === lastView && app.firstChild) morphKids(app, frag);
+    else if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     if (window.zilTheme) { var thm = comp.state.theme === 'masc' ? 'masc' : 'fem'; if (window.zilTheme.mode() !== thm || !document.__ztDone) window.zilTheme.set(thm); }
-    Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
+    Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); if (!t.__fit) { t.__fit = 1; t.addEventListener('input', fit); } });
     if (view === lastView) {
       Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (!scrolls[i]) return; if (scrolls[i][0]) z.scrollTop = scrolls[i][0]; if (scrolls[i][1]) z.scrollLeft = scrolls[i][1]; });
       if (focus && focus.path) {
@@ -352,10 +395,12 @@
       var opts = w.querySelectorAll('[role=option]'), H = 40, idx = -1;
       for (var i = 0; i < opts.length; i++) if (opts[i].getAttribute('aria-selected') === 'true') idx = i;
       if (idx >= 0) w.scrollTop = idx * H;
+      if (w.__wh) return; w.__wh = 1;
       var t = null;
       w.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () {
-        var k = Math.max(0, Math.min(opts.length - 1, Math.round(w.scrollTop / H)));
-        if (opts[k] && opts[k].getAttribute('aria-selected') !== 'true') opts[k].click();
+        var op = w.querySelectorAll('[role=option]');
+        var k = Math.max(0, Math.min(op.length - 1, Math.round(w.scrollTop / H)));
+        if (op[k] && op[k].getAttribute('aria-selected') !== 'true') op[k].click();
       }, 140); }, { passive: true });
     });
     lastView = view;
