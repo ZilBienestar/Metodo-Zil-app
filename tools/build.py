@@ -107,6 +107,17 @@ LOGIN = '''<template id="login-tpl">
     <input id="login-pass" type="password" autocomplete="current-password">
     <p id="login-err" class="zil-err" role="alert" hidden></p>
     <button id="login-btn" type="submit">Entrar</button>
+    <div id="login-code" hidden class="zil-code"><div class="zil-cbox" role="dialog" aria-modal="true" aria-labelledby="login-ctit">
+      <button type="button" id="login-back" class="zil-back">‹ Volver</button>
+      <h2 id="login-ctit" class="zil-ch">Revisa tu correo 🔐</h2>
+      <p class="zil-ctx"><span>Te mandamos un código a</span> <b id="login-cmail"></b><span>. Escríbelo aquí para entrar.</span></p>
+      <label for="login-otp">Código</label>
+      <input id="login-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      <p id="login-cerr" class="zil-err" role="alert" hidden></p>
+      <button id="login-cbtn" type="submit">Entrar</button>
+      <button type="button" id="login-resend" class="zil-link">Mandar otro código</button>
+      <p class="zil-note" style="margin:0">Si no lo ves, revisa en spam o promociones.</p>
+    </div></div>
     <p class="zil-note">¿No tienes cuenta? Pídesela a tu coach.</p>
   </form>
 </div>
@@ -160,6 +171,14 @@ button{{-webkit-tap-highlight-color:transparent}}
 .zil-card input:focus{{outline:none;border-color:#C9973B}}
 .zil-card button{{margin-top:12px;border:0;border-radius:999px;background:#9C4A2F;color:#fff;font-family:inherit;font-weight:700;font-size:17px;min-height:52px;cursor:pointer}}
 .zil-card button:disabled{{opacity:.7}}
+.zil-card button[hidden],.zil-code[hidden]{{display:none}}
+.zil-code{{position:fixed;inset:0;z-index:50;background:rgba(46,32,22,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;box-sizing:border-box}}
+.zil-cbox{{position:relative;width:100%;max-width:380px;margin:auto;background:#FBF6EE;border-radius:26px;padding:58px 20px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(46,32,22,.3);box-sizing:border-box}}
+.zil-ch{{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;color:#33241B}}
+.zil-ctx{{margin:0;font-size:15px;line-height:1.45;color:#33241B}}
+.zil-card .zil-back{{position:absolute;top:12px;left:12px;margin:0;width:auto;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:#EFE4D4;color:#5B4739;font-weight:700;font-size:14px}}
+.zil-card .zil-link{{margin-top:0;background:transparent;color:#6E5A4B;border:0;text-decoration:underline;font-size:15px;min-height:44px}}
+.zil-card input[readonly]{{opacity:.65}}
 .zil-err{{margin:6px 0 0;background:#F2D9CE;color:#7A2E1C;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}}
 .zil-note{{margin:10px 0 0;text-align:center;color:#8A7563;font-size:14px}}
 .zil-loading{{height:100%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#6E5A4B;font-size:16px}}

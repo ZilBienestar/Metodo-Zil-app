@@ -571,18 +571,46 @@
     var err = document.getElementById('login-err');
     var btn = document.getElementById('login-btn');
     if (msg) { err.textContent = msg; err.hidden = false; }
+    // Entrar en dos pasos: contraseña y después un código que llega al correo.
+    var $l = function (id) { return document.getElementById(id); };
+    var pend = null;
+    function showErr(t) { var e0 = pend ? $l('login-cerr') : err; err.hidden = true; $l('login-cerr').hidden = true; e0.textContent = t; e0.hidden = !t; }
+    function sendCode(em) { return api('/auth/v1/otp', { method: 'POST', body: { email: em, create_user: false } }); }
+    function back() { pend = null; $l('login-code').hidden = true; btn.hidden = false; $l('login-email').readOnly = false; $l('login-pass').readOnly = false; $l('login-pass').value = ''; showErr(''); }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      err.hidden = true;
-      var email = document.getElementById('login-email').value.trim();
-      var pass = document.getElementById('login-pass').value;
-      if (!email || !pass) { err.textContent = 'Escribe tu correo y tu contraseña.'; err.hidden = false; return; }
-      btn.disabled = true; btn.textContent = 'Entrando…';
-      login(email, pass).then(openApp, function (e2) {
+      showErr('');
+      if (pend) {
+        var code = $l('login-otp').value.replace(/\s+/g, ''), cb = $l('login-cbtn');
+        if (!/^\d{6,10}$/.test(code)) { showErr('Escribe el código que te llegó al correo (solo números).'); return; }
+        cb.disabled = true; cb.textContent = 'Entrando…';
+        api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: pend, token: code } }).then(function (d) { keepSession(d); openApp(); }, function (e3) {
+          cb.disabled = false; cb.textContent = 'Entrar';
+          showErr(e3.status === 400 || e3.status === 401 || e3.status === 403 ? 'Ese código no sirve o ya se venció. Revísalo o pide otro.' : 'No pudimos conectar. Revisa tu internet e intenta otra vez.');
+        });
+        return;
+      }
+      var email = $l('login-email').value.trim();
+      var pass = $l('login-pass').value;
+      if (!email || !pass) { showErr('Escribe tu correo y tu contraseña.'); return; }
+      btn.disabled = true; btn.textContent = 'Revisando…';
+      api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: pass } }).then(function (d) {
+        api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + d.access_token } }).catch(function () {});
+        return sendCode(email).then(function () {
+          pend = email; btn.disabled = false; btn.textContent = 'Entrar'; btn.hidden = true;
+          $l('login-email').readOnly = true; $l('login-pass').readOnly = true;
+          $l('login-cmail').textContent = email; $l('login-otp').value = ''; $l('login-code').hidden = false; setTimeout(function () { $l('login-otp').focus(); }, 30);
+        });
+      }).catch(function (e2) {
         btn.disabled = false; btn.textContent = 'Entrar';
-        err.textContent = e2.status === 400 || e2.status === 401 ? 'El correo o la contraseña no coinciden. Revísalos e intenta otra vez.' : 'No pudimos conectar. Revisa tu internet e intenta otra vez.';
-        err.hidden = false;
+        showErr(e2.status === 400 || e2.status === 401 ? 'El correo o la contraseña no coinciden. Revísalos e intenta otra vez.' : e2.status === 429 ? 'Espera un minuto y vuelve a intentar.' : e2.status ? 'No pudimos mandarte el código. Intenta otra vez en un momento.' : 'No pudimos conectar. Revisa tu internet e intenta otra vez.');
       });
+    });
+    $l('login-back').addEventListener('click', back);
+    $l('login-resend').addEventListener('click', function () {
+      if (!pend) return; var b = $l('login-resend'); b.disabled = true;
+      sendCode(pend).then(function () { showErr('Te mandamos otro código.'); }, function (e4) { showErr(e4.status === 429 ? 'Espera un minuto antes de pedir otro código.' : 'No se pudo mandar. Intenta otra vez.'); })
+        .then(function () { setTimeout(function () { b.disabled = false; }, 30000); });
     });
   }
 
