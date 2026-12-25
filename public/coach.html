@@ -385,7 +385,9 @@ form.cmodal[hidden]{display:none}
 .crem{justify-content:flex-start;text-align:left}.crem input{flex:0 0 22px;width:22px!important;height:22px;min-height:0!important;margin:0;padding:0;accent-color:#6B7043}
 .gerr{margin:0;border-radius:12px;background:#F2D9CE;color:#7A2E1C;padding:10px 12px;font-size:14px;font-weight:700}
 #nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
-#nueva.on{display:flex}
+#nueva.on,#nlistod.on{display:flex}
+#nlistod{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:13}
+#nlistod .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 #nueva .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 #nueva label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
 #nmsg{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;word-break:break-word}
@@ -424,15 +426,21 @@ form.cmodal[hidden]{display:none}
     <label for="ne">Correo<input id="ne" type="email" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="correo@ejemplo.com"></label>
     <p class="gerr" id="nerr" role="alert" hidden></p>
     <button class="btn g" id="nb" type="submit">Crear su cuenta</button>
-    <p class="muted" style="margin:0;font-size:13px">Se crea su cuenta con una contraseña temporal. Después, en su perfil, tocas “Empezar Método ZIL”.</p>
+    
   </form>
-  <div id="nlisto" hidden style="display:flex;flex-direction:column;gap:10px">
-    <p class="ok" style="margin:0">¡Listo! Su cuenta quedó creada. Mándale este mensaje:</p>
-    <div id="nmsg"></div>
-    <div class="row" style="margin:0"><button type="button" class="btn g" id="ncopy">Copiar mensaje</button><button type="button" class="btn l" id="nver">Ver su perfil</button></div>
-    <p class="muted" style="margin:0;font-size:13px">Guarda la contraseña temporal ahora: no se vuelve a mostrar.</p>
-  </div>
   <button type="button" class="btn l" id="nx">Cerrar</button>
+</div></div>
+<div id="nlistod" class="nwin" role="dialog" aria-modal="true" aria-labelledby="nlt"><div class="nc">
+  <h3 id="nlt" style="font-size:26px;margin:0">¡Listo! 🌿</h3>
+  <div id="nlisto" style="display:flex;flex-direction:column;gap:10px">
+    <p style="margin:0">Su cuenta quedó creada. Mándale este mensaje:</p>
+    <div id="nmsg"></div>
+    <button type="button" class="btn g" id="ncopy">Copiar mensaje</button>
+    <p class="muted" style="margin:0;font-size:13px">Guarda la contraseña temporal ahora: no se vuelve a mostrar.</p>
+    <p class="muted" style="margin:0;font-size:13px">Cuando quieras empezar, entra a su perfil y toca “Empezar Método ZIL”.</p>
+    <button type="button" class="btn l" id="nver">Ver su perfil</button>
+  </div>
+  <button type="button" class="btn l" id="nlx" style="background:transparent">Cerrar</button>
 </div></div>
 <p id="status" role="status" hidden></p>
 <script>
@@ -612,7 +620,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('q').addEventListener('input',list);
 const side=on=>{$('side').classList.toggle('on',on);$('scrim').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on);};
 $('menu').onclick=()=>side(!$('side').classList.contains('on'));$('sx').onclick=()=>side(false);$('scrim').onclick=()=>side(false);
-addEventListener('keydown',e=>{if(e.key==='Escape'){side(false);$('dlg').classList.remove('on');$('nueva').classList.remove('on');}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){side(false);$('dlg').classList.remove('on');$('nueva').classList.remove('on');$('nlistod').classList.remove('on');}});
 $('ptile').onclick=()=>{$('dlgt').textContent='Todavía no';$('dlgp').textContent='Esto lo abrimos juntas cuando estés lista. Paso a paso. 🤍';$('dlg').classList.add('on');$('dlgx').focus();};
 $('dlgx').onclick=()=>$('dlg').classList.remove('on');$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').classList.remove('on');};
 $('wa').onclick=()=>{const t=$('msgtx').value.trim();if(!t){$('ok').textContent='Escribe o escoge un mensajito primero.';return;}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
@@ -621,7 +629,7 @@ $('addnote').onsubmit=e=>{e.preventDefault();const v=$('notein').value.trim(),c=
 $('taddf').onsubmit=e=>{e.preventDefault();const inp=$('tin'),txt=inp.value.trim(),c=cur();if(!txt||!c)return;inp.value='';
  db('tareas',{method:'POST',headers:{Prefer:'return=representation'},body:{user_id:c.id,texto:txt}}).then(rows=>{TAREAS.push(rows[0]);render();status('Tarea asignada ✓');},er=>{inp.value=txt;status('No se pudo: '+er.message,5000);});};
 // ---- Nueva clienta (usa la función crear-clienta de Supabase)
-function openNueva(){$('nform').hidden=false;$('nlisto').hidden=true;$('nerr').hidden=true;$('nn').value='';$('ne').value='';$('nueva').classList.add('on');setTimeout(()=>$('nn').focus(),30);}
+function openNueva(){$('nform').hidden=false;$('nlistod').classList.remove('on');$('nerr').hidden=true;$('nn').value='';$('ne').value='';$('nueva').classList.add('on');setTimeout(()=>$('nn').focus(),30);}
 $('nx').onclick=()=>$('nueva').classList.remove('on');$('nueva').onclick=e=>{if(e.target===$('nueva'))$('nueva').classList.remove('on');};
 $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),correo=$('ne').value.trim(),b=$('nb');
  if(!nombre||!correo){$('nerr').textContent='Escribe su nombre y su correo.';$('nerr').hidden=false;return;}
@@ -629,10 +637,11 @@ $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),cor
  fresh().then(()=>api('/functions/v1/crear-clienta',{method:'POST',auth:true,body:{nombre:nombre,correo:correo,programa:'8s'}})).then(r=>{
   b.disabled=false;b.textContent='Crear su cuenta';sel=r.user_id;
   const m='Hola '+nombre+', ¡bienvenida al Método ZIL! 🌿\n\nYa tienes tu cuenta en la app:\n'+APP_URL+'\n\nCorreo: '+correo.toLowerCase()+(r.clave?'\nContraseña temporal: '+r.clave+'\n\nCuando entres, puedes cambiarla en Cuenta › Mi perfil.':'\nEntra con la contraseña que ya tienes.');
-  $('nmsg').textContent=m;$('nform').hidden=true;$('nlisto').hidden=false;return load().then(()=>{render();});
+  $('nmsg').textContent=m;$('nueva').classList.remove('on');$('nlistod').classList.add('on');return load().then(()=>{render();});
  },er=>{b.disabled=false;b.textContent='Crear su cuenta';$('nerr').textContent=er.status===404?'Falta publicar la función "crear-clienta" en Supabase.':er.message;$('nerr').hidden=false;});};
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
-$('nver').onclick=()=>{$('nueva').classList.remove('on');show('perfil');window.scrollTo({top:0});};
+$('nlx').onclick=()=>$('nlistod').classList.remove('on');
+$('nver').onclick=()=>{$('nlistod').classList.remove('on');show('perfil');window.scrollTo({top:0});};
 // ---- Entrar
 function login(msg){document.body.classList.add('locked');$('gate').hidden=false;$('gform').hidden=false;$('cform').hidden=true;lockFill();$('gb').hidden=false;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
 let PEND=null;
