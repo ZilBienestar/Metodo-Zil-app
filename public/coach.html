@@ -450,7 +450,7 @@ form.cmodal[hidden]{display:none}
 (function(){
 // ===== Conexión con Supabase (igual que la app) =====
 const CFG={url:'https://hgsctrcjitladfisqlbj.supabase.co',key:'sb_publishable_uuotFF_njN5nry3gc1qOpA_viX_hZSu'};
-const APP_URL='https://metodo-zil-app.vercel.app', SESSION_KEY='metodo-zil-coach-sesion';
+const APP_URL='https://metodozil.com', SESSION_KEY='metodo-zil-coach-sesion';
 let SES=null;
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}}, lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}, lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 function api(path,o){o=o||{};const h=Object.assign({apikey:CFG.key,'Content-Type':'application/json'},o.headers||{});if(o.auth&&SES)h.Authorization='Bearer '+SES.access_token;
