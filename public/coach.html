@@ -84,6 +84,7 @@ aside.on{transform:none}
   </nav>
   <button type="button" class="newc" data-q="nueva">🌱 Nueva clienta</button>
   <div class="me"><span class="av" style="background:#EDF0E3">Z</span><span style="min-width:0"><b id="quien">ZIL</b><br><small>Tu espacio de coach</small></span><button type="button" id="salir" class="salir">Salir</button></div>
+  <button type="button" id="remb" class="salir" style="margin:8px 0 0;width:100%;min-height:40px"></button>
 </aside>
 
 <style>
@@ -383,6 +384,15 @@ main{display:flex;flex-direction:column;gap:18px}
     <button class="btn g" id="gb" type="submit">Entrar</button>
     <p class="muted" style="margin:0;font-size:13px">Entras con la misma cuenta de tu app. Solo la coach puede ver esto.</p>
   </form>
+  <form id="cform" hidden style="display:flex;flex-direction:column;gap:12px" novalidate>
+    <p style="margin:0;font-size:15px;line-height:1.45">Te mandamos un código a <b id="cmail"></b>. Escríbelo aquí para entrar. 🔐</p>
+    <label for="gc">Código<input id="gc" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+    <label style="flex-direction:row;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="crem" style="width:22px;height:22px;min-height:0;accent-color:#6B7043"> Recordar en este aparato (no volver a pedir)</label>
+    <p class="gerr" id="cerr" role="alert" hidden></p>
+    <button class="btn g" id="cb" type="submit">Entrar</button>
+    <div class="row" style="margin:0;gap:8px"><button type="button" class="btn l" id="cresend">Mandar otro código</button><button type="button" class="btn l" id="cback">Volver</button></div>
+    <p class="muted" style="margin:0;font-size:13px">Si no lo ves, revisa en spam o promociones.</p>
+  </form>
   <div id="gmsg" hidden><p class="muted" id="gmtx" role="status" style="font-size:15px"></p><button type="button" class="btn l" id="gsalir" hidden>Cerrar sesión</button></div>
 </div></div>
 <div id="nueva" role="dialog" aria-modal="true" aria-labelledby="nt"><div class="nc">
@@ -413,7 +423,10 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}}, lsS
 function api(path,o){o=o||{};const h=Object.assign({apikey:CFG.key,'Content-Type':'application/json'},o.headers||{});if(o.auth&&SES)h.Authorization='Bearer '+SES.access_token;
  return fetch(CFG.url+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(r=>r.text().then(t=>{let d=null;try{d=t?JSON.parse(t):null;}catch(e){d=t;}
   if(!r.ok){const er=new Error((d&&(d.error_description||d.msg||d.message||d.error))||('Error '+r.status));er.status=r.status;throw er;}return d;}));}
-function keep(d){SES={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:d.user};lsSet(SESSION_KEY,JSON.stringify(SES));}
+// La sesión del Centro ZIL vive solo mientras la página está abierta: cada vez que la abres pide contraseña y código.
+// Si escogió "Recordar en este aparato", se guarda y no vuelve a pedir nada aquí.
+const REM='metodo-zil-coach-recordar', recuerda=()=>lsGet(REM)==='1';
+function keep(d){SES={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:d.user};if(recuerda())lsSet(SESSION_KEY,JSON.stringify(SES));}
 function fresh(){if(!SES)return Promise.reject(new Error('sin sesión'));if(Date.now()<SES.expires_at-60000)return Promise.resolve();return api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SES.refresh_token}}).then(keep);}
 const db=(p,o)=>fresh().then(()=>api('/rest/v1/'+p,Object.assign({auth:true},o||{})));
 
@@ -599,12 +612,24 @@ $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),cor
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
 $('nver').onclick=()=>{$('nueva').classList.remove('on');show('perfil');window.scrollTo({top:0});};
 // ---- Entrar
-function login(msg){$('gate').hidden=false;$('gform').hidden=false;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
+function login(msg){$('gate').hidden=false;$('gform').hidden=false;$('cform').hidden=true;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
+let PEND=null;
+const sendCode=em=>api('/auth/v1/otp',{method:'POST',body:{email:em,create_user:false}});
 $('gform').onsubmit=e=>{e.preventDefault();const em=$('ge').value.trim(),pw=$('gp').value,b=$('gb');if(!em||!pw){$('gerr').textContent='Escribe tu correo y tu contraseña.';$('gerr').hidden=false;return;}
- b.disabled=true;b.textContent='Entrando…';api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(d=>{keep(d);b.disabled=false;b.textContent='Entrar';start();},er=>{b.disabled=false;b.textContent='Entrar';$('gerr').textContent=er.status===400||er.status===401?'El correo o la contraseña no coinciden.':'No pudimos conectar. Revisa tu internet.';$('gerr').hidden=false;});};
+ b.disabled=true;b.textContent='Revisando…';$('gerr').hidden=true;
+ api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(d=>{
+  // 1) la contraseña está bien; 2) ahora el código al correo (no entra hasta poner el código)
+  PEND={email:em};api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+d.access_token}}).catch(()=>{});
+  return sendCode(em).then(()=>{b.disabled=false;b.textContent='Entrar';$('gp').value='';$('gform').hidden=true;$('cform').hidden=false;$('cmail').textContent=em;$('gc').value='';$('cerr').hidden=true;setTimeout(()=>$('gc').focus(),30);});
+ }).catch(er=>{b.disabled=false;b.textContent='Entrar';$('gerr').textContent=er.status===400||er.status===401?'El correo o la contraseña no coinciden.':er.status===429?'Espera un minuto y vuelve a intentar.':'No pudimos conectar. Revisa tu internet.';$('gerr').hidden=false;});};
+$('cform').onsubmit=e=>{e.preventDefault();const code=$('gc').value.replace(/\s/g,''),b=$('cb');if(!PEND)return;if(!/^\d{6,10}$/.test(code)){$('cerr').textContent='Escribe el código que te llegó al correo (solo números).';$('cerr').hidden=false;return;}
+ if($('crem').checked)lsSet(REM,'1');else lsDel(REM);
+ b.disabled=true;b.textContent='Revisando…';api('/auth/v1/verify',{method:'POST',body:{type:'email',email:PEND.email,token:code}}).then(d=>{keep(d);b.disabled=false;b.textContent='Entrar';$('cform').hidden=true;PEND=null;start();},er=>{b.disabled=false;b.textContent='Entrar';$('cerr').textContent=er.status===400||er.status===401||er.status===403?'Ese código no sirve o ya se venció. Revísalo o pide otro.':'No pudimos conectar. Revisa tu internet.';$('cerr').hidden=false;});};
+$('cresend').onclick=()=>{if(!PEND)return;$('cresend').disabled=true;sendCode(PEND.email).then(()=>{$('cerr').textContent='Te mandamos otro código.';$('cerr').hidden=false;},er=>{$('cerr').textContent=er.status===429?'Espera un minuto antes de pedir otro código.':'No se pudo mandar: '+er.message;$('cerr').hidden=false;}).finally(()=>setTimeout(()=>$('cresend').disabled=false,30000));};
+$('cback').onclick=()=>{PEND=null;$('cform').hidden=true;login('');};
 function logout(){const s=SES;SES=null;lsDel(SESSION_KEY);if(s)api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).catch(()=>{});login('');}
 $('salir').onclick=logout;$('gsalir').onclick=logout;
-function gateMsg(t){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent=t;}
+function gateMsg(t){$('gate').hidden=false;$('gform').hidden=true;$('cform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent=t;}
 function start(){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent='Cargando tu Centro ZIL…';$('gsalir').hidden=true;
  fresh().then(()=>api('/rest/v1/rpc/es_coach',{method:'POST',auth:true,body:{}})).then(ok=>{$('gsalir').hidden=false;
   if(!ok){gateMsg('Esta cuenta ('+((SES&&SES.user&&SES.user.email)||'')+') no es de coach. El Centro ZIL es solo para ti.');return;}
@@ -614,8 +639,10 @@ function start(){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil'].includes(h)&&h!==view&&C)show(h);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SES&&$('gate').hidden)load().then(render).catch(()=>{});});
 $('hoy').textContent=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});$('hoy2').textContent=$('hoy').textContent;
-try{SES=JSON.parse(lsGet(SESSION_KEY)||'null');}catch(e){SES=null;}
+if(recuerda()){try{SES=JSON.parse(lsGet(SESSION_KEY)||'null');}catch(e){SES=null;}}else{lsDel(SESSION_KEY);SES=null;}
 if(SES&&SES.refresh_token)start();else login('');
+function remTx(){$('remb').textContent=recuerda()?'🔓 Recordando en este aparato':'🔐 Pide código siempre';$('remb').setAttribute('aria-pressed',recuerda());}
+remTx();$('remb').onclick=()=>{if(recuerda()){lsDel(REM);lsDel(SESSION_KEY);status('Listo: va a pedir contraseña y código cada vez.',3000);}else{if(!confirm('¿Recordar la sesión en este aparato? Ya no te pedirá contraseña ni código aquí. Úsalo solo en tu teléfono o tu computadora.'))return;lsSet(REM,'1');if(SES)lsSet(SESSION_KEY,JSON.stringify(SES));status('Listo: este aparato te recuerda.',3000);}remTx();};
 })();
 </script>
 
