@@ -9,6 +9,16 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/coach",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
-  ]
+  ],
+  "cleanUrls": true
 }
