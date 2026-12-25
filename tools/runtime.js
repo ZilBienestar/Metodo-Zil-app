@@ -620,7 +620,9 @@
   }
   function start(data, isNew, offline) {
     comp = new Comp({});
-    if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
+    // Cuenta nueva: empieza con ejemplos para que vea cómo funciona, y un botón para borrarlos (sale una sola vez).
+    // Antes: if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
+    if (isNew) comp.state.ejemplos = true;
     if (data) Object.assign(comp.state, data);
     lastView = '';
     render();
@@ -727,6 +729,24 @@
     var day = new Date().toDateString();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) schedule(); });
     setInterval(function () { var d = new Date().toDateString(); if (d !== day) { day = d; schedule(); } }, 60000);
+    // Borrar los ejemplos de una cuenta nueva: quita solo lo que sigue igual al ejemplo; lo que ella escribió se queda.
+    window.zilBorrarEjemplos = function () {
+      if (!comp) return;
+      var demo = new Comp({}).state, patch = { ejemplos: false };
+      function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+      function strip(d, c, cl) {
+        if (eq(d, c)) return cl === undefined ? undefined : JSON.parse(JSON.stringify(cl));
+        if (Array.isArray(c) && Array.isArray(d)) return c.filter(function (x) { return !d.some(function (y) { return eq(x, y); }); });
+        if (c && d && typeof c === 'object' && typeof d === 'object' && !Array.isArray(c)) {
+          var o = {}; Object.keys(c).forEach(function (k) { if (k in d) { var v = strip(d[k], c[k], cl ? cl[k] : undefined); if (v !== undefined) o[k] = v; } else o[k] = c[k]; });
+          if (cl) Object.keys(cl).forEach(function (k) { if (!(k in o)) o[k] = JSON.parse(JSON.stringify(cl[k])); });
+          return o;
+        }
+        return c;
+      }
+      Object.keys(CLEAN).forEach(function (k) { var v = strip(demo[k], comp.state[k], CLEAN[k]); patch[k] = v === undefined ? JSON.parse(JSON.stringify(CLEAN[k])) : v; });
+      comp.setState(patch);
+    };
     window.zilReset = function () {
       if (!comp) return;
       comp.state = Object.assign(new Comp({}).state, JSON.parse(JSON.stringify(CLEAN)));

@@ -55,6 +55,13 @@ textarea,input{font-family:inherit}
           <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; line-height: 1.08; font-weight: 400">Tu bienestar,<br><span style="color: #A34A30">paso a paso</span></h1>
         </div>
 
+        <sc-if value="{{ ejemplosOn }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 22px; background: #F8E6B4; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+            <span style="font-size: 15px; font-weight: 700; color: #5A3E10; line-height: 1.4">✨ Lo que ves son ejemplos para que conozcas cómo funciona tu app. Explora con calma.</span>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Cuando estés lista, borra los ejemplos y empieza con lo tuyo. Lo que tú hayas escrito no se borra.</span>
+            <button type="button" onClick="{{ ejemplosBorrar }}" style="align-self: flex-start; border: 0; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-weight: 800; font-size: 15px; min-height: 46px; padding: 0 20px; font-family: inherit">Borrar ejemplos y empezar</button>
+          </div>
+        </sc-if>
         <div style="border-radius: 24px; background: #A3AE74; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #2E2016">
           <div style="display: flex; flex-direction: column; gap: 6px">
             <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1.1">Mi 2027</span>
@@ -3563,6 +3570,7 @@ class Component extends DCLogic {
     const OVO = typeof s.ovOpen === 'number' && OVR[s.ovOpen] ? OVR[s.ovOpen] : null;
     const ovVals = {
       onOverview: s.tab === 'overview' && !s.sub,
+      ejemplosOn: s.ejemplos === true, ejemplosBorrar: () => { if (window.confirm('¿Borrar los ejemplos y empezar con lo tuyo? Lo que tú escribiste se queda.') && window.zilBorrarEjemplos) window.zilBorrarEjemplos(); },
       coachLockOn: !!s.coachLock, coachLockClose: () => set({ coachLock: false }),
       ovOpen27: CZ.mapa ? czMsg : () => set({ tab: 'inicio', sub: 'orden' }),
       ovPlans: Object.keys(PLANS27).map((k) => ({ t: PLANS27[k][0], sub: PLANS27[k][1] + ' · ' + PLANS27[k][2].length + (PLANS27[k][2].length === 1 ? ' meta' : ' metas'), on: ovSel === k ? 'true' : 'false',
