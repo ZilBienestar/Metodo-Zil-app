@@ -317,7 +317,7 @@
     var view = comp.state.tab + '/' + comp.state.sub;
     var focus = null, ae = document.activeElement;
     if (ae && app.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) focus = { path: pathOf(ae, app), s: ae.selectionStart, e: ae.selectionEnd };
-    var scrolls = Array.prototype.map.call(app.querySelectorAll('.zs'), function (z) { return z.scrollTop; });
+    var scrolls = Array.prototype.map.call(app.querySelectorAll('.zs'), function (z) { return [z.scrollTop, z.scrollLeft]; });
     var calEl = app.querySelector('.zcal'), calScroll = calEl ? calEl.scrollTop : 0;
     var frag = document.createDocumentFragment();
     build(tpl, vals, frag);
@@ -331,7 +331,7 @@
     if (window.zilTheme) { var thm = comp.state.theme === 'masc' ? 'masc' : 'fem'; if (window.zilTheme.mode() !== thm || !document.__ztDone) window.zilTheme.set(thm); }
     Array.prototype.forEach.call(app.querySelectorAll('textarea[data-fit]'), function (t) { var fit = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
     if (view === lastView) {
-      Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (scrolls[i]) z.scrollTop = scrolls[i]; });
+      Array.prototype.forEach.call(app.querySelectorAll('.zs'), function (z, i) { if (!scrolls[i]) return; if (scrolls[i][0]) z.scrollTop = scrolls[i][0]; if (scrolls[i][1]) z.scrollLeft = scrolls[i][1]; });
       if (focus && focus.path) {
         var el = byPath(app, focus.path);
         if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch (e) { /* nada */ } }
