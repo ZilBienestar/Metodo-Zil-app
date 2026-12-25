@@ -436,10 +436,10 @@ form.cmodal[hidden]{display:none}
 <div id="nlistod" class="nwin" role="dialog" aria-modal="true" aria-labelledby="nlt"><div class="nc">
   <h3 id="nlt" style="font-size:26px;margin:0">¡Listo! 🌿</h3>
   <div id="nlisto" style="display:flex;flex-direction:column;gap:10px">
-    <p style="margin:0">Su cuenta quedó creada. Mándale este mensaje:</p>
+    <p style="margin:0" id="nltx">Su cuenta quedó creada. Mándale este mensaje:</p>
     <div id="nmsg"></div>
     <button type="button" class="btn g" id="ncopy">Copiar mensaje</button>
-    <p class="muted" style="margin:0;font-size:13px">Guarda la contraseña temporal ahora: no se vuelve a mostrar.</p>
+    <p class="muted" id="nlclave" style="margin:0;font-size:13px">Guarda la contraseña temporal ahora: no se vuelve a mostrar.</p>
     <p class="muted" style="margin:0;font-size:13px">Cuando quieras empezar, entra a su perfil y toca “Empezar Método ZIL”.</p>
     <button type="button" class="btn l" id="nver">Ver su perfil</button>
   </div>
@@ -640,7 +640,7 @@ $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),cor
  fresh().then(()=>api('/functions/v1/crear-clienta',{method:'POST',auth:true,body:{nombre:nombre,correo:correo,programa:'8s'}})).then(r=>{
   b.disabled=false;b.textContent='Crear su cuenta';sel=r.user_id;
   const m='Hola '+nombre+', ¡bienvenida al Método ZIL! 🌿\n\nYa tienes tu cuenta en la app:\n'+APP_URL+'\n\nCorreo: '+correo.toLowerCase()+(r.clave?'\nContraseña temporal: '+r.clave+'\n\nCuando entres, puedes cambiarla en Cuenta › Mi perfil.':'\nEntra con la contraseña que ya tienes.');
-  $('nmsg').textContent=m;$('nueva').classList.remove('on');$('nlistod').classList.add('on');return load().then(()=>{render();});
+  $('nmsg').textContent=m;const nv=r.nueva!==false&&!!r.clave;$('nlt').textContent=nv?'¡Listo! 🌿':'Ya tenía cuenta 🌿';$('nltx').textContent=nv?'Su cuenta quedó creada. Mándale este mensaje:':'No se creó otra cuenta: ya la tenía, y ahora está en tus clientas. Entra con la contraseña que ya usa. Si quieres, mándale este mensaje:';$('nlclave').hidden=!nv;$('nueva').classList.remove('on');$('nlistod').classList.add('on');return load().then(()=>{render();});
  },er=>{b.disabled=false;b.textContent='Crear su cuenta';$('nerr').textContent=er.status===404?'Falta publicar la función "crear-clienta" en Supabase.':er.message;$('nerr').hidden=false;});};
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
 $('nlx').onclick=()=>$('nlistod').classList.remove('on');
