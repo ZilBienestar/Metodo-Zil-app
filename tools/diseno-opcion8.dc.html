@@ -610,12 +610,24 @@ textarea,input{font-family:inherit}
                 <div style="flex: 1 1 auto; min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 20px; background: #FFFFFF; padding: 6px 14px; display: flex; flex-direction: column">
                   <sc-if value="{{ finAvEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; padding: 10px 0">{{ finAvEmptyT }}</span></sc-if>
                   <sc-for list="{{ finAvRows }}" as="r" hint-placeholder-count="3">
+                    <sc-if value="{{ r.ed }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid #EFE4D4">
+                        <span style="font-size: 14px; font-weight: 800; color: #24170F">⚖️ Editar ajuste</span>
+                        <div role="group" aria-label="Qué fue" style="display: flex; gap: 6px"><button type="button" onClick="{{ r.edIn1 }}" style="{{ r.edInS }}">{{ r.edInL }}</button><button type="button" onClick="{{ r.edOut1 }}" style="{{ r.edOutS }}">{{ r.edOutL }}</button></div>
+                        <input type="text" inputmode="decimal" value="{{ r.edV }}" onChange="{{ r.edIn }}" aria-label="Monto del ajuste" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+                        <sc-if value="{{ r.edErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; font-weight: 700; color: #7A2E1C">{{ r.edErr }}</span></sc-if>
+                        <div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" onClick="{{ r.edCancel }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 16px; font-family: inherit">Cancelar</button><button type="button" onClick="{{ r.edSave }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 15px; min-height: 44px; padding: 0 20px; font-family: inherit">Guardar</button></div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ r.notEd }}" hint-placeholder-val="{{ true }}">
                     <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EFE4D4">
                       <span aria-hidden="true" style="{{ r.eStyle }}">{{ r.e }}</span>
                       <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.cat }}</span><span style="font-size: 15px; font-weight: 700; color: #24170F; overflow-wrap: anywhere">{{ r.desc }}</span></span>
                       <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px"><span style="font-size: 12px; color: #8A7563">{{ r.fecha }}</span><span style="{{ r.amtStyle }}">{{ r.amt }}</span></span>
+                      <sc-if value="{{ r.canEd }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.edGo }}" aria-label="{{ r.edAria }}" style="width: 36px; height: 36px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"></path></svg></button></sc-if>
                       <sc-if value="{{ r.canDel }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.del }}" aria-label="{{ r.delAria }}" style="width: 36px; height: 36px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></sc-if>
                     </div>
+                  </sc-if>
                   </sc-for>
                 </div>
                 <sc-if value="{{ finAvCqMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="border-radius: 16px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: #EEF2E0; color: #4F6B2A">{{ finAvCqMsg }}</span></sc-if>
@@ -2496,7 +2508,22 @@ class Component extends DCLogic {
           const L = (me.state.finAccts || []).slice(); const k = L.findIndex((x) => x.id === avA.id); if (k < 0) return; const A = (L[k].aj || []).slice(); const j = A[f.ajI]; if (!j) return;
           A.splice(f.ajI, 1); L[k] = Object.assign({}, L[k], { inicial: Math.round(((+L[k].inicial || 0) - j.m) * 100) / 100, aj: A });
           set({ finAccts: L, finAv: Object.assign({}, me.state.finAv, { cqMsg: 'Listo, quité el ajuste.' }) }); } : null;
-        return { canDel: !!ajDel, del: ajDel || (() => {}), delAria: 'Quitar ajuste de ' + money(f.monto), e: f.tipo === 'aj' ? '⚖️' : f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
+        const ajEd = AV && AV.ajEd; const editing = f.tipo === 'aj' && ajEd && ajEd.i === f.ajI; const crA = avA && avA.tipo === 'credito';
+        const ajUpd = (o) => set({ finAv: Object.assign({}, me.state.finAv, { ajEd: Object.assign({}, me.state.finAv.ajEd, o) }) });
+        const ajSave = () => { const E = me.state.finAv.ajEd; const n = parseM(E.v); if (!(n >= 0) || isNaN(n)) { ajUpd({ err: 'Escribe el monto con números, por ejemplo 1.50' }); return; }
+          const L = (me.state.finAccts || []).slice(); const k = L.findIndex((x) => x.id === avA.id); if (k < 0) return; const A = (L[k].aj || []).slice(); const j = A[E.i]; if (!j) return;
+          const dNew = E.dir === 'in' ? n : -n; const mNew = Math.round((crA ? -dNew : dNew) * 100) / 100;
+          if (Math.abs(mNew) < 0.005) A.splice(E.i, 1); else A[E.i] = { f: j.f, m: mNew };
+          L[k] = Object.assign({}, L[k], { inicial: Math.round(((+L[k].inicial || 0) + mNew - j.m) * 100) / 100, aj: A });
+          set({ finAccts: L, finAv: Object.assign({}, me.state.finAv, { ajEd: null, cqMsg: 'Listo, cambié el ajuste.' }) }); };
+        const chip = (on) => 'flex: 1 1 0; border-radius: 999px; min-height: 40px; font-size: 14px; font-weight: 800; font-family: inherit; ' + (on ? 'border: 2px solid #4A3226; background: #4A3226; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;');
+        return { notEd: !editing, ed: !!editing, canEd: f.tipo === 'aj',
+          edGo: f.tipo === 'aj' ? () => set({ finAv: Object.assign({}, me.state.finAv, { ajEd: { i: f.ajI, v: String(f.monto), dir: r.d > 0 ? 'in' : 'out' } }) }) : () => {},
+          edAria: 'Editar ajuste de ' + money(f.monto), edV: editing ? ajEd.v : '', edIn: (e) => me.setStateQuiet({ finAv: Object.assign({}, me.state.finAv, { ajEd: Object.assign({}, me.state.finAv.ajEd, { v: e.target.value }) }) }),
+          edInL: crA ? 'Pagaste' : 'Entró', edOutL: crA ? 'Cargaste' : 'Salió', edInS: chip(editing && ajEd.dir === 'in'), edOutS: chip(editing && ajEd.dir !== 'in'),
+          edIn1: () => ajUpd({ dir: 'in' }), edOut1: () => ajUpd({ dir: 'out' }), edErr: editing && ajEd.err ? ajEd.err : '',
+          edSave: ajSave, edCancel: () => set({ finAv: Object.assign({}, me.state.finAv, { ajEd: null }) }),
+          canDel: !!ajDel, del: ajDel || (() => {}), delAria: 'Quitar ajuste de ' + money(f.monto), e: f.tipo === 'aj' ? '⚖️' : f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
           eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (r.d > 0 ? '#DDE5C4' : r.d < 0 ? '#F6D3C8' : '#EFE4D4'),
           cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]) + (avQ ? '/' + fp[0].slice(2) : ''),
           amt: (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + money(f.monto), amtStyle: 'font-size: 15px; font-weight: 800; color: ' + (r.d > 0 ? '#4F6B2A' : r.d < 0 ? '#A34A30' : '#6E5A4B') }; }),
