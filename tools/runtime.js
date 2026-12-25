@@ -4,7 +4,7 @@
   var CFG = window.ZIL_CONFIG || {};
   var SESSION_KEY = 'metodo-zil-sesion';
   var CACHE_PREFIX = 'metodo-zil-datos-';
-  var SKIP = { tab: 1, finYearOn: 1, ovOpen: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, fotoView: 1, ovPlan: 1, finTipoNew: 1, fotoBusy: 1, notaFoto: 1, superFoto: 1, superEd: 1, savedEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1, hoyPop: 1, metasOne: 1, finAv: 1, finQ: 1, finQOn: 1, finLQ: 1, finLQOn: 1 };
+  var SKIP = { tab: 1, finYearOn: 1, ovOpen: 1, finVer: 1, sub: 1, invEdit: 1, invEdErr: 1, invFilter: 1, invRec: 1, invPaste: 1, invPasteMsg: 1, rec: 1, superAsk: 1, superSaved: 1, qDraft: 1, weekOff: 1, paint: 1, ordDay: 1, blessedSaved: 1, buscar: 1, addOpen: 1, moodSel: 1, envOpen: 1, envOpening: 1, recSec: 1, recBusy: 1, recErr: 1, playing: 1, calView: 1, calDate: 1, calForm: 1, calJump: 1, metasEdit: 1, lockMsg: 1, metasWk: 1, iaOpen: 1, iaText: 1, iaBusy: 1, iaMsg: 1, iaListening: 1, iaUndo: 1, metasMonth: 1, notifTick: 1, noteEdit: 1, finErr: 1, finCat: 1, finAddOpen: 1, finOff: 1, finAcctEdit: 1, finAeErr: 1, finTr: 1, finTrErr: 1, finPasteOpen: 1, finPasteMsg: 1, finVoz: 1, finVozMsg: 1, finVozListening: 1, calFocusSlot: 1, finDelOpen: 1, finCatEd: 1, fotoView: 1, ovPlan: 1, finTipoNew: 1, fotoBusy: 1, notaFoto: 1, superFoto: 1, superEd: 1, savedEd: 1, finAddErr: 1, finEdit: 1, calWheel: 1, hoyPop: 1, metasOne: 1, coachLock: 1, finAv: 1, finQ: 1, finQOn: 1, finLQ: 1, finLQOn: 1 };
 
   // Cómo empieza una cuenta nueva: sin los ejemplos de Ana.
   var CLEAN = {
@@ -591,11 +591,16 @@
   function loadCandados() {
     if (!session) return;
     var uid = session.user.id;
-    freshSession().then(function () { return api('/rest/v1/clientas?select=candados&user_id=eq.' + uid, { auth: true }); }).then(function (rows) {
+    var SELC = 'candados,cerradas,metodo_inicio,metodo_ajuste,abiertas_a_mano,cerradas_a_mano';
+    freshSession().then(function () { return api('/rest/v1/clientas?select=' + SELC + '&user_id=eq.' + uid, { auth: true }).catch(function () { return api('/rest/v1/clientas?select=candados&user_id=eq.' + uid, { auth: true }); }); }).then(function (rows) {
       if (!session || session.user.id !== uid) return;
-      var c = rows && rows[0] ? (rows[0].candados || {}) : null;
+      var r = rows && rows[0] ? rows[0] : null;
+      var c = r ? (r.candados || {}) : null;
       window.zilCandados = c;
       if (c) lsSet(CAND_PREFIX + uid, JSON.stringify(c)); else lsDel(CAND_PREFIX + uid);
+      // Herramientas cerradas por la coach desde el Centro ZIL (y el Método ZIL de 8 semanas)
+      window.zilCoach = r ? { cerradas: r.cerradas || [], metodo_inicio: r.metodo_inicio || null, metodo_ajuste: r.metodo_ajuste || 0, abiertas_a_mano: r.abiertas_a_mano || [], cerradas_a_mano: r.cerradas_a_mano || [] } : null;
+      if (window.zilCoach) lsSet(CAND_PREFIX + 'h-' + uid, JSON.stringify(window.zilCoach)); else lsDel(CAND_PREFIX + 'h-' + uid);
       schedule();
     }).catch(function () { /* sin internet o sin tabla: se queda como está */ });
   }
@@ -604,6 +609,7 @@
     app.innerHTML = '<div class="zil-loading">Cargando tu espacio…</div>';
     var uid = session.user.id;
     try { window.zilCandados = JSON.parse(lsGet(CAND_PREFIX + uid) || 'null'); } catch (e) { window.zilCandados = null; }
+    try { window.zilCoach = JSON.parse(lsGet(CAND_PREFIX + 'h-' + uid) || 'null'); } catch (e) { window.zilCoach = null; }
     loadCandados();
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PREFIX + uid) || 'null'); } catch (e) { cached = null; }
     loadRemote().then(function (remote) { start(remote || cached, !remote && !cached); }, function (e) {
@@ -634,7 +640,7 @@
     var s = session;
     session = null; comp = null;
     lsDel(SESSION_KEY);
-    window.zilCandados = null;
+    window.zilCandados = null; window.zilCoach = null;
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
   }

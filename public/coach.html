@@ -1,462 +1,623 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Panel de coach · Método ZIL</title>
-<meta name="theme-color" content="#F7F0E6">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Centro ZIL</title>
+<meta name="claude:search" content="Panel de control para una coach de bienestar: buscar clientas, ver su ficha, prender o apagar las herramientas de su app con interruptores, comparar su progreso en cinco pilares y mandarle un mensajito de ánimo. Estilo cálido con tarjetas pastel y títulos en nubecitas. Es un prototipo de panel de coach o CRM de clientas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#F7F0E6;font-family:'Outfit',system-ui,sans-serif;color:#33241B;-webkit-text-size-adjust:100%}
-button{font-family:inherit;cursor:pointer}
-button:disabled{opacity:.6;cursor:default}
-input{font-family:inherit}
-h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0}
-.wrap{max-width:1200px;margin:0 auto;padding:32px 16px 48px;display:flex;flex-direction:column;gap:24px}
-.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A34A30}
-.muted{font-size:14px;color:#6E5A4B;line-height:1.4}
-.small{font-size:13px;color:#6E5A4B;line-height:1.4}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
-.top h1{font-size:40px;line-height:1.1}
-.btn{border:0;border-radius:999px;font-weight:700;font-size:15px;padding:0 20px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.rust{background:#A34A30;color:#fff}
-.btn.dark{background:#33241B;color:#FBF6EE}
-.btn.olive{background:#6B7043;color:#fff;font-size:13px;min-height:44px;padding:0 14px}
-.btn.ghost{background:transparent;color:#6E5A4B;border:2px solid #E2D5C3}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{border-radius:20px;background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
-.stat b{font-family:'DM Serif Display',Georgia,serif;font-size:34px;font-weight:400;line-height:1.1}
-.stat span{font-size:14px;font-weight:600;color:#6E5A4B}
-.main{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
-.side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
-.detail{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
-.card{border-radius:24px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
-.card h2{font-size:24px}
-.label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6E5A4B;margin:4px 0 0}
-.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
-.field input,.taskadd input{border:0;border-radius:14px;background:#F7F0E6;padding:0 12px;min-height:46px;font-size:16px;color:#33241B}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.prog{border-radius:14px;font-weight:700;font-size:14px;min-height:44px;border:2px solid #EDE3D5;background:#fff;color:#6E5A4B}
-.prog.on{border-color:#A34A30;background:#F2D9CE;color:#33241B}
-.client{width:100%;border-radius:20px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;box-shadow:0 4px 14px rgba(51,36,27,.06);border:2px solid transparent;color:#33241B}
-.client.sel{border-color:#A34A30}
-.row{display:flex;align-items:center;gap:12px;width:100%}
-.av{width:44px;height:44px;border-radius:50%;background:#C9973B;color:#2E2016;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.av.big{width:56px;height:56px;font-size:24px}
-.track{display:block;width:100%;height:8px;border-radius:999px;background:#EDE3D5;overflow:hidden}
-.track i{display:block;height:100%;border-radius:999px;background:#A34A30}
-.badge{align-self:flex-start;border-radius:999px;background:#C9973B;color:#2E2016;font-size:12px;font-weight:700;padding:4px 10px}
-.hero{border-radius:24px;background:#3B2A20;color:#FBF6EE;padding:22px;display:flex;flex-direction:column;gap:14px}
-.hero h2{font-size:30px;line-height:1.1}
-.hero .mail{font-size:14px;color:#E9D8BE;word-break:break-all}
-.pill{margin-left:auto;border-radius:999px;background:#F7F0E6;color:#33241B;font-size:13px;font-weight:700;padding:6px 12px}
-.hero .track{height:10px;background:#5A4536}
-.hero .track i{background:#C9973B}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.pilar{min-height:68px;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;color:#33241B;background:#fff;border:2px solid var(--c)}
-.pilar.lock{background:#EDE3D5;border:2px dashed #CDB9A0}
-.pilar .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--t);color:var(--c)}
-.pilar.lock .ic{background:#F7F0E6;color:#8A7563}
-.pilar b{display:block;font-size:15px}
-.pilar small{display:block;font-size:13px;color:#6E5A4B}
-.pair{display:flex;flex-wrap:wrap;gap:20px}
-.pair>.card{flex:1 1 300px;min-width:0}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day{display:flex;flex-direction:column;align-items:center;gap:6px}
-.day .bx{height:96px;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.day .bx i{display:block;width:70%;max-width:28px;border-radius:8px}
-.day span{font-size:12px;font-weight:700;color:#6E5A4B}
-.hb{display:flex;flex-wrap:wrap;gap:8px}
-.hb span{border-radius:999px;font-size:14px;font-weight:700;padding:8px 14px}
-.rueda{display:flex;flex-direction:column;gap:10px}
-.rueda .r{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:10px;font-size:14px;font-weight:600}
-.rueda .t{height:10px;border-radius:999px;background:#EDE3D5;overflow:hidden}
-.rueda .t i{display:block;height:100%;border-radius:999px}
-.task{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:16px;background:#FBF6EE;padding:10px 12px}
-.task .tx{flex:1 1 220px;font-size:15px;line-height:1.35}
-.chip{border-radius:999px;font-size:13px;font-weight:700;padding:6px 12px}
-.x{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center}
-.taskadd{display:flex;gap:8px}
-.taskadd input{flex:1 1 auto;min-width:0}
-.msg{margin:0;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.4}
-.msg.ok{background:#E3E1CC;color:#3E4224}
-.msg.err{background:#F2D9CE;color:#7A2E1C}
-.box{border-radius:16px;background:#F7F0E6;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.login{width:100%;max-width:380px}
-.login .z{width:56px;height:56px;border-radius:50%;background:#C9973B;color:#fff;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
-.empty{border:2px dashed #D9C7B0;border-radius:24px;padding:24px;text-align:center}
-#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#33241B;color:#F7F0E6;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:9;max-width:90vw;text-align:center}
+:root{color-scheme:light;--bg:#F7F0E6;--card:#FFFFFF;--ink:#33241B;--soft:#6E5A4B;--line:#EADBC8;--olive:#6B7043;--brown:#7A5236;--rust:#A34A30}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Outfit',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #C9973B;outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:9px 22px 9px 16px;box-shadow:0 6px 16px rgba(51,36,27,.12),inset 0 -3px 0 rgba(0,0,0,.06)}
+.card{background:var(--card);border-radius:22px;box-shadow:0 4px 14px rgba(51,36,27,.07);padding:18px}
+.muted{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px clamp(16px,3vw,32px);background:#FFFDF9;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.back{align-self:flex-start;border:0;background:var(--card);border-radius:999px;min-height:42px;padding:0 16px;font-weight:700;color:var(--brown);box-shadow:0 2px 6px rgba(51,36,27,.06)}
+@media(min-width:1000px){body{padding-left:280px}.top{margin-left:-280px;padding-left:calc(280px + 32px)}aside{transform:none!important;width:280px!important;top:0;box-shadow:none!important;border-right:1px solid var(--line);background:#FBF6EE;z-index:7}.scrim{display:none}#sx{display:none}.tb .hb{display:none}.tb{pointer-events:none}}
+.tb{border:0;font-family:'DM Serif Display',Georgia,serif;font-size:30px;line-height:1.1;background:#EDF0E3;color:#4F5430;min-height:52px}.tb .hb{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800}
+.top .hoy{font-size:15px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 6px}
+</style>
+<header class="top">
+  <button type="button" class="pill tb" id="menu" aria-expanded="false" aria-controls="side"><span aria-hidden="true" class="hb">☰</span><span aria-hidden="true">🌿</span>Centro ZIL</button>
+  <span class="hoy" id="hoy"></span>
+</header>
+
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:8px clamp(16px,3vw,32px) 40px}
+.scrim{position:fixed;inset:0;background:rgba(51,36,27,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:7}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);background:var(--bg);z-index:8;display:flex;flex-direction:column;gap:14px;padding:18px 16px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:8px 0 28px rgba(51,36,27,.18)}
+aside.on{transform:none}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shead h2{font-size:26px}
+.x{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#EADBC8;font-weight:800}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{display:flex;align-items:center;gap:12px;border:0;background:var(--card);border-radius:18px;padding:12px 14px;min-height:56px;font-size:16px;font-weight:700;text-align:left;box-shadow:0 2px 8px rgba(51,36,27,.05)}
+.menu button[aria-current=page]{box-shadow:0 0 0 2.5px var(--brown)}
+.menu i{font-style:normal;font-size:20px}
+.menu span{margin-left:auto;font-size:13px;color:var(--soft);font-weight:700}
+.grp{font-size:12px;font-weight:800;color:var(--soft);margin:8px 4px 0;letter-spacing:.02em}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 12px}
+.me b{font-size:15px}.me small{font-size:12px;color:var(--soft)}
+.search{width:100%;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:11px 16px;font-size:16px;min-height:46px}
+.lbl{font-size:13px;font-weight:800;color:var(--soft);margin:4px 2px 0}
+.cl{display:flex;flex-direction:column;gap:8px}
+.cl button{display:flex;align-items:center;gap:12px;border:0;background:var(--card);border-radius:18px;padding:10px 12px;text-align:left;min-height:56px;box-shadow:0 2px 8px rgba(51,36,27,.05)}
+.cl button[aria-current=true]{box-shadow:0 0 0 2.5px var(--brown)}
+.av{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#33241B}
+.cl b{display:block;font-size:15px}.cl small{font-size:13px;color:var(--soft)}
+.dot{margin-left:auto;flex:0 0 10px;height:10px;border-radius:50%}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.al{border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.35}
+.ses{display:flex;flex-direction:column;gap:6px}
+.ses div{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px}
+.ses b{flex:0 0 64px;color:var(--rust);font-size:13px}
+</style>
+<div class="wrap">
+<div class="scrim" id="scrim"></div>
+<aside id="side" aria-label="Menú del Centro ZIL">
+  <div class="shead"><h2>🌿 Centro ZIL</h2><button type="button" class="x" id="sx" aria-label="Cerrar menú">✕</button></div>
+  <nav class="menu" aria-label="Secciones">
+    <div class="grp">Principal</div>
+    <button type="button" data-v="inicio"><i>🏡</i>Inicio</button>
+    <button type="button" data-v="sesiones"><i>🗓️</i>Sesiones de hoy<span id="n-se"></span></button>
+    <div class="grp">Seguimiento</div>
+    <button type="button" data-v="clientas"><i>👩‍🦰</i>Mis clientas<span id="n-cl"></span></button>
+    <button type="button" data-v="mensajitos"><i>💌</i>Necesitan un mensajito<span id="n-al"></span></button>
+  </nav>
+  <button type="button" class="newc" data-q="nueva">🌱 Nueva clienta</button>
+  <div class="me"><span class="av" style="background:#EDF0E3">Z</span><span style="min-width:0"><b id="quien">ZIL</b><br><small>Tu espacio de coach</small></span><button type="button" id="salir" class="salir">Salir</button></div>
+</aside>
+
+<style>
+main{display:flex;flex-direction:column;gap:18px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border-radius:26px;padding:22px}
+.hero .big{width:72px;height:72px;font-size:28px}
+.hero h2{font-size:36px}
+.hero p{margin:2px 0 0;color:#5B4739}
+.plan{border:0;border-radius:999px;background:#7A5236;color:#fff;font-weight:800;padding:0 20px;min-height:48px}
+@media(max-width:600px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .plan{grid-column:1/-1}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.sec h3{font-size:24px;margin-bottom:4px}
+.sec .sub{font-size:14px;color:var(--soft);margin:0 0 12px}
+</style>
+<main id="main">
+<style>
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vh h2{font-size:34px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cc{display:flex;flex-direction:column;gap:8px;border:0;border-radius:22px;padding:16px;text-align:left;color:#33241B;box-shadow:0 4px 14px rgba(51,36,27,.07)}
+.cc .top2{display:flex;align-items:center;gap:12px}
+.cc b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:22px}
+.cc small{font-size:13px;color:#5B4739}
+.chipz{display:flex;flex-wrap:wrap;gap:6px}
+.chipz span{background:rgba(255,255,255,.65);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.wk{display:flex;gap:4px}.wk i{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.6)}.wk i.on{background:#6B7043}
+.lrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 2px 8px rgba(51,36,27,.05);flex-wrap:wrap}
+.lrow b,.ses .lrow b{flex:0 1 auto;color:var(--ink);font-size:16px}.lrow .t{flex:0 0 78px;color:var(--rust);font-weight:800}
+.lrow button{margin-left:auto}
+.empty{color:var(--soft);font-size:15px}
+</style>
+<div id="v-clientas" class="view" hidden>
+  <div class="vh"><h2>Mis clientas</h2><input class="search" id="q" type="search" placeholder="Buscar por nombre" aria-label="Buscar clienta" style="max-width:320px"></div>
+  <div class="cards" id="clients"></div>
+</div>
+<style>
+.greet small{font-size:15px;color:var(--soft)}
+.greet h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05}
+.greet h2 span{color:var(--soft)}
+.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr);gap:14px}
+@media(max-width:900px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px rgba(51,36,27,.06);display:flex;flex-direction:column;gap:2px}
+.kpi .h{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--soft)}
+.kpi b{font-size:30px;font-weight:800;line-height:1.1}
+.kpi b small{font-size:15px;color:var(--soft);font-weight:700}
+.kpi .d{font-size:13px;font-weight:700}
+.wk2{grid-column:3;grid-row:1/span 2;border-radius:22px;padding:20px;background:#E3D5E8;display:flex;gap:16px;align-items:center}
+.wk2 .e{font-size:64px;line-height:1;flex:0 0 auto}
+.wk2 h3{font-size:24px}
+.wk2 p{margin:4px 0 8px;font-size:14px;color:#4A3460}
+.wk2 .tag{display:inline-block;background:rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;color:#5E4480}
+@media(max-width:900px){.wk2{grid-column:1/-1;grid-row:auto}}
+.quick{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.qt{flex:0 0 170px;scroll-snap-align:start;border:0;border-radius:22px;min-height:130px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#33241B;font-size:16px;font-weight:700}
+.qt i{font-style:normal;font-size:36px}
+.duo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:8px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart i{width:100%;max-width:34px;border-radius:10px 10px 4px 4px;background:#C9B7DA}
+.chart i.now{background:#8C6FA8}
+.chart span{font-size:12px;color:var(--soft);font-weight:700}
+.help{display:flex;flex-direction:column;gap:12px}
+.help .r{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.help .r small{color:var(--soft)}
+.help .b{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.help .b i{display:block;height:100%;border-radius:999px}
+.vh a,.linkb{border:0;background:none;color:var(--rust);font-weight:800;font-size:14px}
+</style>
+<div id="v-inicio" class="view" hidden>
+  <div class="greet"><small id="saludo"></small><h2 id="frase"></h2></div>
+  <div class="dash" id="kpis"></div>
+  <div class="vh"><h3 style="font-size:22px">Accesos rápidos</h3></div>
+  <div class="quick" id="quick"></div>
+  <div class="duo">
+    <section class="card"><div class="vh"><h3 style="font-size:22px">Ánimo de tus clientas</h3><span class="muted" style="font-size:13px">Últimos 7 días</span></div><div class="chart" id="chart"></div></section>
+    <section class="card"><div class="vh"><h3 style="font-size:22px">Lo que más las ayuda</h3></div><p class="muted" style="font-size:13px;margin:2px 0 12px">Las herramientas que más tienen abiertas.</p><div class="help" id="help"></div></section>
+  </div>
+  <div class="duo">
+    <section class="card"><div class="vh"><h3 style="font-size:22px">Sesiones de hoy</h3><button type="button" class="linkb" data-v="sesiones">Ver todas ›</button></div><div id="ses2" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div></section>
+    <section class="card"><div class="vh"><h3 style="font-size:22px">Necesitan un mensajito</h3><button type="button" class="linkb" data-v="mensajitos">Ver todas ›</button></div><div id="al2" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div></section>
+  </div>
+</div>
+<div id="v-sesiones" class="view" hidden>
+<style>
+.sesg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.sesg{grid-template-columns:minmax(0,1fr)}.sesg .cal{order:-1}}
+/* calendario café anterior (por si lo quieres de vuelta): fondo #4A3226, letras blancas, seleccionado #F3C46B */
+.cal{background:#fff;color:#33241B;border:2px solid #EADBC8;border-radius:24px;padding:16px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
+.cal .ctop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal .ctop b{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;color:#33241B}
+.cal .ctop button{border:0;background:#F4EBDD;color:#6E5A4B;border-radius:999px;width:40px;height:40px;font-size:18px}
+.cal .gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .gr span{font-size:12px;font-weight:800;color:#A08A76;padding:4px 0}
+.cal .gr button{border:0;background:none;color:#33241B;border-radius:14px;min-height:44px;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.cal .gr button.out{color:#C9B8A8}
+.cal .gr button.td{outline:2px solid #C0632A;outline-offset:-2px}
+.cal .gr button.sel{background:#E3D5E8;color:#33241B}
+.cal .gr button i{display:flex;gap:2px;height:6px}
+.cal .gr button i u{width:6px;height:6px;border-radius:50%;display:block}
+.cal .hoyb{margin-top:10px;width:100%;border:0;border-radius:999px;background:#F4EBDD;color:#6E5A4B;font-weight:800;padding:10px}
+</style>
+  <div class="vh"><h2 id="sesT">Sesiones de hoy</h2><span class="muted" id="hoy2"></span></div>
+  <div class="sesg">
+    <div><p class="muted" id="sesSub" style="margin:0 0 10px;font-size:14px"></p><div class="ses" id="ses" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    <section class="cal" aria-label="Calendario de sesiones"><div class="ctop"><button type="button" id="calP" aria-label="Mes anterior">‹</button><b id="calM"></b><button type="button" id="calN" aria-label="Mes siguiente">›</button></div><div class="gr" id="calG"></div><button type="button" class="hoyb" id="calH">Volver a hoy</button></section>
+  </div>
+</div>
+<div id="v-mensajitos" class="view" hidden>
+  <div class="vh"><h2>Necesitan un mensajito</h2></div>
+  <div id="alerts" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+<div id="v-perfil" class="view" style="display:flex;flex-direction:column;gap:18px">
+  <button type="button" class="back" data-v="clientas">‹ Mis clientas</button>
+  <section class="hero" id="hero"></section>
+  <section class="card sec" aria-labelledby="h-met"><h3 id="h-met">🌱 Método ZIL · 8 semanas</h3><div id="metodo"></div></section>
+  <div class="dash" id="pkpis"></div>
+  <div class="vh"><h3 style="font-size:22px">Sus herramientas de hoy</h3><span class="muted" style="font-size:13px">Toca el candadito para cerrarla o abrirla</span></div>
+  <div class="quick" id="ptiles"></div>
+  <div class="duo">
+    <section class="card sec" style="margin:0" aria-labelledby="h-heat"><h3 id="h-heat">Cuándo usa su app</h3><p class="sub">Últimas 4 semanas: más oscuro, más días activa.</p><div class="heat" id="heat"></div></section>
+    <section class="card" style="display:flex;flex-direction:column;max-height:340px"><div class="vh"><h3 style="font-size:22px">Lo que la está ayudando</h3></div><p class="muted" style="font-size:13px;margin:2px 0 12px">Días seguidos usando cada cosa. Solo lo que tiene abierto.</p><div class="help" id="phelp" style="flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px;overscroll-behavior:contain"></div></section>
+  </div>
+
+<style>
+.plans{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.plans button{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:700}
+.plans button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fff}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tool{position:relative;display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;min-height:58px;border:0;text-align:left;font-size:14px;font-weight:700;color:#33241B}
+.tool.off{background:#B29985!important;color:#fff}
+.tool .lk{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#4A3226;border:2px solid var(--bg);display:none;place-items:center}
+.tool.off .lk{display:grid}
+.sw{margin-left:auto;flex:0 0 38px;height:22px;border-radius:999px;background:rgba(255,255,255,.7);position:relative}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#6B7043;transition:left .15s}
+.tool:not(.off) .sw::after{left:19px}
+.tool.off .sw::after{background:#4A3226}
+.prev{margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:14px}
+.prev p{margin:0;font-size:14px;color:var(--soft);flex:1 1 220px}
+.ptile{position:relative;width:150px;border-radius:18px;padding:12px;background:#B29985;color:#fff;border:0;text-align:left}
+.ptile b{display:block;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:19px}
+.ptile span{font-size:12px;opacity:.9}
+</style>
+  <section class="card sec" aria-labelledby="h-tools">
+    <h3 id="h-tools">Sus herramientas</h3>
+    <p class="sub">Abre o cierra lo que ve en su app. Lo cerrado le sale café con candadito. Aquí no ves su información privada.</p>
+    <div class="tools" id="tools"></div>
+    <div class="prev">
+      <p>Así lo ve ella en su app cuando algo está apagado. Toca la tarjeta para ver su mensajito.</p>
+      <button type="button" class="ptile" id="ptile"><b>Finanzas</b><span>🔒 Por ahora cerrado</span></button>
+    </div>
+  </section>
+
+<style>
+.pil{display:flex;flex-direction:column;gap:12px}
+.pr{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.pr b{font-weight:700}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.pr em{font-style:normal;font-weight:800;text-align:right}
+.key{display:flex;gap:14px;font-size:13px;color:var(--soft);margin-top:4px}
+.key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+<style>
+.wcomp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:96px;height:96px}
+.wl{display:flex;flex-direction:column;gap:6px}
+.wl div{display:flex;align-items:center;gap:10px;font-size:14px}
+.wl em{margin-left:auto;font-style:normal;font-weight:800;font-size:13px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.heat i{aspect-ratio:1;border-radius:8px;max-height:34px}
+.heat b{font-size:12px;color:var(--soft);text-align:center}
+</style>
+<div class="grid2">
+  <section class="card sec" aria-labelledby="h-wk"><h3 id="h-wk">Su semana</h3><p class="sub">Lo que completó de su plan de esta semana.</p><div class="wcomp"><svg class="ring" viewBox="0 0 42 42" id="ring" aria-hidden="true"></svg><div class="wl" id="wl"></div></div></section>
+  <section class="card"><div class="vh"><h3 style="font-size:22px">Su ánimo · últimos 7 días</h3></div><div class="chart" id="pchart"></div></section>
+</div>
+<div class="grid2">
+  <section class="card sec" aria-labelledby="h-prog">
+    <h3 id="h-prog">Su progreso</h3>
+    <p class="sub">Los cinco pilares: cómo empezó y cómo va ahora, del 1 al 10.</p>
+    <div class="pil" id="pil"></div>
+    <div class="key"><span style="--c:#D9C7B0">Al empezar</span><span style="--c:#6B7043">Ahora</span></div>
+  </section>
+
+<style>
+.msg textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:0;border-radius:999px;background:#F8E6B4;color:#5A3E10;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;min-height:46px;padding:0 20px;font-weight:800}
+.btn.g{background:var(--olive);color:#fff}.btn.l{background:#F1E2C2;color:#7A5236}
+.ok{font-size:14px;font-weight:700;color:var(--olive);min-height:22px;margin-top:8px}
+</style>
+  <section class="card sec msg" aria-labelledby="h-msg">
+    <h3 id="h-msg">Un mensajito de ánimo</h3>
+    <p class="sub">Para la mitad de la semana. Escoge uno o escríbelo tú.</p>
+    <div class="chips" id="chips"></div>
+    <textarea id="msgtx" aria-label="Mensaje para tu clienta"></textarea>
+    <div class="row"><button type="button" class="btn g" id="wa">Abrir WhatsApp</button><button type="button" class="btn l" id="copy">Copiar</button></div>
+    <div class="ok" id="ok" role="status"></div>
+  </section>
+</div>
+
+<style>
+.ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.ficha{grid-template-columns:minmax(0,1fr)}}
+.fq{background:var(--bg);border-radius:16px;padding:10px 12px;font-size:14px}
+.fq b{display:block;font-size:12px;color:var(--rust);font-weight:800;margin-bottom:2px}
+.notes{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.nt{border-left:4px solid #C9973B;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.nt small{display:block;color:var(--soft);font-weight:700;font-size:12px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:10px 14px;font-size:16px;min-height:46px}
+</style>
+  <section class="card sec" aria-labelledby="h-ficha">
+    <h3 id="h-ficha">Su ficha</h3>
+    <p class="sub">Lo que contestó en el cuestionario de inicio y tus notas de cada sesión.</p>
+    <div class="ficha" id="ficha"></div>
+    <div class="lbl" style="margin-top:16px">Mis notas de sesión <small style="font-weight:600;color:var(--soft)">(se guardan en este aparato)</small></div>
+    <div class="notes" id="notes"></div>
+    <form class="add" id="addnote"><input id="notein" placeholder="Escribe una nota de hoy…" aria-label="Nueva nota de sesión"><button class="btn g" type="submit">Guardar</button></form>
+  </section>
+  <section class="card sec" aria-labelledby="h-tar">
+    <h3 id="h-tar">Tareas que le asigno</h3>
+    <p class="sub">Le salen en su app. Ella las marca cuando las hace y tú las revisas.</p>
+    <div class="notes" id="tlist"></div>
+    <form class="add" id="taddf"><input id="tin" placeholder="Escribe una tarea nueva…" aria-label="Nueva tarea" autocomplete="off"><button class="btn g" type="submit">Asignar</button></form>
+  </section>
+</div>
+</main>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+.dlg.on{display:flex}
+.dlg div{background:#FBF6EE;color:#33241B;border-radius:24px;max-width:340px;padding:22px;text-align:center;box-shadow:0 18px 40px rgba(51,36,27,.3)}
+.dlg h3{font-size:24px;margin:6px 0}
+.dlg p{margin:0 0 14px;color:#5B4739}
+</style>
+<style>
+.bnav{display:none}
+@media(max-width:999px){
+ .bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#4A3226;border-radius:28px;padding:8px;z-index:6;box-shadow:0 10px 26px rgba(51,36,27,.3)}
+ .bnav button{border:0;background:transparent;color:#E8D6BF;border-radius:20px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700}
+ .bnav button i{font-style:normal;font-size:20px}
+ .bnav button[aria-current=page]{background:#F3C46B;color:#33241B}
+ body{padding-bottom:110px}
+ .tb .hb{display:none}.tb{pointer-events:none;font-size:24px!important}
+ .top .hoy{display:none}.top{justify-content:center}
+}
+</style>
+<nav class="bnav" aria-label="Secciones">
+  <button type="button" data-v="inicio"><i>🏡</i>Inicio</button>
+  <button type="button" data-v="sesiones"><i>🗓️</i>Hoy</button>
+  <button type="button" data-v="clientas"><i>👩‍🦰</i>Clientas</button>
+  <button type="button" data-v="mensajitos"><i>💌</i>Mensajitos</button>
+</nav>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div><div aria-hidden="true" style="font-size:34px">🌱</div><h3 id="dlgt">Todavía no</h3><p id="dlgp">Esto lo abrimos juntas cuando estés lista. Paso a paso. 🤍</p><button type="button" class="btn g" id="dlgx">Entendido</button></div></div>
+
+
+<style>
+.mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.mwk{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
+.mwk b{display:block;font-size:12px;color:var(--rust);font-weight:800;margin-bottom:2px;text-transform:none}
+.mwk em{display:block;font-style:normal;color:#6E5A4B;font-size:13px;margin-top:4px}
+.mwk.now{background:#EDF0E3;margin:10px 0 8px}
+.wk.big{margin:8px 0}.wk.big i{height:12px;background:#EFE4D4}.wk.big i.on{background:#6B7043}
+.btn.ghost2{background:transparent;border:2px solid var(--line);color:#7A2E1C}
+.task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:8px 10px}
+.task .tx{flex:1 1 200px;font-size:15px}.task .chip{border-radius:999px;font-size:12px;font-weight:800;padding:5px 10px}
+.tdel{border:0;background:transparent;width:40px;height:40px;border-radius:50%;font-size:16px;color:#6E5A4B}
+.newc{border:0;border-radius:999px;background:#6B7043;color:#fff;font-weight:800;min-height:46px;margin-top:10px}
+.me .salir{margin-left:auto;border:2px solid var(--line);background:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-weight:700;color:#5B4739}
+#gate{position:fixed;inset:0;background:#FBF6EE;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden]{display:none}
+#gate .gc{width:100%;max-width:380px;background:#fff;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(51,36,27,.1)}
+#gate h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:34px;margin:0}
+#gate label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#gate input,#nueva input{border:2px solid var(--line);border-radius:14px;background:#FBF6EE;min-height:48px;padding:0 12px;font-size:16px;color:#33241B}
+.gerr{margin:0;border-radius:12px;background:#F2D9CE;color:#7A2E1C;padding:10px 12px;font-size:14px;font-weight:700}
+#nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
+#nueva.on{display:flex}
+#nueva .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+#nueva label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#nmsg{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;word-break:break-word}
+#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#33241B;color:#F7F0E6;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
+@media(min-width:1000px){#status{bottom:24px}}
+</style>
+<div id="gate"><div class="gc">
+  <span aria-hidden="true" style="font-size:34px">🌿</span><h1>Centro ZIL</h1>
+  <form id="gform" style="display:flex;flex-direction:column;gap:12px" novalidate>
+    <label for="ge">Correo<input id="ge" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label for="gp">Contraseña<input id="gp" type="password" autocomplete="current-password"></label>
+    <p class="gerr" id="gerr" role="alert" hidden></p>
+    <button class="btn g" id="gb" type="submit">Entrar</button>
+    <p class="muted" style="margin:0;font-size:13px">Entras con la misma cuenta de tu app. Solo la coach puede ver esto.</p>
+  </form>
+  <div id="gmsg" hidden><p class="muted" id="gmtx" role="status" style="font-size:15px"></p><button type="button" class="btn l" id="gsalir" hidden>Cerrar sesión</button></div>
+</div></div>
+<div id="nueva" role="dialog" aria-modal="true" aria-labelledby="nt"><div class="nc">
+  <h3 id="nt" style="font-size:26px;margin:0">🌱 Nueva clienta</h3>
+  <form id="nform" style="display:flex;flex-direction:column;gap:12px" novalidate>
+    <label for="nn">Nombre<input id="nn" type="text" autocomplete="off" placeholder="Ej.: Ana"></label>
+    <label for="ne">Correo<input id="ne" type="email" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="correo@ejemplo.com"></label>
+    <p class="gerr" id="nerr" role="alert" hidden></p>
+    <button class="btn g" id="nb" type="submit">Crear su cuenta</button>
+    <p class="muted" style="margin:0;font-size:13px">Se crea su cuenta con una contraseña temporal. Después, en su perfil, tocas “Empezar Método ZIL”.</p>
+  </form>
+  <div id="nlisto" hidden style="display:flex;flex-direction:column;gap:10px">
+    <p class="ok" style="margin:0">¡Listo! Su cuenta quedó creada. Mándale este mensaje:</p>
+    <div id="nmsg"></div>
+    <div class="row" style="margin:0"><button type="button" class="btn g" id="ncopy">Copiar mensaje</button><button type="button" class="btn l" id="nver">Ver su perfil</button></div>
+    <p class="muted" style="margin:0;font-size:13px">Guarda la contraseña temporal ahora: no se vuelve a mostrar.</p>
+  </div>
+  <button type="button" class="btn l" id="nx">Cerrar</button>
+</div></div>
 <p id="status" role="status" hidden></p>
 <script>
-(function () {
-  var CFG = { url: 'https://hgsctrcjitladfisqlbj.supabase.co', key: 'sb_publishable_uuotFF_njN5nry3gc1qOpA_viX_hZSu' };
-  var APP_URL = 'https://metodo-zil-app.vercel.app';
-  var SESSION_KEY = 'metodo-zil-coach-sesion';
-  var app = document.getElementById('app');
-  var statusEl = document.getElementById('status');
+(function(){
+// ===== Conexión con Supabase (igual que la app) =====
+const CFG={url:'https://hgsctrcjitladfisqlbj.supabase.co',key:'sb_publishable_uuotFF_njN5nry3gc1qOpA_viX_hZSu'};
+const APP_URL='https://metodo-zil-app.vercel.app', SESSION_KEY='metodo-zil-coach-sesion';
+let SES=null;
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}}, lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}, lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+function api(path,o){o=o||{};const h=Object.assign({apikey:CFG.key,'Content-Type':'application/json'},o.headers||{});if(o.auth&&SES)h.Authorization='Bearer '+SES.access_token;
+ return fetch(CFG.url+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(r=>r.text().then(t=>{let d=null;try{d=t?JSON.parse(t):null;}catch(e){d=t;}
+  if(!r.ok){const er=new Error((d&&(d.error_description||d.msg||d.message||d.error))||('Error '+r.status));er.status=r.status;throw er;}return d;}));}
+function keep(d){SES={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:d.user};lsSet(SESSION_KEY,JSON.stringify(SES));}
+function fresh(){if(!SES)return Promise.reject(new Error('sin sesión'));if(Date.now()<SES.expires_at-60000)return Promise.resolve();return api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SES.refresh_token}}).then(keep);}
+const db=(p,o)=>fresh().then(()=>api('/rest/v1/'+p,Object.assign({auth:true},o||{})));
 
-  var PILARES = [
-    { id: 'orden', name: 'Mi 2027', c: '#6B7043', t: '#E3E1CC', path: 'M12 22v-6M12 16c-4 0-7-2.5-7-6a7 7 0 0 1 14 0c0 3.5-3 6-7 6z' },
-    { id: 'habitos', name: 'Hábitos', c: '#B5543A', t: '#F2D9CE', path: 'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4' },
-    { id: 'metas', name: 'Metas', c: '#A87A24', t: '#F1E2C2', path: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0' },
-    { id: 'emociones', name: 'Emociones', c: '#7A5236', t: '#E8D8CA', path: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
-    { id: 'conciencia', name: 'Conciencia', c: '#C0632A', t: '#F4DCC8', path: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }
-  ];
-  var HERR = [
-    { id: 'pegarFin', name: 'Pegar movimientos (Finanzas)', c: '#4A3226', t: '#E8D8CA', path: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5' },
-    { id: 'pegarInv', name: 'Pegar productos (Inventario)', c: '#A87A24', t: '#F1E2C2', path: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5' }
-  ];
-  var MOODS = [['Muy mal', '#B5543A'], ['Mal', '#C0632A'], ['Regular', '#C9973B'], ['Bien', '#8C8A3E'], ['Muy bien', '#6B7043']];
-  var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-  var TAREA = [
-    ['Pendiente', 'background:#EDE3D5;color:#5E4B3D'],
-    ['Hecha · por revisar', 'background:#C9973B;color:#2E2016'],
-    ['Revisada', 'background:#E3E1CC;color:#4F5330']
-  ];
+// ===== Herramientas y el Método ZIL de 8 semanas (lo mismo está en la app) =====
+const LOCK='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
+const LOCKB='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
+const TOOLS=[['calendario','Calendario','🗓️','#F6D5C9'],['animo','Cómo me siento','😊','#F2D9CE'],['notas','Notas y súper','📝','#E8D8CA'],['metas','Metas','🎯','#F4DCC8'],['ejercicio','Ejercicio','🏃‍♀️','#F1E2C2'],['lindas','Cosas lindas','🌸','#F8E6B4'],['conciencia','Me doy cuenta','☀️','#E3E1CC'],['descubro','Me descubro','🌷','#F8E6B4'],['meditar','Meditar','🧘‍♀️','#EDF0E3'],['mapa','Mi 2027','🗺️','#D6E4E1'],['diario','Diario','🌙','#E3D5E8'],['vision','Tablero de visión','🖼️','#D7DEEB'],['bucket','Lista de sueños','✨','#E3D5E8'],['querida','Querida yo','💌','#F2D9CE'],['frasco','Frasco de recuerdos','🫙','#E8D8CA'],['viajes','Viajes','✈️','#D7DEEB'],['finanzas','Finanzas','💰','#F8E6B4'],['videos','Videos','🎬','#D7DEEB']];
+const TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));
+const PLAN8=[{t:['calendario','animo','notas']},{t:['metas']},{t:['ejercicio','lindas']},{t:['conciencia','descubro','meditar'],tarea:'Escribir sus metas en un papel'},{t:['mapa','diario'],tarea:'Pasar sus metas a Mi 2027'},{t:['vision'],tarea:'Armar su Vision board'},{t:['bucket','querida']},{t:['frasco','viajes'],tarea:'Cierre: repasar el camino y celebrar'}];
+const INPLAN=new Set(PLAN8.flatMap(w=>w.t));
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=k=>{const a=String(k).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+function semanaDe(r){if(!r.metodo_inicio)return 0;const d=Math.floor((TODAY-pd(r.metodo_inicio))/86400000);return Math.max(1,Math.floor(d/7)+1+(+r.metodo_ajuste||0));}
+function abiertas(r){const A=r.abiertas_a_mano||[],X=r.cerradas_a_mano||[];
+ if(!r.metodo_inicio){const cl=new Set(r.cerradas||[]);return TOOLS.map(t=>t[0]).filter(t=>!cl.has(t));}
+ const w=Math.min(8,semanaDe(r)),s=new Set();PLAN8.slice(0,w).forEach(p=>p.t.forEach(t=>s.add(t)));A.forEach(t=>s.add(t));X.forEach(t=>s.delete(t));return TOOLS.map(t=>t[0]).filter(t=>s.has(t));}
 
-  var S = { session: null, clientas: [], estados: {}, tareas: [], sel: null, showNew: false, nProg: '21', creada: null, newErr: '', busy: false };
+// ===== Datos =====
+let R=[],EST={},TAREAS=[],C=[],sel=null;
+const PAST=['#F6D5C9','#D7DEEB','#E3E1CC','#F8E6B4','#E3D5E8','#EDF0E3','#F4DCC8','#D6E4E1'], DOTC=['#B5543A','#4C6FA5','#6B7043','#C9973B','#8C6FA8','#4F5430','#C0632A','#3E7A70'];
+const MOODN=['Muy mal','Mal','Regular','Bien','Muy bien'];
+function fechas(o,out,depth){if(!o||depth>4)return out;if(Array.isArray(o)){o.forEach(x=>fechas(x,out,depth+1));return out;}
+ if(typeof o==='object'){for(const k in o){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out.add(k);else if(k==='fecha'&&typeof o[k]==='string'&&/^\d{4}-\d{2}-\d{2}/.test(o[k]))out.add(o[k].slice(0,10));fechas(o[k],out,depth+1);}}return out;}
+function sesionesDe(d){const EV=(d&&d.ev)||{},out=[];for(const k in EV)(EV[k]||[]).forEach(e=>{if(/sesi[oó]n|coach/i.test(e.t||''))out.push(Object.assign({orig:k},e));});return out;}
+function sesOnDay(ses,day){const k=dk(day);return ses.filter(e=>{if(e.orig===k)return true;const o=pd(e.orig);if(day<=o||!e.rep||e.rep==='no')return false;
+ if(e.rep==='dia'||e.rep==='hora')return true;if(e.rep==='semana')return day.getDay()===o.getDay();if(e.rep==='dias')return (e.dias||[]).indexOf(day.getDay())>=0;if(e.rep==='mes')return day.getDate()===o.getDate();return false;});}
+const hhmm=e=>{const h=+e.h||0,m=+e.m||0;return ((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');};
+const toolDays={animo:d=>Object.keys(d.moodLog||{}),calendario:d=>Object.keys(d.ev||{}),finanzas:d=>(d.fin||[]).map(f=>f.fecha).filter(Boolean),meditar:d=>Object.keys(d.hoyPlan||{}).filter(k=>d.hoyPlan[k]&&d.hoyPlan[k].med),diario:d=>Object.keys(d.diario||{}),ejercicio:d=>Object.keys(d.exSt||{}).filter(k=>/^\d{4}-/.test(k))};
+function mapC(){C=R.map((r,i)=>{const e=EST[r.user_id]||{},d=e.datos||{};const act=fechas(d,new Set(),0);
+ const last=e.actualizado?Math.max(0,Math.floor((TODAY-new Date(new Date(e.actualizado).toDateString()))/86400000)):null;
+ const ml=d.moodLog||{};let mv=null;for(let k=0;k<7&&mv===null;k++){const v=ml[dk(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-k))];if(typeof v==='number')mv=v;}
+ const sc=d.scores||{},now=['conciencia','emociones','orden','habitos','metas'].map(x=>+sc[x]||0),si=d.scoresIni||sc,ini=['conciencia','emociones','orden','habitos','metas'].map(x=>+si[x]||0);
+ const w=semanaDe(r);
+ return {id:r.user_id,r:r,d:d,n:r.nombre||'Sin nombre',correo:r.correo||'',c:PAST[i%PAST.length],dot:DOTC[i%DOTC.length],sem:Math.min(8,w),semRaw:w,last:last,mood:mv===null?null:MOODN[mv],mv:mv,
+  on:abiertas(r),ini:ini,now:now,act:act,ses:sesionesDe(d),nunca:!e.actualizado};});}
+function load(){return Promise.all([db('clientas?select=*&order=creado.asc'),db('tareas?select=*&order=creado.asc')]).then(([cl,ta])=>{R=cl||[];TAREAS=ta||[];
+ if(!R.length){EST={};mapC();return;}return db('estados?select=user_id,datos,actualizado&user_id=in.('+R.map(r=>r.user_id).join(',')+')').then(rows=>{EST={};(rows||[]).forEach(x=>EST[x.user_id]=x);mapC();});});}
+function save(c,patch,msg){Object.assign(c.r,patch);c.r.cerradas=TOOLS.map(t=>t[0]).filter(t=>abiertas(c.r).indexOf(t)<0);c.on=abiertas(c.r);c.sem=Math.min(8,semanaDe(c.r));c.semRaw=semanaDe(c.r);render();
+ return db('clientas?user_id=eq.'+c.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:Object.assign({},patch,{cerradas:c.r.cerradas})}).then(()=>status(msg||'Guardado ✓'),er=>status('No se pudo guardar: '+er.message,5000));}
+let stT=null;function status(t,ms){const el=$('status');el.textContent=t;el.hidden=!t;clearTimeout(stT);stT=setTimeout(()=>el.hidden=true,ms||1800);}
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nada */ } }
-  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
-  var stT = null;
-  function status(t, ms) { statusEl.textContent = t || ''; statusEl.hidden = !t; clearTimeout(stT); if (t && ms) stT = setTimeout(function () { statusEl.hidden = true; }, ms); }
-
-  // ---------- conexión con Supabase ----------
-  function api(path, opts) {
-    opts = opts || {};
-    var headers = Object.assign({ apikey: CFG.key, 'Content-Type': 'application/json' }, opts.headers || {});
-    if (opts.auth && S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
-    return fetch(CFG.url + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
-      .then(function (r) {
-        return r.text().then(function (t) {
-          var data = null; try { data = t ? JSON.parse(t) : null; } catch (e) { data = t; }
-          if (!r.ok) { var err = new Error((data && (data.error || data.error_description || data.msg || data.message)) || ('Error ' + r.status)); err.status = r.status; throw err; }
-          return data;
-        });
-      });
-  }
-  function keep(data) {
-    S.session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user };
-    lsSet(SESSION_KEY, JSON.stringify(S.session));
-  }
-  function fresh() {
-    if (!S.session) return Promise.reject(new Error('sin sesión'));
-    if (Date.now() < S.session.expires_at - 60000) return Promise.resolve();
-    return api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: S.session.refresh_token } }).then(keep);
-  }
-  function db(path, opts) { return fresh().then(function () { return api('/rest/v1/' + path, Object.assign({ auth: true }, opts || {})); }); }
-
-  // ---------- fechas ----------
-  function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function lunes() { var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth(), n.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
-  function diaDe(c) {
-    var p = String(c.inicio || '').split('-').map(Number); if (p.length < 3) return 1;
-    var ini = new Date(p[0], p[1] - 1, p[2]); var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-    return Math.max(1, Math.round((hoy - ini) / 86400000) + 1);
-  }
-  function total(c) { return c.programa === '8s' ? 56 : 21; }
-  function progTxt(c) { return c.programa === '8s' ? 'Programa de 8 semanas' : 'Reto de 21 días'; }
-  function diaTxt(c) {
-    var d = diaDe(c);
-    if (d > total(c)) return 'Programa terminado';
-    return c.programa === '8s' ? 'Semana ' + Math.ceil(d / 7) + ' de 8 · día ' + d : 'Día ' + d + ' de 21';
-  }
-  function pct(c) { return Math.min(100, Math.round(diaDe(c) / total(c) * 100)); }
-  function hace(iso) {
-    if (!iso) return 'Todavía no ha entrado a la app.';
-    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (m < 2) return 'Usó la app hace un momento.';
-    if (m < 60) return 'Usó la app hace ' + m + ' minutos.';
-    var h = Math.round(m / 60); if (h < 24) return 'Usó la app hace ' + h + (h === 1 ? ' hora.' : ' horas.');
-    var d = Math.round(h / 24); return 'Usó la app hace ' + d + (d === 1 ? ' día.' : ' días.');
-  }
-  function porRevisar(id) { return S.tareas.filter(function (t) { return t.user_id === id && t.estado === 1; }).length; }
-
-  // ---------- pantallas ----------
-  function showLogin(msg) {
-    app.innerHTML = '<div class="center"><form id="lf" class="card login" novalidate>'
-      + '<span class="z" aria-hidden="true">Z</span>'
-      + '<span class="kicker">Panel de coach</span><h1 style="font-size:32px">Método ZIL</h1>'
-      + '<label class="field" for="le">Correo<input id="le" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>'
-      + '<label class="field" for="lp">Contraseña<input id="lp" type="password" autocomplete="current-password"></label>'
-      + '<p id="lerr" class="msg err" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</p>'
-      + '<button id="lb" class="btn rust" type="submit">Entrar</button>'
-      + '<p class="small">Entras con la misma cuenta de tu app.</p></form></div>';
-    document.getElementById('lf').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var em = document.getElementById('le').value.trim(), pw = document.getElementById('lp').value;
-      var err = document.getElementById('lerr'), b = document.getElementById('lb');
-      if (!em || !pw) { err.textContent = 'Escribe tu correo y tu contraseña.'; err.hidden = false; return; }
-      b.disabled = true; b.textContent = 'Entrando…';
-      api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: em, password: pw } }).then(function (d) { keep(d); open(); }, function (e2) {
-        b.disabled = false; b.textContent = 'Entrar';
-        err.textContent = e2.status === 400 || e2.status === 401 ? 'El correo o la contraseña no coinciden.' : 'No pudimos conectar. Revisa tu internet.';
-        err.hidden = false;
-      });
-    });
-  }
-  function logout() {
-    var s = S.session; S.session = null; lsDel(SESSION_KEY);
-    if (s) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
-    showLogin('');
-  }
-
-  function open() {
-    app.innerHTML = '<div class="center"><p class="muted">Cargando tu panel…</p></div>';
-    fresh().then(function () { return api('/rest/v1/rpc/es_coach', { method: 'POST', auth: true, body: {} }); }).then(function (ok) {
-      if (!ok) { notCoach(''); return; }
-      return loadAll().then(render);
-    }, function (e) {
-      if (e.status === 401 || e.status === 400 || e.message === 'sin sesión') { logout(); return; }
-      if (e.status === 404) { notCoach('Todavía no están las tablas del panel en Supabase. Corre el texto de panel-coach.sql en el SQL Editor.'); return; }
-      notCoach('No pudimos conectar: ' + e.message);
-    });
-  }
-  function notCoach(why) {
-    app.innerHTML = '<div class="center"><div class="card login"><h1 style="font-size:28px">Solo para la coach</h1>'
-      + '<p class="muted">' + esc(why || 'Esta cuenta (' + ((S.session && S.session.user && S.session.user.email) || '') + ') todavía no está marcada como coach en Supabase.') + '</p>'
-      + '<button class="btn ghost" data-act="logout" type="button">Cerrar sesión</button></div></div>';
-  }
-
-  function loadAll() {
-    return Promise.all([
-      db('clientas?select=*&order=creado.asc'),
-      db('tareas?select=*&order=creado.asc')
-    ]).then(function (r) {
-      S.clientas = r[0] || []; S.tareas = r[1] || [];
-      if (!S.sel || !S.clientas.some(function (c) { return c.user_id === S.sel; })) S.sel = S.clientas[0] ? S.clientas[0].user_id : null;
-      if (!S.clientas.length) { S.estados = {}; return; }
-      var ids = S.clientas.map(function (c) { return c.user_id; }).join(',');
-      return db('estados?select=user_id,datos,actualizado&user_id=in.(' + ids + ')').then(function (rows) {
-        S.estados = {}; (rows || []).forEach(function (x) { S.estados[x.user_id] = x; });
-      });
-    });
-  }
-
-  function icon(path, color, size) {
-    return '<svg aria-hidden="true" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"></path></svg>';
-  }
-  var LOCK = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
-  var OPEN = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2';
-
-  function render() {
-    var focusId = document.activeElement && document.activeElement.id;
-    var focusVal = focusId && document.getElementById(focusId) ? document.getElementById(focusId).value : null;
-    var C = S.clientas;
-    var name = (S.session.user.user_metadata && S.session.user.user_metadata.nombre) || 'ZIL';
-    var h = '<div class="wrap">';
-    h += '<div class="top"><div style="display:flex;flex-direction:column;gap:4px"><span class="kicker">Panel de coach · solo tú lo ves</span>'
-      + '<h1>Hola, ' + esc(name) + '</h1><span class="muted">Aquí manejas las cuentas, los candados y el progreso de tus clientas.</span></div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" data-act="logout">Cerrar sesión</button>'
-      + '<button class="btn rust" type="button" data-act="toggleNew">' + icon('M12 5v14M5 12h14', '#fff', 18) + 'Nueva clienta</button></div></div>';
-
-    var rev = S.tareas.filter(function (t) { return t.estado === 1; }).length;
-    h += '<div class="stats">'
-      + stat(C.length, 'Clientas') + stat(rev, 'Tareas por revisar')
-      + stat(C.filter(function (c) { return c.programa !== '8s'; }).length, 'En el reto de 21 días')
-      + stat(C.filter(function (c) { return c.programa === '8s'; }).length, 'En el programa de 8 semanas') + '</div>';
-
-    h += '<div class="main"><div class="side">';
-    if (S.showNew) h += newForm();
-    if (S.creada) h += creadaBox();
-    h += '<h2 class="label">Mis clientas</h2>';
-    if (!C.length) h += '<div class="empty"><p class="muted">Todavía no tienes clientas. Toca "Nueva clienta" para crear la primera cuenta.</p></div>';
-    C.forEach(function (c) {
-      var n = porRevisar(c.user_id), sel = c.user_id === S.sel;
-      h += '<button type="button" class="client' + (sel ? ' sel' : '') + '" data-act="pick" data-id="' + esc(c.user_id) + '" aria-label="Ver a ' + esc(c.nombre) + (sel ? ' (seleccionada)' : '') + '">'
-        + '<span class="row"><span class="av" aria-hidden="true">' + esc(c.nombre.charAt(0).toUpperCase()) + '</span>'
-        + '<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:16px">' + esc(c.nombre) + '</b>'
-        + '<span class="small">' + esc(progTxt(c)) + ' · ' + esc(diaTxt(c)) + '</span></span></span>'
-        + '<span class="track"><i style="width:' + pct(c) + '%"></i></span>'
-        + (n ? '<span class="badge">' + n + (n === 1 ? ' tarea por revisar' : ' tareas por revisar') + '</span>' : '')
-        + '</button>';
-    });
-    h += '</div><div class="detail">';
-    var cur = C.filter(function (c) { return c.user_id === S.sel; })[0];
-    h += cur ? detail(cur) : '<div class="empty"><p class="muted">Cuando crees una clienta, aquí verás su progreso.</p></div>';
-    h += '</div></div></div>';
-    app.innerHTML = h;
-    if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); if (focusVal !== null) el.value = focusVal; el.focus(); }
-  }
-  function stat(n, l) { return '<div class="stat"><b>' + n + '</b><span>' + esc(l) + '</span></div>'; }
-
-  function newForm() {
-    return '<form id="nf" class="card" novalidate><h2>Nueva clienta</h2>'
-      + '<label class="field" for="nn">Nombre<input id="nn" type="text" placeholder="Ej.: Ana" autocomplete="off"></label>'
-      + '<label class="field" for="ne">Correo<input id="ne" type="email" placeholder="correo@ejemplo.com" autocapitalize="off" spellcheck="false" autocomplete="off"></label>'
-      + '<span class="field">Programa</span><div class="two">'
-      + '<button type="button" class="prog' + (S.nProg === '21' ? ' on' : '') + '" data-act="prog" data-p="21" aria-pressed="' + (S.nProg === '21') + '">Reto 21 días</button>'
-      + '<button type="button" class="prog' + (S.nProg === '8s' ? ' on' : '') + '" data-act="prog" data-p="8s" aria-pressed="' + (S.nProg === '8s') + '">8 semanas</button></div>'
-      + (S.newErr ? '<p class="msg err" role="alert">' + esc(S.newErr) + '</p>' : '')
-      + '<button type="submit" class="btn dark"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Creando…' : 'Crear cuenta') + '</button>'
-      + '<span class="small">Se crea su cuenta con una contraseña temporal. Ella la puede cambiar en Mi perfil.</span></form>';
-  }
-  function mensaje(c) {
-    return 'Hola ' + c.nombre + ', ¡bienvenida al Método ZIL! 🌿\n\nYa tienes tu cuenta en la app:\n' + APP_URL + '\n\nCorreo: ' + c.correo
-      + (c.clave ? '\nContraseña temporal: ' + c.clave + '\n\nCuando entres, puedes cambiarla en Cuenta › Mi perfil.' : '\nEntra con la contraseña que ya tienes.');
-  }
-  function creadaBox() {
-    var c = S.creada;
-    return '<div class="card"><p class="msg ok">¡Listo! La cuenta de ' + esc(c.nombre) + ' quedó creada.</p>'
-      + '<span class="field">Mándale este mensaje:</span><div class="box" id="msgbox">' + esc(mensaje(c)) + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn rust" data-act="copy">Copiar mensaje</button>'
-      + '<button type="button" class="btn ghost" data-act="closeCreada">Cerrar</button></div>'
-      + (c.clave ? '<span class="small">Guarda la contraseña temporal ahora: por seguridad no se vuelve a mostrar.</span>' : '') + '</div>';
-  }
-
-  function detail(c) {
-    var est = S.estados[c.user_id] || null, d = (est && est.datos) || {};
-    var h = '<div class="hero"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">'
-      + '<span class="av big" aria-hidden="true">' + esc(c.nombre.charAt(0).toUpperCase()) + '</span>'
-      + '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><h2>' + esc(c.nombre) + '</h2><span class="mail">' + esc(c.correo || '') + '</span></div>'
-      + '<span class="pill">' + esc(progTxt(c)) + '</span></div>'
-      + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600"><span>' + esc(diaTxt(c)) + '</span><span>' + pct(c) + '%</span></div>'
-      + '<span class="track"><i style="width:' + pct(c) + '%"></i></span>'
-      + '<span style="font-size:14px;color:#E9D8BE">' + esc(hace(est && est.actualizado)) + '</span></div>';
-
-    // Pilares
-    var cand = c.candados || {};
-    h += '<div class="card"><div><h2>Pilares</h2><p class="muted" style="margin:2px 0 0">Toca un pilar para abrirlo o cerrarlo con candado. Ella lo ve la próxima vez que abra la app.</p></div><div class="grid">';
-    PILARES.forEach(function (p) {
-      var lk = !!cand[p.id];
-      h += '<button type="button" class="pilar' + (lk ? ' lock' : '') + '" style="--c:' + p.c + ';--t:' + p.t + '" data-act="lock" data-p="' + p.id + '" aria-label="' + (lk ? 'Abrir el pilar ' : 'Cerrar con candado el pilar ') + esc(p.name) + '">'
-        + '<span class="ic">' + icon(p.path) + '</span><span style="flex:1 1 auto;min-width:0"><b>' + esc(p.name) + '</b><small>' + (lk ? 'Con candado' : 'Abierto') + '</small></span>'
-        + icon(lk ? LOCK : OPEN, lk ? '#6E5A4B' : '#6B7043', 18) + '</button>';
-    });
-    h += '</div></div>';
-
-    // Herramientas que se pueden cerrar con candado
-    h += '<div class="card"><div><h2>Herramientas</h2><p class="muted" style="margin:2px 0 0">Ábrelas o ciérralas con candado para esta clienta.</p></div><div class="grid">';
-    HERR.forEach(function (p) {
-      var lk = !!cand[p.id];
-      h += '<button type="button" class="pilar' + (lk ? ' lock' : '') + '" style="--c:' + p.c + ';--t:' + p.t + '" data-act="lock" data-p="' + p.id + '" aria-label="' + (lk ? 'Abrir ' : 'Cerrar con candado ') + esc(p.name) + '">'
-        + '<span class="ic">' + icon(p.path) + '</span><span style="flex:1 1 auto;min-width:0"><b>' + esc(p.name) + '</b><small>' + (lk ? 'Con candado' : 'Abierta') + '</small></span>'
-        + icon(lk ? LOCK : OPEN, lk ? '#6E5A4B' : '#6B7043', 18) + '</button>';
-    });
-    h += '</div></div>';
-
-    // Cómo se ha sentido + hábitos
-    var L = lunes(), ML = d.moodLog || {}, bars = '', reg = [];
-    for (var i = 0; i < 7; i++) {
-      var day = new Date(L.getFullYear(), L.getMonth(), L.getDate() + i), v = ML[dk(day)];
-      var has = typeof v === 'number' && v >= 0 && v <= 4; if (has) reg.push(v);
-      bars += '<div class="day" role="img" aria-label="' + DIAS[i] + ': ' + (has ? MOODS[v][0] : 'sin registro') + '"><span class="bx"><i style="height:' + (has ? (v + 1) * 18 : 6) + 'px;background:' + (has ? MOODS[v][1] : '#E2D5C3') + '"></i></span><span>' + DIAS[i] + '</span></div>';
-    }
-    var prom = reg.length ? 'Esta semana, en promedio: ' + MOODS[Math.round(reg.reduce(function (a, b) { return a + b; }, 0) / reg.length)][0] : 'Todavía no ha marcado cómo se siente esta semana.';
-    var WK = dk(L), HB = d.hbSt || {}, cnt = [0, 0, 0, 0];
-    Object.keys(HB).forEach(function (k) { if (k.indexOf(WK + ':') === 0 && HB[k] >= 1 && HB[k] <= 3) cnt[HB[k]]++; });
-    h += '<div class="pair"><div class="card"><div><h2>Cómo se ha sentido</h2><p class="muted" style="margin:2px 0 0">' + esc(prom) + '</p></div><div class="week">' + bars + '</div>'
-      + '<span class="small">Más alto y verde: mejor día. Más bajo y rojo: día difícil.</span></div>'
-      + '<div class="card"><div><h2>Hábitos de la semana</h2><p class="muted" style="margin:2px 0 0">Lo que ha marcado esta semana en Mis hábitos.</p></div>'
-      + (cnt[1] + cnt[2] + cnt[3] ? '<div class="hb"><span style="background:#6B7043;color:#fff">' + cnt[1] + ' cumplidos</span><span style="background:#C9973B;color:#2E2016">' + cnt[2] + ' a medias</span><span style="background:#B5543A;color:#fff">' + cnt[3] + ' no cumplidos</span></div>'
-        : '<p class="muted" style="margin:0">Todavía no ha marcado hábitos esta semana.</p>')
-      + '</div></div>';
-
-    // Rueda + preguntas
-    var sc = d.scores || {}, rows = '';
-    PILARES.forEach(function (p) { var v = +sc[p.id] || 0; rows += '<div class="r"><span>' + esc(p.name) + '</span><span class="t"><i style="width:' + v * 10 + '%;background:' + p.c + '"></i></span><b>' + (v || '–') + '</b></div>'; });
-    var qa = d.qAns || {}, nDoy = Object.keys(qa.doy || {}).length, nDes = Object.keys(qa.descubro || {}).length;
-    h += '<div class="pair"><div class="card"><h2>Su rueda del bienestar</h2><div class="rueda">' + rows + '</div><span class="small">Del 1 al 10, como ella la marcó en Conciencia.</span></div>'
-      + '<div class="card"><h2>Sus preguntas</h2><p class="muted" style="margin:0">Me doy cuenta: <b style="color:#33241B">' + nDoy + ' de 21</b> respondidas</p>'
-      + '<p class="muted" style="margin:0">Me descubro: <b style="color:#33241B">' + nDes + ' de 21</b> respondidas</p></div></div>';
-
-    // Tareas
-    var T = S.tareas.filter(function (t) { return t.user_id === c.user_id; });
-    h += '<div class="card"><div><h2>Tareas que le asigno</h2><p class="muted" style="margin:2px 0 0">Se guardan en su cuenta. Ella no las puede cambiar; tú las revisas.</p></div>';
-    if (!T.length) h += '<p class="muted" style="margin:0">Todavía no le has asignado tareas.</p>';
-    T.forEach(function (t) {
-      h += '<div class="task"><span class="tx">' + esc(t.texto) + '</span><span class="chip" style="' + TAREA[t.estado][1] + '">' + TAREA[t.estado][0] + '</span>'
-        + (t.estado === 1 ? '<button type="button" class="btn olive" data-act="review" data-t="' + t.id + '">Marcar revisada</button>' : '')
-        + '<button type="button" class="x" data-act="delTask" data-t="' + t.id + '" aria-label="Quitar la tarea: ' + esc(t.texto) + '">' + icon('M6 6l12 12M18 6L6 18', '#6E5A4B', 18) + '</button></div>';
-    });
-    h += '<form id="tf" class="taskadd"><input id="ti" type="text" aria-label="Nueva tarea para ' + esc(c.nombre) + '" placeholder="Escribe una tarea nueva…" autocomplete="off">'
-      + '<button type="submit" class="btn rust">Asignar</button></form></div>';
-    return h;
-  }
-
-  // ---------- acciones ----------
-  function fail(e) { status('No se pudo guardar: ' + e.message, 5000); }
-  app.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]'); if (!b) return;
-    var act = b.getAttribute('data-act');
-    if (act === 'logout') return logout();
-    if (act === 'toggleNew') { S.showNew = !S.showNew; S.newErr = ''; render(); if (S.showNew) document.getElementById('nn').focus(); return; }
-    if (act === 'prog') { var nn = document.getElementById('nn').value, ne = document.getElementById('ne').value; S.nProg = b.getAttribute('data-p'); render(); document.getElementById('nn').value = nn; document.getElementById('ne').value = ne; return; }
-    if (act === 'pick') { S.sel = b.getAttribute('data-id'); render(); return; }
-    if (act === 'closeCreada') { S.creada = null; render(); return; }
-    if (act === 'copy') {
-      var txt = mensaje(S.creada);
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { status('Mensaje copiado', 2500); }, function () { status('No se pudo copiar: selecciónalo y cópialo a mano.', 4000); });
-      return;
-    }
-    var cur = S.clientas.filter(function (c) { return c.user_id === S.sel; })[0];
-    if (act === 'lock' && cur) {
-      var p = b.getAttribute('data-p'), cand = Object.assign({}, cur.candados || {});
-      if (cand[p]) delete cand[p]; else cand[p] = 1;
-      var before = cur.candados; cur.candados = cand; render();
-      db('clientas?user_id=eq.' + cur.user_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { candados: cand } })
-        .then(function () { status('Guardado', 1500); }, function (er) { cur.candados = before; render(); fail(er); });
-      return;
-    }
-    var tid = +b.getAttribute('data-t');
-    var t = S.tareas.filter(function (x) { return x.id === tid; })[0];
-    if (act === 'review' && t) {
-      t.estado = 2; render();
-      db('tareas?id=eq.' + tid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { estado: 2 } }).then(function () { status('Tarea revisada', 1500); }, function (er) { t.estado = 1; render(); fail(er); });
-      return;
-    }
-    if (act === 'delTask' && t) {
-      S.tareas = S.tareas.filter(function (x) { return x.id !== tid; }); render();
-      db('tareas?id=eq.' + tid, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).then(function () { status('Tarea quitada', 1500); }, function (er) { S.tareas.push(t); render(); fail(er); });
-    }
-  });
-  app.addEventListener('submit', function (e) {
-    if (e.target.id === 'tf') {
-      e.preventDefault();
-      var inp = document.getElementById('ti'), txt = inp.value.trim(); if (!txt || !S.sel) return;
-      inp.value = '';
-      db('tareas', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { user_id: S.sel, texto: txt } })
-        .then(function (rows) { S.tareas.push(rows[0]); render(); document.getElementById('ti').focus(); status('Tarea asignada', 1500); }, function (er) { inp.value = txt; fail(er); });
-    }
-    if (e.target.id === 'nf') {
-      e.preventDefault();
-      var nombre = document.getElementById('nn').value.trim(), correo = document.getElementById('ne').value.trim();
-      if (!nombre || !correo) { S.newErr = 'Escribe su nombre y su correo.'; render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo; return; }
-      S.busy = true; S.newErr = ''; render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo;
-      fresh().then(function () {
-        return api('/functions/v1/crear-clienta', { method: 'POST', auth: true, body: { nombre: nombre, correo: correo, programa: S.nProg } });
-      }).then(function (r) {
-        S.busy = false; S.showNew = false; S.nProg = '21';
-        S.creada = { nombre: nombre, correo: correo.toLowerCase(), clave: r.clave };
-        S.sel = r.user_id;
-        return loadAll().then(render);
-      }, function (er) {
-        S.busy = false;
-        S.newErr = er.status === 404 ? 'Falta publicar la función "crear-clienta" en Supabase (Edge Functions).' : er.message;
-        render(); document.getElementById('nn').value = nombre; document.getElementById('ne').value = correo;
-      });
-    }
-  });
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && S.session && S.clientas && app.querySelector('.wrap')) loadAll().then(render).catch(function () {});
-  });
-
-  // ---------- empezar ----------
-  try { S.session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { S.session = null; }
-  if (S.session && S.session.refresh_token) open(); else showLogin('');
+// ===== Pantallas (diseño del Centro ZIL) =====
+const MSGS=['¡Vas muy bien! Un pasito hoy también cuenta. 🌿','Te pienso a mitad de semana: respira, suelta lo que pesa y sigue. 🤍','Recuerda tu meta de esta semana. Estoy contigo. ✨','No tienes que hacerlo perfecto, solo hacerlo. Te leo en la sesión. 🌱'];
+const $=i=>document.getElementById(i), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const cur=()=>C.find(c=>c.id===sel)||C[0];
+const planTx=c=>c.r.metodo_inicio?(c.semRaw>8?'Método ZIL · terminado':'Método ZIL · semana '+c.sem+' de 8'):'Sin método todavía';
+const lastTx=c=>c.nunca?'Todavía no ha entrado a la app':c.last===0?'Activa hoy':'Última vez hace '+c.last+(c.last===1?' día':' días');
+const needs=c=>c.nunca||c.last>=2||(c.mv!==null&&c.mv<=1);
+const WKS=c=>Array.from({length:8},(_,k)=>`<i class="${c.r.metodo_inicio&&k<c.sem?'on':''}"></i>`).join('');
+function list(){const q=($('q').value||'').trim().toLowerCase();
+ $('clients').innerHTML=C.length?C.filter(c=>c.n.toLowerCase().includes(q)).map(c=>`<button type="button" class="cc" data-id="${c.id}" style="background:${c.c}"><span class="top2"><span class="av" style="background:rgba(255,255,255,.65)">${esc(ini(c.n))}</span><span><b>${esc(c.n)}</b><br><small>${esc(planTx(c))}</small></span></span><span class="wk" aria-hidden="true">${WKS(c)}</span><span class="chipz"><span>${esc(lastTx(c))}</span>${c.mood?`<span>Ánimo: ${c.mood}</span>`:''}</span></button>`).join(''):'<p class="empty">Todavía no tienes clientas. Toca “Nueva clienta” para crear la primera. 🌱</p>';
+ const A=C.filter(needs);
+ $('alerts').innerHTML=A.length?A.map(c=>`<div class="lrow" style="background:${c.nunca||c.last>=3?'#F6D5C9':'#F8E6B4'};color:#33241B"><span class="av" style="background:rgba(255,255,255,.65)">${esc(ini(c.n))}</span><span><b>${esc(c.n)}</b><br><small>${esc(c.nunca?'Todavía no ha entrado a la app':c.last>=2?'Lleva '+c.last+' días sin entrar':'Marcó su ánimo bajo')}</small></span><button type="button" class="btn g" data-msg="${c.id}">Mandar mensajito</button></div>`).join(''):'<p class="empty">Todas van bien. 🌿</p>';
+ $('n-cl').textContent=C.length;$('n-al').textContent=A.length;$('n-se').textContent=sesHoy().length;calDraw();}
+// ---- calendario de sesiones: sale de las citas que ellas ponen en su calendario con la palabra "sesión" o "coach"
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let calY=TODAY.getFullYear(),calMo=TODAY.getMonth(),selD=new Date(TODAY);
+const tmin=e=>(+e.h||0)*60+(+e.m||0);
+function sesOn(day){const out=[];C.forEach(c=>sesOnDay(c.ses,day).forEach(e=>out.push([c,e])));return out.sort((a,b)=>tmin(a[1])-tmin(b[1]));}
+const sesHoy=()=>sesOn(TODAY);
+function calDraw(){$('calM').textContent=MES[calMo]+' '+calY;const f=new Date(calY,calMo,1),st=(f.getDay()+6)%7;let h=['L','M','X','J','V','S','D'].map(d=>`<span>${d}</span>`).join('');
+ for(let i=0;i<42;i++){const d=new Date(calY,calMo,1-st+i);if(i>=35&&d.getMonth()!==calMo)break;const ss=sesOn(d),cls=[d.getMonth()!==calMo?'out':'',+d===+TODAY?'td':'',+d===+selD?'sel':''].join(' ');
+  h+=`<button type="button" class="${cls}" data-day="${+d}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}: ${ss.length} sesiones">${d.getDate()}<i>${ss.slice(0,4).map(x=>`<u style="background:${x[0].dot}"></u>`).join('')}</i></button>`;}
+ $('calG').innerHTML=h;const S=sesOn(selD),isT=+selD===+TODAY;
+ $('sesT').textContent=isT?'Sesiones de hoy':'Sesiones del '+selD.getDate()+' de '+MES[selD.getMonth()].toLowerCase();
+ $('sesSub').textContent=S.length?(S.length===1?'1 sesión':S.length+' sesiones')+(isT?' hoy':' ese día'):'Las sesiones salen de lo que tus clientas ponen en su calendario con la palabra “sesión”.';
+ $('ses').innerHTML=S.length?S.map(([c,e])=>`<div class="lrow"><span class="t">${hhmm(e)}</span><span class="av" style="background:${c.c}">${esc(ini(c.n))}</span><span><b>${esc(c.n)}</b><br><small class="muted">${esc(e.t)} · ${esc(planTx(c))}</small></span><button type="button" class="btn l" data-id="${c.id}">Abrir perfil</button></div>`).join(''):`<p class="empty">${isT?'No tienes sesiones hoy.':'No hay sesiones ese día.'} 🌿</p>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){selD=new Date(+b.dataset.day);if(selD.getMonth()!==calMo){calMo=selD.getMonth();calY=selD.getFullYear();}calDraw();}});
+$('calP').onclick=()=>{calMo--;if(calMo<0){calMo=11;calY--;}calDraw();};
+$('calN').onclick=()=>{calMo++;if(calMo>11){calMo=0;calY++;}calDraw();};
+$('calH').onclick=()=>{calY=TODAY.getFullYear();calMo=TODAY.getMonth();selD=new Date(TODAY);calDraw();};
+let view='inicio';
+const days7=()=>Array.from({length:7},(_,i)=>new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-6+i));
+const DL=['D','L','M','X','J','V','S'];
+function home(){const h=new Date().getHours(),S=sesHoy(),A=C.filter(needs),name=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||'ZIL';
+ $('saludo').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', '+name+' 🌿';
+ $('frase').innerHTML=`Hoy tienes ${S.length} ${S.length===1?'sesión':'sesiones'},<br><span>y ${A.length} ${A.length===1?'clienta te necesita':'clientas te necesitan'}.</span>`;
+ const sc=C.filter(c=>c.now.some(x=>x)),avg=sc.length?(sc.reduce((a,c)=>a+c.now.reduce((x,y)=>x+y,0)/5,0)/sc.length).toFixed(1):'–';
+ const wk=days7(),sesW=wk.reduce((a,d)=>a+sesOn(d).length,0),activas=C.filter(c=>!c.nunca&&c.last<7).length;
+ const K=[['Clientas',C.length,'','👩‍🦰',activas+' usaron la app esta semana','#6B7043'],['Bienestar promedio',avg,'/10','🌿','Su rueda del bienestar','#6B7043'],['Sesiones esta semana',sesW,'','🗓️','Últimos 7 días','#6B7043'],['Mensajitos pendientes',A.length,'','💌',A.length?'Escríbeles hoy':'Todo al día','#A34A30']];
+ $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span class="h">${k[0]}<span aria-hidden="true">${k[3]}</span></span><b>${k[1]}<small>${k[2]}</small></b><span class="d" style="color:${k[5]}">${k[4]}</span></div>`).join('')
+  +`<div class="wk2"><span class="e" aria-hidden="true">🧘‍♀️</span><div><h3>Tu semana de un vistazo</h3><p>${C.length?activas+' de '+C.length+(C.length===1?' clienta usó':' clientas usaron')+' la app en los últimos 7 días.':'Cuando tengas clientas, aquí verás cómo va su semana.'}</p><span class="tag">${C.filter(c=>c.r.metodo_inicio).length} en el Método ZIL</span></div></div>`;
+ const Q=[['🗓️','Sesiones de hoy','#E3D5E8','sesiones'],['👩‍🦰','Mis clientas','#D7DEEB','clientas'],['💌','Mandar mensajitos','#F8E6B4','mensajitos'],['🌱','Nueva clienta','#EDF0E3','nueva']];
+ $('quick').innerHTML=Q.map(q=>`<button type="button" class="qt" style="background:${q[2]}" data-q="${q[3]}"><i aria-hidden="true">${q[0]}</i>${q[1]}</button>`).join('');
+ $('chart').innerHTML=wk.map(d=>{const v=C.map(c=>(c.d.moodLog||{})[dk(d)]).filter(x=>typeof x==='number');const a=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;return `<div><i class="${+d===+TODAY?'now':''}" style="height:${a===null?4:Math.round((a+1)/5*100)}%" title="${a===null?'Sin registro':MOODN[Math.round(a)]}"></i><span>${DL[d.getDay()]}</span></div>`;}).join('');
+ const U=TOOLS.map(t=>[t,C.filter(c=>c.on.includes(t[0])).length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('help').innerHTML=C.length?U.map(([t,n],i)=>`<div><div class="r">${t[2]} ${t[1]}<small>${n} de ${C.length}</small></div><div class="b"><i style="width:${n/C.length*100}%;background:${['#8C6FA8','#B5543A','#C9973B','#6B7043','#4C6FA5'][i]}"></i></div></div>`).join(''):'<p class="empty">Todavía no hay clientas.</p>';
+ $('ses2').innerHTML=S.length?S.map(([c,e])=>`<button type="button" class="lrow" data-id="${c.id}" style="border:0;text-align:left"><span class="t">${hhmm(e)}</span><span class="av" style="background:${c.c}">${esc(ini(c.n))}</span><b>${esc(c.n)}</b></button>`).join(''):'<p class="empty">No tienes sesiones hoy.</p>';
+ $('al2').innerHTML=A.length?A.map(c=>`<button type="button" class="lrow" data-msg="${c.id}" style="border:0;text-align:left;background:${c.nunca||c.last>=3?'#F6D5C9':'#F8E6B4'};color:#33241B"><span class="av" style="background:rgba(255,255,255,.65)">${esc(ini(c.n))}</span><span><b>${esc(c.n)}</b><br><small>${esc(c.nunca?'Todavía no ha entrado':c.last>=2?'Lleva '+c.last+' días sin entrar':'Marcó su ánimo bajo')}</small></span></button>`).join(''):'<p class="empty">Todas van bien.</p>';}
+function show(v){view=v;document.querySelectorAll('.view').forEach(x=>{const on=x.id==='v-'+v;x.hidden=!on;x.style.display=on?'flex':'none';x.style.flexDirection='column';x.style.gap=on?'18px':'';});
+ document.querySelectorAll('.menu button,.bnav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='perfil'&&b.dataset.v==='clientas')?'page':'false'));
+ if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){}}}
+function metodoHTML(c){const r=c.r;
+ if(!r.metodo_inicio)return `<p class="sub">Toca empezar y se le abre solo lo de la semana 1. Cada 7 días se abre solito lo que sigue. Lo demás queda con candadito.</p><div class="mw">${PLAN8.map((p,i)=>`<div class="mwk"><b>Semana ${i+1}</b>${p.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${p.tarea?`<em>Tarea: ${esc(p.tarea)}</em>`:''}</div>`).join('')}<div class="mwk"><b>Cuando ella lo pida</b>💰 Finanzas · 🎬 Videos</div></div><div class="row"><button type="button" class="btn g" data-met="start">▶ Empezar Método ZIL hoy</button></div>`;
+ const w=c.semRaw,fin=w>8,next=new Date(pd(r.metodo_inicio));next.setDate(next.getDate()+7*(w-(+r.metodo_ajuste||0)));
+ const ahora=fin?null:PLAN8[w-1],prox=fin||w>=8?null:PLAN8[w];
+ return `<p class="sub">${fin?'¡Terminó sus 8 semanas! 🎉 Todo el plan está abierto.':'Va en la <b>semana '+w+' de 8</b>. Empezó el '+pd(r.metodo_inicio).toLocaleDateString('es',{day:'numeric',month:'long'})+'.'}</p>
+ <div class="wk big" aria-hidden="true">${Array.from({length:8},(_,k)=>`<i class="${k<Math.min(8,w)?'on':''}"></i>`).join('')}</div>
+ ${ahora?`<div class="mwk now"><b>Esta semana se abrió</b>${ahora.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${ahora.tarea?`<em>Tarea: ${esc(ahora.tarea)}</em>`:''}</div>`:''}
+ ${prox?`<div class="mwk"><b>El ${next.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})} se abre</b>${prox.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${prox.tarea?`<em>Tarea: ${esc(prox.tarea)}</em>`:''}</div>`:''}
+ <div class="row"><button type="button" class="btn l" data-met="back">‹ Frenar una semana</button><button type="button" class="btn l" data-met="fwd">Adelantar una semana ›</button><button type="button" class="btn ghost2" data-met="stop">Detener método</button></div>
+ <p class="sub" style="margin-top:8px">Lo que abras o cierres a mano con el candadito se respeta encima del plan.</p>`;}
+function render(){const c=cur();
+ if(!c){$('v-perfil').querySelectorAll('section,.dash,.quick,.duo,.grid2,.vh').forEach(x=>x.style.display='none');list();home();return;}
+ $('v-perfil').querySelectorAll('section,.dash,.quick,.duo,.grid2,.vh').forEach(x=>x.style.display='');
+ sel=c.id;$('hero').style.background=c.c;
+ const FR={'Muy bien':['Brillando,','con mucha luz esta semana.'],'Bien':['Un poco nublado,','pero despejando.'],'Regular':['Días grises,','pero sigue en pie.'],'Mal':['Está lloviendo,','y necesita tu abrazo.'],'Muy mal':['Tormenta,','necesita tu abrazo hoy.']}[c.mood]||['Paso a paso,','todavía no marca su ánimo.'];
+ $('hero').innerHTML=`<span class="av big" style="background:rgba(255,255,255,.6)">${esc(ini(c.n))}</span><div><p style="margin:0;font-weight:700">${esc(c.n)} · ${esc(planTx(c))}</p><h2 style="font-size:clamp(28px,3.6vw,42px)">${FR[0]}<br><span style="color:#6E5A4B">${FR[1]}</span></h2><p style="margin:4px 0 0;font-size:14px">${esc(lastTx(c))} · ${esc(c.correo)}</p></div><button type="button" class="plan" id="tomsg">Mandar mensajito</button>`;
+ const w7=days7(),moodDays=w7.filter(d=>typeof (c.d.moodLog||{})[dk(d)]==='number').length,avgN=c.now.reduce((a,b)=>a+b,0)/5;
+ let racha=0;for(let k=0;k<60;k++){if(c.act.has(dk(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-k))))racha++;else if(k>0)break;}
+ $('pkpis').innerHTML=[['Ánimo',c.mv===null?'–':(c.mv+1)*2,'/10','🙂',c.mood||'Todavía no lo marca',c.mv!==null&&c.mv<=1?'#A34A30':'#6B7043'],['Días con ánimo',moodDays,'/7 días','✨','Últimos 7 días','#6B7043'],['Bienestar',avgN?avgN.toFixed(1):'–','/10','🌿','Su rueda del bienestar','#6B7043'],['Racha',racha,' días','🔥',racha?'Días seguidos usando la app':'Todavía sin racha','#C9973B']]
+  .map(k=>`<div class="kpi"><span class="h">${k[0]}<span aria-hidden="true">${k[3]}</span></span><b>${k[1]}<small>${k[2]}</small></b><span class="d" style="color:${k[5]}">${esc(k[4])}</span></div>`).join('')
+  +`<div class="wk2" style="background:${c.c}"><span class="e" aria-hidden="true">${needs(c)?'🫂':'🧘‍♀️'}</span><div><h3>Su semana de un vistazo</h3><p style="color:#5B4739">${needs(c)?'Le está costando entrar a la app. Un mensajito tuyo hoy le haría bien.':'Está usando su app. Sigue acompañándola paso a paso.'}</p><span class="tag" style="color:#5B4739">${c.act.size?[...c.act].filter(k=>pd(k)>=w7[0]&&pd(k)<=TODAY).length+' días activa esta semana':'Sin actividad todavía'}</span></div></div>`;
+ $('ptiles').innerHTML=TOOLS.map(t=>{const on=c.on.includes(t[0]);return `<div class="qt" style="background:${on?t[3]:'#B29985'};color:${on?'#33241B':'#fff'};position:relative"><i aria-hidden="true">${t[2]}</i>${t[1]}<button type="button" data-tg="${t[0]}" aria-pressed="${!on}" aria-label="${on?'Cerrar '+t[1]+' con candado':'Abrir '+t[1]}" style="position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:${on?'#C9B3A0':'#33241B'};display:grid;place-items:center;padding:0;cursor:pointer">${LOCKB}</button></div>`;}).join('');
+ $('metodo').innerHTML=metodoHTML(c);
+ const ml=c.d.moodLog||{};$('pchart').innerHTML=w7.map((d,i)=>{const v=ml[dk(d)];return `<div><i class="${i===6?'now':''}" style="height:${typeof v==='number'?Math.round((v+1)/5*100):4}%;background:${i===6?'#8C6FA8':'#D9CBEA'}" title="${typeof v==='number'?MOODN[v]:'Sin registro'}"></i><span>${DL[d.getDay()]}</span></div>`;}).join('');
+ const d14=new Date(TODAY);d14.setDate(d14.getDate()-13);
+ const H=TOOLS.filter(t=>c.on.includes(t[0])).map(t=>{const f=toolDays[t[0]];if(!f)return [t,null];const n=new Set((f(c.d)||[]).filter(k=>/^\d{4}-\d{2}-\d{2}/.test(k)&&pd(k.slice(0,10))>=d14&&pd(k.slice(0,10))<=TODAY).map(k=>k.slice(0,10))).size;return [t,n];});
+ $('phelp').innerHTML=H.map(([t,n],i)=>`<div><div class="r">${t[2]} ${t[1]}<small>${n===null?'Abierta':n+' de 14 días'}</small></div><div class="b"><i style="width:${n===null?0:n/14*100}%;background:${['#8C6FA8','#B5543A','#C9973B','#6B7043','#4C6FA5','#A87A24'][i%6]}"></i></div></div>`).join('')||'<p class="empty">Todavía no tiene herramientas abiertas.</p>';
+ $('tomsg').onclick=()=>{$('msgtx').focus();$('msgtx').scrollIntoView({behavior:'smooth',block:'center'});};
+ $('tools').innerHTML=TOOLS.map(t=>{const on=c.on.includes(t[0]);return `<button type="button" class="tool${on?'':' off'}" data-t="${t[0]}" style="background:${t[3]}" aria-pressed="${on}" aria-label="${t[1]}: ${on?'abierta':'con candado'}"><span aria-hidden="true">${t[2]}</span>${t[1]}<span class="sw" aria-hidden="true"></span>${on?'':'<span class="lk" aria-hidden="true">'+LOCK+'</span>'}</button>`;}).join('');
+ $('pil').innerHTML=['Conciencia','Emociones','Orden','Hábitos','Metas'].map((p,i)=>`<div class="pr"><b>${p}</b><div class="bars"><div class="bar"><i style="width:${c.ini[i]*10}%;background:#D9C7B0"></i></div><div class="bar"><i style="width:${c.now[i]*10}%;background:${['#6B7043','#B5543A','#A87A24','#7A5236','#C0632A'][i]}"></i></div></div><em style="color:${c.now[i]>c.ini[i]?'#6B7043':'var(--soft)'}">${c.now[i]||'–'}</em></div>`).join('');
+ const W=TOOLS.filter(t=>c.on.includes(t[0])&&toolDays[t[0]]).map(t=>{const set=new Set(toolDays[t[0]](c.d).map(k=>String(k).slice(0,10)));return [t[2]+' '+t[1],w7.some(d=>set.has(dk(d)))];});
+ const done=W.filter(x=>x[1]).length,pc=W.length?Math.round(done/W.length*100):0;
+ $('ring').innerHTML=`<circle cx="21" cy="21" r="16" fill="none" stroke="#EADBC8" stroke-width="5"/><circle cx="21" cy="21" r="16" fill="none" stroke="#6B7043" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc} 100" transform="rotate(-90 21 21)"/><text x="21" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#33241B" font-family="Outfit,sans-serif">${pc}%</text>`;
+ $('wl').innerHTML=W.length?W.map(x=>`<div>${x[0]}<em style="color:${x[1]?'#6B7043':'#A08A76'}">${x[1]?'La usó':'Pendiente'}</em></div>`).join(''):'<div class="muted">Cuando tenga herramientas abiertas, aquí verás si las usó esta semana.</div>';
+ const st=new Date(TODAY);st.setDate(st.getDate()-27-((st.getDay()+6)%7)+((TODAY.getDay()+6)%7));
+ const mon=new Date(TODAY);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)-21);
+ $('heat').innerHTML=['L','M','X','J','V','S','D'].map(d=>`<b>${d}</b>`).join('')+Array.from({length:28},(_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const fut=d>TODAY,a=c.act.has(dk(d));return `<i title="${dk(d)}" style="background:${fut?'transparent':a?'#6B7043':'#EFE4D4'}"></i>`;}).join('');
+ const qa=c.d.qAns||{};
+ $('ficha').innerHTML=[['Correo',c.correo],['Empezó en la app',c.r.inicio?pd(c.r.inicio).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):'–'],['Me doy cuenta',Object.keys(qa.doy||{}).length+' de 21 respondidas'],['Me descubro',Object.keys(qa.descubro||{}).length+' de 21 respondidas']].map(q=>`<div class="fq"><b>${esc(q[0])}</b>${esc(q[1])}</div>`).join('');
+ const NT=notas(c.id);$('notes').innerHTML=NT.length?NT.map(n=>`<div class="nt"><small>${esc(n[0])}</small>${esc(n[1])}</div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">Todavía no tienes notas con ella.</p>';
+ $('chips').innerHTML=MSGS.map((m,i)=>`<button type="button" data-m="${i}">${esc(m.slice(0,26))}…</button>`).join('');
+ const T=TAREAS.filter(t=>t.user_id===c.id),TE=[['Pendiente','background:#EDE3D5;color:#5E4B3D'],['Hecha · por revisar','background:#C9973B;color:#2E2016'],['Revisada','background:#E3E1CC;color:#4F5330']];
+ $('tlist').innerHTML=T.length?T.map(t=>`<div class="task"><span class="tx">${esc(t.texto)}</span><span class="chip" style="${TE[t.estado][1]}">${TE[t.estado][0]}</span>${t.estado===1?`<button type="button" class="btn g" data-rev="${t.id}" style="min-height:40px">Marcar revisada</button>`:''}<button type="button" class="tdel" data-tdel="${t.id}" aria-label="Quitar la tarea: ${esc(t.texto)}">✕</button></div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">Todavía no le has asignado tareas.</p>';
+ const off=TOOLS.find(t=>!c.on.includes(t[0]));$('ptile').style.display=off?'':'none';if(off)$('ptile').querySelector('b').textContent=off[1];
+ $('ok').textContent='';list();home();}
+const notas=id=>{try{return JSON.parse(lsGet('zil-notas-'+id)||'[]');}catch(e){return [];}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=cur();
+ if(b.dataset.q){const q=b.dataset.q;if(q==='nueva')openNueva();else show(q);window.scrollTo({top:0});}
+ else if(b.dataset.v){show(b.dataset.v);side(false);window.scrollTo({top:0});}
+ else if(b.dataset.msg){sel=b.dataset.msg;render();show('perfil');setTimeout(()=>{$('msgtx').focus();$('msgtx').scrollIntoView({block:'center'});},50);}
+ else if(b.dataset.id){sel=b.dataset.id;render();show('perfil');side(false);window.scrollTo({top:0,behavior:'smooth'});}
+ else if(c&&(b.dataset.tg||b.dataset.t)){const t=b.dataset.tg||b.dataset.t,x=$('ptiles').scrollLeft,r=c.r,open=c.on.includes(t);
+  if(r.metodo_inicio){let A=(r.abiertas_a_mano||[]).slice(),X=(r.cerradas_a_mano||[]).slice();
+   if(open){if(A.includes(t))A=A.filter(y=>y!==t);else X.push(t);}else{if(X.includes(t))X=X.filter(y=>y!==t);else A.push(t);}
+   save(c,{abiertas_a_mano:A,cerradas_a_mano:X},open?'Cerrada con candado ✓':'Abierta ✓');}
+  else{const cl=new Set(r.cerradas||[]);open?cl.add(t):cl.delete(t);save(c,{cerradas:[...cl]},open?'Cerrada con candado ✓':'Abierta ✓');}
+  $('ptiles').scrollLeft=x;}
+ else if(c&&b.dataset.met){const m=b.dataset.met,r=c.r;
+  if(m==='start'){if(!confirm('¿Empezar el Método ZIL de 8 semanas con '+c.n+' hoy? Se le abre lo de la semana 1 y lo demás queda con candadito.'))return;save(c,{metodo_inicio:dk(TODAY),metodo_ajuste:0,abiertas_a_mano:[],cerradas_a_mano:[]},'¡Empezó el Método ZIL! 🌱');}
+  else if(m==='back'){if(c.semRaw<=1){status('Ya está en la semana 1.');return;}save(c,{metodo_ajuste:(+r.metodo_ajuste||0)-1},'Frenada una semana');}
+  else if(m==='fwd'){if(c.semRaw>8){status('Ya terminó las 8 semanas.');return;}save(c,{metodo_ajuste:(+r.metodo_ajuste||0)+1},'Adelantada una semana');}
+  else if(m==='stop'){if(!confirm('¿Detener el método? Se queda abierto lo que tiene abierto ahora y tú lo manejas a mano.'))return;const keepOpen=c.on.slice();save(c,{metodo_inicio:null,metodo_ajuste:0,abiertas_a_mano:[],cerradas_a_mano:[],cerradas:TOOLS.map(t=>t[0]).filter(t=>!keepOpen.includes(t))},'Método detenido');}}
+ else if(b.dataset.m){$('msgtx').value=MSGS[+b.dataset.m];}
+ else if(b.dataset.rev){const t=TAREAS.find(x=>x.id===+b.dataset.rev);if(!t)return;t.estado=2;render();db('tareas?id=eq.'+t.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{estado:2}}).then(()=>status('Tarea revisada ✓'),er=>{t.estado=1;render();status('No se pudo guardar: '+er.message,5000);});}
+ else if(b.dataset.tdel){const id=+b.dataset.tdel,t=TAREAS.find(x=>x.id===id);if(!t||!confirm('¿Quitar esta tarea?'))return;TAREAS=TAREAS.filter(x=>x.id!==id);render();db('tareas?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}}).then(()=>status('Tarea quitada'),er=>{TAREAS.push(t);render();status('No se pudo: '+er.message,5000);});}
+});
+$('q').addEventListener('input',list);
+const side=on=>{$('side').classList.toggle('on',on);$('scrim').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on);};
+$('menu').onclick=()=>side(!$('side').classList.contains('on'));$('sx').onclick=()=>side(false);$('scrim').onclick=()=>side(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'){side(false);$('dlg').classList.remove('on');$('nueva').classList.remove('on');}});
+$('ptile').onclick=()=>{$('dlgt').textContent='Todavía no';$('dlgp').textContent='Esto lo abrimos juntas cuando estés lista. Paso a paso. 🤍';$('dlg').classList.add('on');$('dlgx').focus();};
+$('dlgx').onclick=()=>$('dlg').classList.remove('on');$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').classList.remove('on');};
+$('wa').onclick=()=>{const t=$('msgtx').value.trim();if(!t){$('ok').textContent='Escribe o escoge un mensajito primero.';return;}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msgtx').value);$('ok').textContent='Copiado. Pégalo en WhatsApp o donde le escribes.';}catch(err){$('ok').textContent='No se pudo copiar aquí.';}};
+$('addnote').onsubmit=e=>{e.preventDefault();const v=$('notein').value.trim(),c=cur();if(!v||!c)return;const N=notas(c.id);N.unshift([new Date().toLocaleDateString('es',{day:'numeric',month:'short'}),v]);lsSet('zil-notas-'+c.id,JSON.stringify(N));$('notein').value='';render();};
+$('taddf').onsubmit=e=>{e.preventDefault();const inp=$('tin'),txt=inp.value.trim(),c=cur();if(!txt||!c)return;inp.value='';
+ db('tareas',{method:'POST',headers:{Prefer:'return=representation'},body:{user_id:c.id,texto:txt}}).then(rows=>{TAREAS.push(rows[0]);render();status('Tarea asignada ✓');},er=>{inp.value=txt;status('No se pudo: '+er.message,5000);});};
+// ---- Nueva clienta (usa la función crear-clienta de Supabase)
+function openNueva(){$('nform').hidden=false;$('nlisto').hidden=true;$('nerr').hidden=true;$('nn').value='';$('ne').value='';$('nueva').classList.add('on');setTimeout(()=>$('nn').focus(),30);}
+$('nx').onclick=()=>$('nueva').classList.remove('on');$('nueva').onclick=e=>{if(e.target===$('nueva'))$('nueva').classList.remove('on');};
+$('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),correo=$('ne').value.trim(),b=$('nb');
+ if(!nombre||!correo){$('nerr').textContent='Escribe su nombre y su correo.';$('nerr').hidden=false;return;}
+ b.disabled=true;b.textContent='Creando…';
+ fresh().then(()=>api('/functions/v1/crear-clienta',{method:'POST',auth:true,body:{nombre:nombre,correo:correo,programa:'8s'}})).then(r=>{
+  b.disabled=false;b.textContent='Crear su cuenta';sel=r.user_id;
+  const m='Hola '+nombre+', ¡bienvenida al Método ZIL! 🌿\n\nYa tienes tu cuenta en la app:\n'+APP_URL+'\n\nCorreo: '+correo.toLowerCase()+(r.clave?'\nContraseña temporal: '+r.clave+'\n\nCuando entres, puedes cambiarla en Cuenta › Mi perfil.':'\nEntra con la contraseña que ya tienes.');
+  $('nmsg').textContent=m;$('nform').hidden=true;$('nlisto').hidden=false;return load().then(()=>{render();});
+ },er=>{b.disabled=false;b.textContent='Crear su cuenta';$('nerr').textContent=er.status===404?'Falta publicar la función "crear-clienta" en Supabase.':er.message;$('nerr').hidden=false;});};
+$('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
+$('nver').onclick=()=>{$('nueva').classList.remove('on');show('perfil');window.scrollTo({top:0});};
+// ---- Entrar
+function login(msg){$('gate').hidden=false;$('gform').hidden=false;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
+$('gform').onsubmit=e=>{e.preventDefault();const em=$('ge').value.trim(),pw=$('gp').value,b=$('gb');if(!em||!pw){$('gerr').textContent='Escribe tu correo y tu contraseña.';$('gerr').hidden=false;return;}
+ b.disabled=true;b.textContent='Entrando…';api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(d=>{keep(d);b.disabled=false;b.textContent='Entrar';start();},er=>{b.disabled=false;b.textContent='Entrar';$('gerr').textContent=er.status===400||er.status===401?'El correo o la contraseña no coinciden.':'No pudimos conectar. Revisa tu internet.';$('gerr').hidden=false;});};
+function logout(){const s=SES;SES=null;lsDel(SESSION_KEY);if(s)api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).catch(()=>{});login('');}
+$('salir').onclick=logout;$('gsalir').onclick=logout;
+function gateMsg(t){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent=t;}
+function start(){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent='Cargando tu Centro ZIL…';$('gsalir').hidden=true;
+ fresh().then(()=>api('/rest/v1/rpc/es_coach',{method:'POST',auth:true,body:{}})).then(ok=>{$('gsalir').hidden=false;
+  if(!ok){gateMsg('Esta cuenta ('+((SES&&SES.user&&SES.user.email)||'')+') no es de coach. El Centro ZIL es solo para ti.');return;}
+  return load().then(()=>{$('gate').hidden=true;$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||SES.user.email;
+   render();const h0=location.hash.slice(1);show(['inicio','clientas','sesiones','mensajitos'].includes(h0)?h0:'inicio');});
+ },er=>{$('gsalir').hidden=false;if(er.status===401||er.status===400||er.message==='sin sesión'){logout();return;}gateMsg('No pudimos conectar: '+er.message);});}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil'].includes(h)&&h!==view&&C)show(h);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SES&&$('gate').hidden)load().then(render).catch(()=>{});});
+$('hoy').textContent=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});$('hoy2').textContent=$('hoy').textContent;
+try{SES=JSON.parse(lsGet(SESSION_KEY)||'null');}catch(e){SES=null;}
+if(SES&&SES.refresh_token)start();else login('');
 })();
 </script>
+
 </body>
 </html>
