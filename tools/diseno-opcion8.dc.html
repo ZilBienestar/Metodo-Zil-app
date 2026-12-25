@@ -586,7 +586,7 @@ textarea,input{font-family:inherit}
           <sc-if value="{{ finAvOn }}" hint-placeholder-val="{{ false }}">
             <div style="position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end">
               <button type="button" onClick="{{ finAvClose }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(51,36,27,0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px)"></button>
-              <div role="dialog" aria-modal="true" aria-label="{{ finAvName }}" style="position: relative; max-height: 85vh; overflow: hidden; background: rgba(251,246,238,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
+              <div role="dialog" aria-modal="true" aria-label="{{ finAvName }}" style="{{ finAvDlgOv }} position: relative; max-height: 85vh; background: rgba(251,246,238,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px 26px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -8px 30px rgba(51,36,27,0.25)">
                 <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #D9C7B0"></span>
                 <div style="display: flex; align-items: center; gap: 10px">
                   <span aria-hidden="true" style="font-size: 24px">{{ finAvE }}</span>
@@ -617,7 +617,26 @@ textarea,input{font-family:inherit}
                     </div>
                   </sc-for>
                 </div>
-                <button type="button" onClick="{{ finAvEdit }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">✏️ Editar cuenta</button>
+                <sc-if value="{{ finAvCqMsg }}" hint-placeholder-val="{{ false }}"><span role="status" style="border-radius: 16px; padding: 10px 12px; font-size: 14px; font-weight: 700; background: #EEF2E0; color: #4F6B2A">{{ finAvCqMsg }}</span></sc-if>
+                <sc-if value="{{ finAvCqOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="flex: 0 0 auto; border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                    <span style="font-size: 14px; font-weight: 800; color: #24170F">{{ finAvCqL }}</span>
+                    <input type="text" inputmode="decimal" value="{{ finAvCq }}" onChange="{{ finAvCqIn }}" aria-label="{{ finAvCqL }}" placeholder="Ej: 1,250.40" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B; font-family: inherit">
+                    <button type="button" onClick="{{ finAvCqGo }}" style="border: 0; border-radius: 999px; background: #6B7043; color: #FFFFFF; font-weight: 800; font-size: 15px; min-height: 46px; font-family: inherit">Comparar</button>
+                    <sc-if value="{{ finAvCqHas }}" hint-placeholder-val="{{ false }}"><span role="status" style="{{ finAvCqStyle }}">{{ finAvCqTxt }}</span></sc-if>
+                    <sc-if value="{{ finAvCqDiff }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                        <button type="button" onClick="{{ finAvCqLook }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 14px; min-height: 46px; font-family: inherit">🔍 Buscar qué falta</button>
+                        <button type="button" onClick="{{ finAvCqFix }}" style="border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-weight: 800; font-size: 14px; min-height: 46px; font-family: inherit">⚖️ Ajustar ahora</button>
+                      </div>
+                      <span style="font-size: 12px; color: #6E5A4B; line-height: 1.4">Ajustar deja tu saldo igual al del banco, pero no sabrás en qué se fue esa plata. Primero mira si se te olvidó apuntar algo.</span>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <div style="flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                  <button type="button" onClick="{{ finAvCqTog }}" aria-expanded="{{ finAvCqOpen }}" style="border: 0; border-radius: 999px; background: #4A3226; color: #FFFFFF; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">⚖️ Cuadrar</button>
+                  <button type="button" onClick="{{ finAvEdit }}" style="border: 2px solid #D9C7B0; border-radius: 999px; background: #FFFFFF; color: #4A3226; font-weight: 800; font-size: 15px; min-height: 48px; font-family: inherit">✏️ Editar cuenta</button>
+                </div>
               </div>
             </div>
           </sc-if>
@@ -2429,6 +2448,10 @@ class Component extends DCLogic {
         else if (f.acct === avA.id) { d = f.tipo === 'i' ? f.monto : takesIncome(f) ? -f.monto : 0; }
         else return;
         out.push({ f: f, d: d, note: note }); });
+      // Ajustes para cuadrar con el banco (se guardan en la cuenta, no tocan Income ni Gastos)
+      (avA.aj || []).forEach((j, i) => { const f = { id: 'aj' + i, tipo: 'aj', fecha: j.f, monto: Math.abs(j.m), desc: 'Ajuste' };
+        if (avQ ? 'ajuste cuadrar banco'.indexOf(avQ) < 0 && String(f.monto).indexOf(avQ) < 0 : (j.f || '').slice(0, 7) !== avMK) return;
+        out.push({ f: f, d: cr ? -j.m : j.m, note: 'Para cuadrar con tu banco' }); });
       return out.sort((a, b) => (b.f.fecha || '').localeCompare(a.f.fecha || '') || (b.f.id > a.f.id ? 1 : -1)); })();
     const avIn = avRows.reduce((t, r) => t + (r.d > 0 ? r.d : 0), 0), avOut = avRows.reduce((t, r) => t + (r.d < 0 ? -r.d : 0), 0);
     const avShow = !(AV && AV.ver) ? avRows : avRows.filter((r) => AV.ver === 'in' ? r.d > 0 : r.d < 0);
@@ -2468,10 +2491,28 @@ class Component extends DCLogic {
       finAvQHas: !!avQ, finAvQCount: avRows.length + (avRows.length === 1 ? ' resultado' : ' resultados') + ' en todos los meses',
       finAvEmpty: avShow.length === 0, finAvEmptyT: !(AV && AV.ver) ? 'No hay movimientos en esta cuenta este mes.' : AV.ver === 'in' ? 'No entró nada en esta cuenta este mes.' : 'No salió nada de esta cuenta este mes.',
       finAvRows: avShow.map((r) => { const f = r.f; const fp = (f.fecha || dk(NOW)).split('-'); const ft = FTY[f.tipo] || FTY.g; const mv = movOf(f);
-        return { e: f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
+        return { e: f.tipo === 'aj' ? '⚖️' : f.tipo === 't' ? '⇄' : catEmoji(f.tipo, f.cat || 'Otros'),
           eStyle: 'flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: ' + (r.d > 0 ? '#DDE5C4' : r.d < 0 ? '#F6D3C8' : '#EFE4D4'),
           cat: r.note || ((ft.l || '') + ' · ' + (f.cat || 'Otros') + (mv ? ' · ' + MOVL[mv] : '')), desc: f.tipo === 't' ? 'Transferencia' : f.desc, fecha: (+fp[2]) + '/' + (+fp[1]) + (avQ ? '/' + fp[0].slice(2) : ''),
           amt: (r.d > 0 ? '+' : r.d < 0 ? '−' : '') + money(f.monto), amtStyle: 'font-size: 15px; font-weight: 800; color: ' + (r.d > 0 ? '#4F6B2A' : r.d < 0 ? '#A34A30' : '#6E5A4B') }; }),
+      // Cuadrar: escribe lo que dice su banco y la app lo compara
+      finAvDlgOv: AV && AV.cqOpen ? 'overflow-y: auto;' : 'overflow: hidden;',
+      finAvCqOpen: !!(AV && AV.cqOpen), finAvCqTog: () => set({ finAv: Object.assign({}, me.state.finAv, { cqOpen: !me.state.finAv.cqOpen, cq: '', cqV: '', cqMsg: '' }) }),
+      finAvCqL: avA && avA.tipo === 'credito' ? '¿Cuánto debes según tu banco hoy?' : '¿Cuánto dice tu banco hoy?',
+      finAvCq: (AV && AV.cq) || '', finAvCqIn: (e) => me.setStateQuiet({ finAv: Object.assign({}, me.state.finAv, { cq: e.target.value }) }),
+      finAvCqGo: () => set({ finAv: Object.assign({}, me.state.finAv, { cqV: me.state.finAv.cq || '' }) }),
+      ...(() => { const raw = String((AV && AV.cqV) || '').trim(); const n = raw ? parseM(raw) : NaN; const cr = avA && avA.tipo === 'credito';
+        const cur = avA ? (acctBal[avA.id] || 0) : 0; const diff = isNaN(n) ? 0 : Math.round((n - cur) * 100) / 100;
+        const has = !!avA && raw !== '' && !isNaN(n); const ok = has && Math.abs(diff) < 0.005;
+        const txt = !has ? '' : ok ? '✅ ¡Cuadra perfecto! Lo que tienes apuntado es igual a tu banco.' : cr
+          ? (diff > 0 ? 'Tu banco dice que debes ' + money(diff) + ' más. Puede ser una compra con la tarjeta que no apuntaste.' : 'Tu banco dice que debes ' + money(-diff) + ' menos. Puede ser un pago o una devolución que no apuntaste.')
+          : (diff < 0 ? 'Te faltan ' + money(-diff) + ' por apuntar. Puede ser un gasto que se te olvidó.' : 'Tu banco tiene ' + money(diff) + ' más. Puede ser un income que no apuntaste.');
+        return { finAvCqHas: has, finAvCqOk: ok, finAvCqDiff: has && !ok, finAvCqTxt: txt, finAvCqMsg: (AV && AV.cqMsg) || '',
+          finAvCqStyle: 'border-radius: 16px; padding: 10px 12px; font-size: 14px; font-weight: 700; line-height: 1.4; ' + (ok ? 'background: #EEF2E0; color: #4F6B2A' : 'background: #FDF0EC; color: #A34A30'),
+          finAvCqLook: () => set({ finAv: Object.assign({}, me.state.finAv, { cqOpen: false, cq: '', cqV: '', ver: cr ? (diff > 0 ? 'out' : 'in') : (diff < 0 ? 'out' : 'in') }) }),
+          finAvCqFix: () => { if (!has || ok) return; const L = (me.state.finAccts || []).slice(); const k = L.findIndex((x) => x.id === avA.id); if (k < 0) return;
+            L[k] = Object.assign({}, L[k], { inicial: Math.round(((+L[k].inicial || 0) + diff) * 100) / 100, aj: (L[k].aj || []).concat([{ f: dk(new Date()), m: diff }]) });
+            set({ finAccts: L, finAv: Object.assign({}, me.state.finAv, { cqOpen: false, cq: '', cqV: '', ver: '', off: 0, cqMsg: '✅ Listo. Quedó igual a tu banco. El ajuste sale en la lista con ⚖️.' }) }); } }; })(),
       finAvEdit: () => { const a = avA; if (!a) return; set({ finAv: null, finAcctEdit: { id: a.id, name: a.name, tipo: a.tipo, tipoC: a.tipoC || null, emoji: a.emoji || '', inicial: String(acctBal[a.id] || 0), bal0: acctBal[a.id] || 0 }, finAeErr: false }); },
     };
     const finVals = {
