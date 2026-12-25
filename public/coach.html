@@ -362,9 +362,11 @@ main{display:flex;flex-direction:column;gap:18px}
 .me .salir{margin-left:auto;border:2px solid var(--line);background:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-weight:700;color:#5B4739}
 #gate{position:fixed;inset:0;background:#FBF6EE;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 #gate[hidden]{display:none}
+#gate{transition:opacity .25s ease}#gate.out{opacity:0;pointer-events:none}
 #gate .gc{width:100%;max-width:380px;background:#fff;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(51,36,27,.1)}
 #gate h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:34px;margin:0}
 #gate label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#gate input[readonly]{opacity:.65}
 #gate input,#nueva input{border:2px solid var(--line);border-radius:14px;background:#FBF6EE;min-height:48px;padding:0 12px;font-size:16px;color:#33241B}
 .gerr{margin:0;border-radius:12px;background:#F2D9CE;color:#7A2E1C;padding:10px 12px;font-size:14px;font-weight:700}
 #nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
@@ -612,7 +614,7 @@ $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),cor
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
 $('nver').onclick=()=>{$('nueva').classList.remove('on');show('perfil');window.scrollTo({top:0});};
 // ---- Entrar
-function login(msg){$('gate').hidden=false;$('gform').hidden=false;$('cform').hidden=true;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
+function login(msg){$('gate').hidden=false;$('gform').hidden=false;$('cform').hidden=true;$('ge').readOnly=false;$('gp').readOnly=false;$('gb').hidden=false;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
 let PEND=null;
 const sendCode=em=>api('/auth/v1/otp',{method:'POST',body:{email:em,create_user:false}});
 $('gform').onsubmit=e=>{e.preventDefault();const em=$('ge').value.trim(),pw=$('gp').value,b=$('gb');if(!em||!pw){$('gerr').textContent='Escribe tu correo y tu contraseña.';$('gerr').hidden=false;return;}
@@ -620,20 +622,21 @@ $('gform').onsubmit=e=>{e.preventDefault();const em=$('ge').value.trim(),pw=$('g
  api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(d=>{
   // 1) la contraseña está bien; 2) ahora el código al correo (no entra hasta poner el código)
   PEND={email:em};api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+d.access_token}}).catch(()=>{});
-  return sendCode(em).then(()=>{b.disabled=false;b.textContent='Entrar';$('gp').value='';$('gform').hidden=true;$('cform').hidden=false;$('cmail').textContent=em;$('gc').value='';$('cerr').hidden=true;setTimeout(()=>$('gc').focus(),30);});
+  return sendCode(em).then(()=>{b.disabled=false;b.textContent='Entrar';$('ge').readOnly=true;$('gp').readOnly=true;b.hidden=true;$('cform').hidden=false;$('cmail').textContent=em;$('gc').value='';$('cerr').hidden=true;setTimeout(()=>$('gc').focus(),30);});
  }).catch(er=>{b.disabled=false;b.textContent='Entrar';$('gerr').textContent=er.status===400||er.status===401?'El correo o la contraseña no coinciden.':er.status===429?'Espera un minuto y vuelve a intentar.':er.status?('No se pudo mandar el código (error '+er.status+'): '+er.message):'No pudimos conectar. Revisa tu internet.';$('gerr').hidden=false;});};
 $('cform').onsubmit=e=>{e.preventDefault();const code=$('gc').value.replace(/\s/g,''),b=$('cb');if(!PEND)return;if(!/^\d{6,10}$/.test(code)){$('cerr').textContent='Escribe el código que te llegó al correo (solo números).';$('cerr').hidden=false;return;}
  if($('crem').checked)lsSet(REM,'1');else lsDel(REM);
- b.disabled=true;b.textContent='Revisando…';api('/auth/v1/verify',{method:'POST',body:{type:'email',email:PEND.email,token:code}}).then(d=>{keep(d);b.disabled=false;b.textContent='Entrar';$('cform').hidden=true;PEND=null;start();},er=>{b.disabled=false;b.textContent='Entrar';$('cerr').textContent=er.status===400||er.status===401||er.status===403?'Ese código no sirve o ya se venció. Revísalo o pide otro.':'No pudimos conectar. Revisa tu internet.';$('cerr').hidden=false;});};
+ b.disabled=true;b.textContent='Revisando…';api('/auth/v1/verify',{method:'POST',body:{type:'email',email:PEND.email,token:code}}).then(d=>{keep(d);b.textContent='Entrando…';PEND=null;start(true);},er=>{b.disabled=false;b.textContent='Entrar';$('cerr').textContent=er.status===400||er.status===401||er.status===403?'Ese código no sirve o ya se venció. Revísalo o pide otro.':'No pudimos conectar. Revisa tu internet.';$('cerr').hidden=false;});};
 $('cresend').onclick=()=>{if(!PEND)return;$('cresend').disabled=true;sendCode(PEND.email).then(()=>{$('cerr').textContent='Te mandamos otro código.';$('cerr').hidden=false;},er=>{$('cerr').textContent=er.status===429?'Espera un minuto antes de pedir otro código.':'No se pudo mandar: '+er.message;$('cerr').hidden=false;}).finally(()=>setTimeout(()=>$('cresend').disabled=false,30000));};
-$('cback').onclick=()=>{PEND=null;$('cform').hidden=true;login('');};
+$('cback').onclick=()=>{PEND=null;$('cform').hidden=true;$('gp').value='';login('');};
 function logout(){const s=SES;SES=null;lsDel(SESSION_KEY);if(s)api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+s.access_token}}).catch(()=>{});login('');}
 $('salir').onclick=logout;$('gsalir').onclick=logout;
 function gateMsg(t){$('gate').hidden=false;$('gform').hidden=true;$('cform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent=t;}
-function start(){$('gate').hidden=false;$('gform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent='Cargando tu Centro ZIL…';$('gsalir').hidden=true;
+function resetGate(){$('cform').hidden=true;$('gp').value='';$('gc').value='';$('ge').readOnly=false;$('gp').readOnly=false;$('gb').hidden=false;$('cb').disabled=false;$('cb').textContent='Entrar';}
+function start(fromForm){if(!fromForm){$('gate').hidden=false;$('gform').hidden=true;$('cform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent='Cargando tu Centro ZIL…';$('gsalir').hidden=true;}
  fresh().then(()=>api('/rest/v1/rpc/es_coach',{method:'POST',auth:true,body:{}})).then(ok=>{$('gsalir').hidden=false;
   if(!ok){gateMsg('Esta cuenta ('+((SES&&SES.user&&SES.user.email)||'')+') no es de coach. El Centro ZIL es solo para ti.');return;}
-  return load().then(()=>{$('gate').hidden=true;$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||SES.user.email;
+  return load().then(()=>{const g=$('gate');g.classList.add('out');setTimeout(()=>{g.hidden=true;g.classList.remove('out');resetGate();},260);$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||SES.user.email;
    render();const h0=location.hash.slice(1);show(['inicio','clientas','sesiones','mensajitos'].includes(h0)?h0:'inicio');});
  },er=>{$('gsalir').hidden=false;if(er.status===401||er.status===400||er.message==='sin sesión'){logout();return;}gateMsg('No pudimos conectar: '+er.message);});}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil'].includes(h)&&h!==view&&C)show(h);});
