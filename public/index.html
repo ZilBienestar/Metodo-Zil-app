@@ -4145,7 +4145,7 @@ class Component extends DCLogic {
       btn: 'border: 0; border-radius: 999px; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 16px; ' + (p[2] ? 'background: #F3C46B; color: #33241B;' : 'background: #9C4A2F; color: #FFFFFF;'),
       btn2: 'border-radius: 999px; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 16px; background: transparent; ' + (p[2] ? 'border: 2px solid #F3C46B; color: #F3C46B;' : 'border: 2px solid #9C4A2F; color: #9C4A2F;') }));
     const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l, go: l === 'Notificaciones' ? () => set({ sub: 'notif' }) : l === 'Recordatorios' ? () => set({ sub: 'record' }) : () => {} }))
-      .concat([{ l: 'Empezar de cero (borrar mi progreso)', go: () => { if (window.confirm('¿Borrar todo tu progreso y empezar de cero? No se puede deshacer.')) window.zilReset(); } }]);
+      .concat([{ l: 'Empezar de cero (borrar mi progreso)', go: () => { if (!window.confirm('¿Borrar todo tu progreso y empezar de cero? No se puede deshacer.')) return; const w = window.prompt('Para estar segura, escribe la palabra BORRAR (en mayúsculas). Se borran tus finanzas, metas, diario, recuerdos y todo lo demás.'); if (w === null) return; if (String(w).trim() !== 'BORRAR') { window.alert('No escribiste BORRAR, así que no se borró nada. 🌿'); return; } window.zilReset(); } }]);
     const NAV = [
       ['inicio', 'Hoy', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
       ['calendario', 'Calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'],
