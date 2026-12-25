@@ -368,7 +368,7 @@
     lastHtml = html;
     // Misma pantalla: se cambia solo lo que cambió (no parpadea). Pantalla nueva: se pinta de cero.
     // (Antes: if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);)
-    if (MORPH && view === lastView && app.firstChild) morphKids(app, frag);
+    if (MORPH && view === lastView && app.firstChild) { morphKids(app, frag); if (comp.state.lang === 'en' && window.zilTrRun) window.zilTrRun(app); }
     else if (!(hasFrame && keepFrame(frag))) app.replaceChildren(frag);
     if (window.zilLang) window.zilLang(comp.state.lang === 'en' ? 'en' : 'es');
     if (window.zilTheme) { var thm = comp.state.theme === 'masc' ? 'masc' : 'fem'; if (window.zilTheme.mode() !== thm || !document.__ztDone) window.zilTheme.set(thm); }
