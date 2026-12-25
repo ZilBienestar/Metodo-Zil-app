@@ -389,7 +389,10 @@ form.cmodal[hidden]{display:none}
 #nlistod{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:13}
 #nlistod .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 #nueva .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
-#nueva label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+#nueva label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:#5B4739}
+#nueva input{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;font-weight:400;color:#33241B;font-family:inherit;box-sizing:border-box;width:100%;outline:none}
+#nueva input::placeholder{color:#B5A491}
+#nueva input:focus{border-color:#6B7043;box-shadow:0 0 0 3px rgba(107,112,67,.18)}
 #nmsg{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;word-break:break-word}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#33241B;color:#F7F0E6;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
 @media(min-width:1000px){#status{bottom:24px}}
