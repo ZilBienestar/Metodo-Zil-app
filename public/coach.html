@@ -358,6 +358,8 @@ main{display:flex;flex-direction:column;gap:18px}
 .mwk b{display:block;font-size:12px;color:var(--rust);font-weight:800;margin-bottom:2px;text-transform:none}
 .mwk em{display:block;font-style:normal;color:#6E5A4B;font-size:13px;margin-top:4px}
 .mwk.now{background:#EDF0E3;margin:10px 0 8px}
+.mwk{border-left:5px solid var(--ac,#E2D2BC)}.mwk[style*="--ac"] b{color:var(--ac)}
+.mwk.now{box-shadow:0 0 0 2px var(--ac,#6B7043) inset}
 .wk.big{margin:8px 0}.wk.big i{height:12px;background:#EFE4D4}.wk.big i.on{background:#6B7043}
 .btn.ghost2{background:transparent;border:2px solid var(--line);color:#7A2E1C}
 .task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:8px 10px}
@@ -559,14 +561,16 @@ function home(){const h=new Date().getHours(),S=sesHoy(),A=C.filter(needs),name=
 function show(v){view=v;document.querySelectorAll('.view').forEach(x=>{const on=x.id==='v-'+v;x.hidden=!on;x.style.display=on?'flex':'none';x.style.flexDirection='column';x.style.gap=on?'18px':'';});
  document.querySelectorAll('.menu button,.bnav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='perfil'&&b.dataset.v==='clientas')?'page':'false'));
  if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){}}}
+const WKC=[['#FBF0D2','#A87A12'],['#EDF0DC','#5E6A2E'],['#F8E1D8','#A34A30'],['#ECE3F0','#7A5A8E'],['#DFEBF3','#3F6E8E'],['#FBE6D3','#B0622A'],['#F6DFE3','#A5485E'],['#E0ECDF','#4F7A55']];
+const wkS=i=>{const k=WKC[i]||['#F1E7DA','#8A7563'];return `style="background:${k[0]};--ac:${k[1]}"`;};
 function metodoHTML(c){const r=c.r;
- if(!r.metodo_inicio)return `<p class="sub">Toca empezar y se le abre solo lo de la semana 1. Cada 7 días se abre solito lo que sigue. Lo demás queda con candadito.</p><div class="mw">${PLAN8.map((p,i)=>`<div class="mwk"><b>Semana ${i+1}</b>${p.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${p.tarea?`<em>Tarea: ${esc(p.tarea)}</em>`:''}</div>`).join('')}<div class="mwk"><b>Cuando ella lo pida</b>💰 Finanzas · 🎬 Videos</div></div><div class="row"><button type="button" class="btn g" data-met="start">▶ Empezar Método ZIL hoy</button></div>`;
+ if(!r.metodo_inicio)return `<p class="sub">Toca empezar y se le abre solo lo de la semana 1. Cada 7 días se abre solito lo que sigue. Lo demás queda con candadito.</p><div class="mw">${PLAN8.map((p,i)=>`<div class="mwk" ${wkS(i)}><b>Semana ${i+1}</b>${p.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${p.tarea?`<em>Tarea: ${esc(p.tarea)}</em>`:''}</div>`).join('')}<div class="mwk" ${wkS(8)}><b>Cuando ella lo pida</b>💰 Finanzas · 🎬 Videos</div></div><div class="row"><button type="button" class="btn g" data-met="start">▶ Empezar Método ZIL hoy</button></div>`;
  const w=c.semRaw,fin=w>8,next=new Date(pd(r.metodo_inicio));next.setDate(next.getDate()+7*(w-(+r.metodo_ajuste||0)));
  const ahora=fin?null:PLAN8[w-1],prox=fin||w>=8?null:PLAN8[w];
  return `<p class="sub">${fin?'¡Terminó sus 8 semanas! 🎉 Todo el plan está abierto.':'Va en la <b>semana '+w+' de 8</b>. Empezó el '+pd(r.metodo_inicio).toLocaleDateString('es',{day:'numeric',month:'long'})+'.'}</p>
- <div class="wk big" aria-hidden="true">${Array.from({length:8},(_,k)=>`<i class="${k<Math.min(8,w)?'on':''}"></i>`).join('')}</div>
- ${ahora?`<div class="mwk now"><b>Esta semana se abrió</b>${ahora.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${ahora.tarea?`<em>Tarea: ${esc(ahora.tarea)}</em>`:''}</div>`:''}
- ${prox?`<div class="mwk"><b>El ${next.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})} se abre</b>${prox.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${prox.tarea?`<em>Tarea: ${esc(prox.tarea)}</em>`:''}</div>`:''}
+ <div class="wk big" aria-hidden="true">${Array.from({length:8},(_,k)=>`<i class="${k<Math.min(8,w)?'on':''}"${k<Math.min(8,w)?` style="background:${WKC[k][1]}"`:''}></i>`).join('')}</div>
+ ${ahora?`<div class="mwk now" ${wkS(w-1)}><b>Semana ${w} · se abrió</b>${ahora.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${ahora.tarea?`<em>Tarea: ${esc(ahora.tarea)}</em>`:''}</div>`:''}
+ ${prox?`<div class="mwk" ${wkS(w)}><b>Semana ${w+1} · el ${next.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})} se abre</b>${prox.t.map(t=>TN[t][2]+' '+TN[t][1]).join(', ')}${prox.tarea?`<em>Tarea: ${esc(prox.tarea)}</em>`:''}</div>`:''}
  <div class="row"><button type="button" class="btn l" data-met="back">‹ Frenar una semana</button><button type="button" class="btn l" data-met="fwd">Adelantar una semana ›</button><button type="button" class="btn ghost2" data-met="stop">Detener método</button></div>
  <p class="sub" style="margin-top:8px">Lo que abras o cierres a mano con el candadito se respeta encima del plan.</p>`;}
 function render(){const c=cur();
