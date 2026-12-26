@@ -57,13 +57,14 @@ PERFIL = '''<template id="perfil-tpl">
 
     <div id="zp-view">
       <div class="zp-card">
-        <div class="zp-row"><span>Nombre</span><b id="zp-v-nombre"></b></div>
-        <div class="zp-row"><span>Edad</span><b id="zp-v-edad"></b></div>
-        <div class="zp-row"><span>Correo</span><b id="zp-v-email"></b></div>
-        <div class="zp-row"><span>Contraseña</span><b>••••••••</b></div>
+        <button type="button" class="zp-row zp-rowb" data-zf="nombre"><span>Nombre</span><b id="zp-v-nombre"></b><i aria-hidden="true">›</i></button>
+        <button type="button" class="zp-row zp-rowb" data-zf="edad"><span>Edad</span><b id="zp-v-edad"></b><i aria-hidden="true">›</i></button>
+        <button type="button" class="zp-row zp-rowb" data-zf="email"><span>Correo</span><b id="zp-v-email"></b><i aria-hidden="true">›</i></button>
+        <button type="button" class="zp-row zp-rowb" data-zf="clave"><span>Contraseña</span><b>••••••••</b><i aria-hidden="true">›</i></button>
       </div>
-      <button type="button" id="zp-edit" class="zp-main">Editar mi información</button>
-      <p class="zp-help">Por tu seguridad, para cambiar algo te mandamos un código a tu correo.</p>
+      <!-- antes: un solo botón para editar todo junto. Ahora cada fila abre su ventanita. -->
+      <button type="button" id="zp-edit" class="zp-main" hidden>Editar mi información</button>
+      <p class="zp-help">Toca lo que quieras cambiar.</p>
     </div>
 
     <form id="zp-form" class="zp-card zp-form" hidden novalidate>
@@ -218,6 +219,10 @@ button{{-webkit-tap-highlight-color:transparent}}
 .zp-card{{background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(51,36,27,.06);overflow:hidden}}
 .zp-row{{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 16px;min-height:56px;border-bottom:1px solid #EFE4D4}}
 .zp-row:last-child{{border-bottom:0}}
+.zp-rowb{{width:100%;border-left:0;border-right:0;border-top:0;background:#fff;font-family:inherit;color:#33241B;cursor:pointer;text-align:left}}
+.zp-rowb b{{margin-left:auto}}
+.zp-rowb i{{font-style:normal;font-size:22px;color:#8A7563;margin-left:4px}}
+.zp-rowb:active{{background:#FBF6EE}}
 .zp-row span{{color:#6E5A4B;font-size:15px}}
 .zp-row b{{font-size:16px;font-weight:600;text-align:right;overflow-wrap:anywhere}}
 .zp-form{{padding:16px;display:flex;flex-direction:column;gap:6px}}
