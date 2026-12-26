@@ -18,6 +18,12 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin espacio */ } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
+  // Sesión: si marcó "Recordar en este aparato" se guarda para siempre (localStorage); si no, solo mientras la app está abierta (sessionStorage).
+  var REM_KEY = 'metodo-zil-recordar';
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sesSave(v) { if (lsGet(REM_KEY) === '0') { try { sessionStorage.setItem(SESSION_KEY, v); } catch (e) {} lsDel(SESSION_KEY); } else lsSet(SESSION_KEY, v); }
+  function sesLoad() { return lsGet(SESSION_KEY) || ssGet(SESSION_KEY); }
+  function sesDel() { lsDel(SESSION_KEY); try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
 
   function persistable(st) {
     var keep = {};
@@ -42,7 +48,7 @@
   }
   function keepSession(data) {
     session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user };
-    lsSet(SESSION_KEY, JSON.stringify(session));
+    sesSave(JSON.stringify(session));
     return session;
   }
   function freshSession() {
@@ -546,7 +552,7 @@
       var body = Object.assign({ nonce: code }, pendingChange);
       var btn = $('zp-confirm'); btn.disabled = true; btn.textContent = 'Guardando…';
       freshSession().then(function () { return api('/auth/v1/user', { method: 'PUT', auth: true, body: body }); }).then(function (user) {
-        if (user && user.id) { session.user = user; lsSet(SESSION_KEY, JSON.stringify(session)); }
+        if (user && user.id) { session.user = user; sesSave(JSON.stringify(session)); }
         fillView(); show('view');
         msg(body.email ? '¡Listo! Te mandamos un correo para confirmar tu nuevo correo. Hasta que lo confirmes, sigues entrando con el de antes.' : '¡Listo! Tus cambios se guardaron.', true);
         pendingChange = null; schedule();
@@ -584,7 +590,7 @@
         var code = $l('login-otp').value.replace(/\s+/g, ''), cb = $l('login-cbtn');
         if (!/^\d{6,10}$/.test(code)) { showErr('Escribe el código que te llegó al correo (solo números).'); return; }
         cb.disabled = true; cb.textContent = 'Entrando…';
-        api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: pend, token: code } }).then(function (d) { keepSession(d); openApp(); }, function (e3) {
+        api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: pend, token: code } }).then(function (d) { var rm = $l('login-rem'); lsSet(REM_KEY, rm && !rm.checked ? '0' : '1'); keepSession(d); openApp(); }, function (e3) {
           cb.disabled = false; cb.textContent = 'Entrar';
           showErr(e3.status === 400 || e3.status === 401 || e3.status === 403 ? 'Ese código no sirve o ya se venció. Revísalo o pide otro.' : 'No pudimos conectar. Revisa tu internet e intenta otra vez.');
         });
@@ -669,7 +675,7 @@
     flush();
     var s = session;
     session = null; comp = null;
-    lsDel(SESSION_KEY);
+    sesDel();
     window.zilCandados = null; window.zilCoach = null;
     if (s && !expired) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } }).catch(function () {});
     showLogin(expired === true ? 'Tu sesión terminó. Entra otra vez, por favor.' : '');
@@ -752,7 +758,7 @@
       // Un poquito después, para que si tocaste un botón, el toque llegue antes de redibujar.
       setTimeout(function () { if (!heldForField || textFieldActive() || pickerActive()) return; heldForField = false; typingAt = 0; schedule(); }, 220);
     });
-    try { session = JSON.parse(lsGet(SESSION_KEY) || 'null'); } catch (e) { session = null; }
+    try { session = JSON.parse(sesLoad() || 'null'); } catch (e) { session = null; }
     if (session && session.user) openApp(); else showLogin();
     var day = new Date().toDateString();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) schedule(); });

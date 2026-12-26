@@ -114,6 +114,7 @@ LOGIN = '''<template id="login-tpl">
       <p class="zil-ctx"><span>Te mandamos un código a</span> <b id="login-cmail"></b><span>. Escríbelo aquí para entrar.</span></p>
       <label for="login-otp">Código</label>
       <input id="login-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      <label class="zil-rem"><input type="checkbox" id="login-rem" checked> Recordar en este aparato (no volver a pedir)</label>
       <p id="login-cerr" class="zil-err" role="alert" hidden></p>
       <button id="login-cbtn" type="submit">Entrar</button>
       <button type="button" id="login-resend" class="zil-link">Mandar otro código</button>
@@ -175,6 +176,8 @@ button{{-webkit-tap-highlight-color:transparent}}
 .zil-card button[hidden],.zil-code[hidden]{{display:none}}
 .zil-code{{position:fixed;inset:0;z-index:50;background:rgba(46,32,22,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;box-sizing:border-box}}
 .zil-cbox{{position:relative;width:100%;max-width:380px;margin:auto;background:#FBF6EE;border-radius:26px;padding:58px 20px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(46,32,22,.3);box-sizing:border-box}}
+.zil-card .zil-rem{{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#5B4739;margin-top:4px;text-align:left}}
+.zil-card .zil-rem input{{flex:0 0 22px;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:#6B7043}}
 .zil-ch{{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;color:#33241B}}
 .zil-ctx{{margin:0;font-size:15px;line-height:1.45;color:#33241B}}
 .zil-card .zil-back{{position:absolute;top:12px;left:12px;margin:0;width:auto;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:#EFE4D4;color:#5B4739;font-weight:700;font-size:14px}}
