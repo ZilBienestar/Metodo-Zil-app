@@ -2793,11 +2793,11 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     function close() { if (tok) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } }).catch(function () {}); w.remove(); var le = document.getElementById('login-email'); if (le && mail) le.value = mail; var lp = document.getElementById('login-pass'); if (lp) { lp.value = ''; lp.focus(); } }
     w.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });
     w.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
-    function why(x) { return x && x.status === 429 ? 'Ya pediste varios códigos. Espera unos minutos e intenta otra vez.' : (x && x.status ? '(' + x.status + ': ' + (x.message || '') + ')' : 'Revisa tu internet e intenta otra vez.'); }
+    function why(x) { if (x && /signups? not allowed|user not found/i.test(x.message || '')) return 'No encontramos ninguna cuenta con ese correo. Revisa que esté bien escrito o usa el correo con el que entras.'; return x && x.status === 429 ? 'Ya pediste varios códigos. Espera unos minutos e intenta otra vez.' : (x && x.status ? '(' + x.status + ': ' + (x.message || '') + ')' : 'Revisa tu internet e intenta otra vez.'); }
     q('#zo-m').value = email0;
     q('[data-s="1"]').onsubmit = function (ev) { ev.preventDefault(); var f = this; var m = q('#zo-m').value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return err('Revisa tu correo, parece que le falta algo.');
-      busy(f, true, 'Mandando…'); api('/auth/v1/otp', { method: 'POST', body: { email: m, create_user: false } }).then(function () { mail = m; q('[data-m]').textContent = m; step(2); }, function (x) { err('No pudimos mandar el código. ' + why(x)); }).then(function () { busy(f, false, 'Mandarme el código'); }); };
+      busy(f, true, 'Mandando…'); api('/auth/v1/otp', { method: 'POST', body: { email: m, create_user: false } }).then(function () { mail = m; q('[data-m]').textContent = m; step(2); }, function (x) { var t = why(x); err(/^No encontramos/.test(t) ? t : 'No pudimos mandar el código. ' + t); }).then(function () { busy(f, false, 'Mandarme el código'); }); };
     q('[data-s="2"]').onsubmit = function (ev) { ev.preventDefault(); var f = this; var c = q('#zo-c').value.replace(/\s+/g, '');
       if (!c) return err('Escribe el código que te llegó.');
       busy(f, true, 'Revisando…'); api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: mail, token: c } }).then(function (d) { tok = d && d.access_token; step(3); }, function () { err('El código no es correcto o ya venció. Revísalo o vuelve atrás y pide otro.'); }).then(function () { busy(f, false, 'Seguir'); }); };
