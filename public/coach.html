@@ -86,6 +86,8 @@ aside.on{transform:none}
     <div class="grp">Seguimiento</div>
     <button type="button" data-v="clientas"><i>👩‍🦰</i>Mis clientas<span id="n-cl"></span></button>
     <button type="button" data-v="mensajitos"><i>💌</i>Necesitan un mensajito<span id="n-al"></span></button>
+    <div class="grp">Tu cuenta</div>
+    <button type="button" data-v="ajustes"><i>⚙️</i>Ajustes</button>
   </nav>
   <button type="button" class="newc" data-q="nueva">🌱 Nueva clienta</button>
   <div class="me"><span class="av" style="background:#EDF0E3">Z</span><span style="min-width:0"><b id="quien">ZIL</b><br><small>Tu espacio de coach</small></span><button type="button" id="salir" class="salir">Salir</button></div>
@@ -197,6 +199,22 @@ main{display:flex;flex-direction:column;gap:18px}
     <div><p class="muted" id="sesSub" style="margin:0 0 10px;font-size:14px"></p><div class="ses" id="ses" style="display:flex;flex-direction:column;gap:10px"></div></div>
     <section class="cal" aria-label="Calendario de sesiones"><div class="ctop"><button type="button" id="calP" aria-label="Mes anterior">‹</button><b id="calM"></b><button type="button" id="calN" aria-label="Mes siguiente">›</button></div><div class="gr" id="calG"></div><button type="button" class="hoyb" id="calH">Volver a hoy</button></section>
   </div>
+</div>
+<div id="v-ajustes" class="view" hidden>
+  <div class="vh"><h2>Ajustes</h2></div>
+  <section class="card sec aj" aria-labelledby="aj-c"><h3 id="aj-c">👤 Tu cuenta</h3><p class="sub" style="margin:0">Entras con <b id="aj-mail"></b></p></section>
+  <section class="card sec aj" aria-labelledby="aj-p"><h3 id="aj-p">🔐 Cambiar mi contraseña</h3>
+    <form id="ajf" novalidate style="display:flex;flex-direction:column;gap:8px;max-width:420px">
+      <label for="aj-a">Contraseña nueva</label><input id="aj-a" type="password" autocomplete="new-password">
+      <label for="aj-b">Escríbela otra vez</label><input id="aj-b" type="password" autocomplete="new-password">
+      <p class="sub" style="margin:0;font-size:13px">Mínimo 8 letras o números.</p>
+      <p class="gerr" id="aj-e" role="alert" hidden></p>
+      <p id="aj-ok" role="status" hidden style="margin:0;border-radius:12px;background:#EDF0E3;color:#3E4A1E;padding:10px 12px;font-weight:600">¡Listo! 🌿 Tu contraseña cambió. La próxima vez entra con la nueva.</p>
+      <button type="submit" class="btn g" id="aj-s" style="align-self:flex-start">Guardar contraseña nueva</button>
+    </form></section>
+  <section class="card sec aj" aria-labelledby="aj-r"><h3 id="aj-r">📱 Este aparato</h3>
+    <label class="ajrow"><input type="checkbox" id="aj-rem"><span><b>Recordar en este aparato</b><br><small>No volver a pedir contraseña ni código aquí. Úsalo solo en tu teléfono o tu computadora.</small></span></label></section>
+  <section class="card sec aj" aria-labelledby="aj-s2"><h3 id="aj-s2">🚪 Salir</h3><p class="sub" style="margin:0 0 10px">Cierra tu sesión en este aparato.</p><button type="button" class="btn ghost2" id="aj-out">Cerrar sesión</button></section>
 </div>
 <div id="v-mensajitos" class="view" hidden>
   <div class="vh"><h2>Necesitan un mensajito</h2></div>
@@ -334,7 +352,7 @@ main{display:flex;flex-direction:column;gap:18px}
 <style>
 .bnav{display:none}
 @media(max-width:999px){
- .bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#4A3226;border-radius:28px;padding:8px;z-index:6;box-shadow:0 10px 26px rgba(51,36,27,.3)}
+ .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#4A3226;border-radius:28px;padding:8px;z-index:6;box-shadow:0 10px 26px rgba(51,36,27,.3)}
  .bnav button{border:0;background:transparent;color:#E8D6BF;border-radius:20px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700}
  .bnav button i{font-style:normal;font-size:20px}
  .bnav button[aria-current=page]{background:#F3C46B;color:#33241B}
@@ -348,6 +366,7 @@ main{display:flex;flex-direction:column;gap:18px}
   <button type="button" data-v="sesiones"><i>🗓️</i>Hoy</button>
   <button type="button" data-v="clientas"><i>👩‍🦰</i>Clientas</button>
   <button type="button" data-v="mensajitos"><i>💌</i>Mensajitos</button>
+  <button type="button" data-v="ajustes"><i>⚙️</i>Ajustes</button>
 </nav>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div><div aria-hidden="true" style="font-size:34px">🌱</div><h3 id="dlgt">Todavía no</h3><p id="dlgp">Esto lo abrimos juntas cuando estés lista. Paso a paso. 🤍</p><button type="button" class="btn g" id="dlgx">Entendido</button></div></div>
 
@@ -393,6 +412,12 @@ form.cmodal[hidden]{display:none}
 .gerr{margin:0;border-radius:12px;background:#F2D9CE;color:#7A2E1C;padding:10px 12px;font-size:14px;font-weight:700}
 #nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
 #nueva.on,#nlistod.on{display:flex}
+.aj label{font-size:14px;font-weight:600;color:#5B4739}
+.aj input[type=password]{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;width:100%;outline:none}
+.aj input[type=password]:focus{border-color:#6B7043;box-shadow:0 0 0 3px rgba(107,112,67,.18)}
+.ajrow{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:400!important;font-size:15px!important;color:#33241B!important}
+.ajrow input{flex:0 0 24px;width:24px;height:24px;margin:2px 0 0;accent-color:#6B7043}
+.ajrow small{color:#6E5A4B;font-size:13px}
 #nlistod{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:13}
 #nlistod .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 #nueva .nc{background:#FBF6EE;border-radius:24px;width:100%;max-width:420px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
@@ -681,15 +706,21 @@ function start(fromForm){if(!fromForm){$('gate').hidden=false;$('gform').hidden=
  fresh().then(()=>api('/rest/v1/rpc/es_coach',{method:'POST',auth:true,body:{}})).then(ok=>{$('gsalir').hidden=false;
   if(!ok){gateMsg('Esta cuenta ('+((SES&&SES.user&&SES.user.email)||'')+') no es de coach. El Centro ZIL es solo para ti.');return;}
   return load().then(()=>{const g=$('gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true;g.classList.remove('out');resetGate();},260);$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||SES.user.email;
-   render();const h0=location.hash.slice(1);show(['inicio','clientas','sesiones','mensajitos'].includes(h0)?h0:'inicio');});
+   render();const h0=location.hash.slice(1);show(['inicio','clientas','sesiones','mensajitos','ajustes'].includes(h0)?h0:'inicio');});
  },er=>{$('gsalir').hidden=false;if(er.status===401||er.status===400||er.message==='sin sesión'){logout();return;}gateMsg('No pudimos conectar: '+er.message);});}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil'].includes(h)&&h!==view&&C)show(h);});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil','ajustes'].includes(h)&&h!==view&&C)show(h);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SES&&$('gate').hidden)load().then(render).catch(()=>{});});
 $('hoy').textContent=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});$('hoy2').textContent=$('hoy').textContent;
 if(recuerda()){try{SES=JSON.parse(lsGet(SESSION_KEY)||'null');}catch(e){SES=null;}}else{lsDel(SESSION_KEY);SES=null;}
 if(SES&&SES.refresh_token)start();else login('');
-function remTx(){$('remb').textContent=recuerda()?'🔓 Recordando en este aparato':'🔐 Pide código siempre';$('remb').setAttribute('aria-pressed',recuerda());}
+function remTx(){$('remb').textContent=recuerda()?'🔓 Recordando en este aparato':'🔐 Pide código siempre';$('remb').setAttribute('aria-pressed',recuerda());$('aj-rem').checked=recuerda();}
 remTx();$('remb').onclick=()=>{if(recuerda()){lsDel(REM);lsDel(SESSION_KEY);status('Listo: va a pedir contraseña y código cada vez.',3000);}else{if(!confirm('¿Recordar la sesión en este aparato? Ya no te pedirá contraseña ni código aquí. Úsalo solo en tu teléfono o tu computadora.'))return;lsSet(REM,'1');if(SES)lsSet(SESSION_KEY,JSON.stringify(SES));status('Listo: este aparato te recuerda.',3000);}remTx();};
+$('aj-rem').onchange=e=>{const want=e.target.checked;if(want===recuerda())return;$('remb').click();remTx();};
+$('aj-out').onclick=logout;
+$('ajf').onsubmit=ev=>{ev.preventDefault();const a=$('aj-a').value,b=$('aj-b').value,er=t=>{$('aj-e').textContent=t;$('aj-e').hidden=!t;};$('aj-ok').hidden=true;
+ if(a.length<8)return er('Necesita mínimo 8 letras o números.');if(a!==b)return er('Las dos contraseñas no son iguales.');er('');$('aj-s').disabled=true;
+ fresh().then(()=>api('/auth/v1/user',{method:'PUT',auth:true,body:{password:a}})).then(()=>{$('aj-ok').hidden=false;$('aj-a').value='';$('aj-b').value='';}).catch(x=>{let m=String(x&&x.message||'');if(/different from the old|same/i.test(m))m='Tiene que ser distinta a la que tienes ahora.';er('No pudimos cambiarla: '+m);}).finally(()=>{$('aj-s').disabled=false;});};
+const _show=show;show=function(v){_show(v);if(v==='ajustes'){$('aj-mail').textContent=(SES&&SES.user&&SES.user.email)||'';remTx();}};
 })();
 </script>
 
