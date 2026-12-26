@@ -109,6 +109,7 @@ LOGIN = '''<template id="login-tpl">
     <input id="login-pass" type="password" autocomplete="current-password">
     <p id="login-err" class="zil-err" role="alert" hidden></p>
     <button id="login-btn" type="submit">Entrar</button>
+    <button type="button" id="login-forgot" class="zil-link">Olvidé mi contraseña</button>
     <div id="login-code" hidden class="zil-code"><div class="zil-cbox" role="dialog" aria-modal="true" aria-labelledby="login-ctit">
       <button type="button" id="login-back" class="zil-back">‹ Volver</button>
       <h2 id="login-ctit" class="zil-ch">Revisa tu correo 🔐</h2>

@@ -140,6 +140,7 @@ button{-webkit-tap-highlight-color:transparent}
     <input id="login-pass" type="password" autocomplete="current-password">
     <p id="login-err" class="zil-err" role="alert" hidden></p>
     <button id="login-btn" type="submit">Entrar</button>
+    <button type="button" id="login-forgot" class="zil-link">Olvidé mi contraseña</button>
     <div id="login-code" hidden class="zil-code"><div class="zil-cbox" role="dialog" aria-modal="true" aria-labelledby="login-ctit">
       <button type="button" id="login-back" class="zil-back">‹ Volver</button>
       <h2 id="login-ctit" class="zil-ch">Revisa tu correo 🔐</h2>
@@ -2758,6 +2759,54 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     }
   }
 
+  function olvide(email0) {
+    var old = document.getElementById('zil-olv'); if (old) old.remove();
+    var en = document.documentElement.getAttribute('data-lang') === 'en';
+    var inp = 'border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;width:100%;box-sizing:border-box';
+    var lab = 'font-size:14px;font-weight:600;color:#5B4739;margin-top:6px';
+    var main = 'margin-top:10px;border:0;border-radius:999px;background:#9C4A2F;color:#fff;font-weight:700;font-size:17px;min-height:52px;font-family:inherit';
+    var p0 = 'margin:0;font-size:15px;line-height:1.45;color:#33241B';
+    var w = document.createElement('div'); w.id = 'zil-olv';
+    w.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(46,32,22,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;box-sizing:border-box';
+    w.innerHTML = '<style>#zil-olv [hidden]{display:none!important}</style><div role="dialog" aria-modal="true" aria-labelledby="zo-h" style="position:relative;width:100%;max-width:380px;margin:auto;background:#FBF6EE;border-radius:26px;padding:58px 20px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(46,32,22,.3);box-sizing:border-box;font-family:Outfit,system-ui,sans-serif">'
+      + '<button type="button" data-x style="position:absolute;top:12px;left:12px;border:0;border-radius:999px;background:#EFE4D4;color:#5B4739;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;font-family:inherit">‹ Volver</button>'
+      + '<h2 id="zo-h" style="margin:0;font-family:\'DM Serif Display\',Georgia,serif;font-weight:400;font-size:28px;color:#33241B">Olvidé mi contraseña 🔑</h2>'
+      + '<form data-s="1" novalidate style="display:flex;flex-direction:column;gap:8px"><p style="' + p0 + '">Escribe tu correo y te mandamos un código para crear una contraseña nueva.</p>'
+      + '<label for="zo-m" style="' + lab + '">Correo</label><input id="zo-m" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" style="' + inp + '">'
+      + '<button type="submit" style="' + main + '">Mandarme el código</button></form>'
+      + '<form data-s="2" hidden novalidate style="display:flex;flex-direction:column;gap:8px"><p style="' + p0 + '">Te mandamos un código a <b data-m></b>. Escríbelo aquí.</p>'
+      + '<label for="zo-c" style="' + lab + '">Código</label><input id="zo-c" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" style="' + inp + '">'
+      + '<button type="submit" style="' + main + '">Seguir</button><p style="margin:0;text-align:center;color:#8A7563;font-size:14px">Si no lo ves, revisa en spam o promociones.</p></form>'
+      + '<form data-s="3" hidden novalidate style="display:flex;flex-direction:column;gap:8px"><p style="' + p0 + '">Escribe tu contraseña nueva dos veces. Mínimo 8 letras o números.</p>'
+      + '<label for="zo-a" style="' + lab + '">Contraseña nueva</label><input id="zo-a" type="password" autocomplete="new-password" style="' + inp + '">'
+      + '<label for="zo-b" style="' + lab + '">Escríbela otra vez</label><input id="zo-b" type="password" autocomplete="new-password" style="' + inp + '">'
+      + '<button type="submit" style="' + main + '">Guardar</button></form>'
+      + '<div data-s="4" hidden style="display:flex;flex-direction:column;gap:12px"><p style="' + p0 + ';font-size:16px">¡Listo! 🌿 Tu contraseña cambió. Ahora entra con tu correo y tu contraseña nueva.</p>'
+      + '<button type="button" data-x style="' + main.replace('#9C4A2F', '#6B7043') + '">Volver a iniciar sesión</button></div>'
+      + '<p data-e role="alert" hidden style="margin:0;border-radius:12px;background:#F8E1D8;color:#8A2F1C;padding:10px 12px;font-size:14px;font-weight:600"></p></div>';
+    document.body.appendChild(w);
+    var q = function (sel) { return w.querySelector(sel); };
+    var e = q('[data-e]'), mail = '', tok = null;
+    function err(t) { e.textContent = t || ''; e.hidden = !t; }
+    function step(n) { w.querySelectorAll('[data-s]').forEach(function (x) { x.hidden = x.getAttribute('data-s') !== String(n); }); err(''); var f = q('[data-s="' + n + '"] input, [data-s="' + n + '"] button'); if (f) setTimeout(function () { f.focus(); }, 30); }
+    function busy(f, on, t) { var b = f.querySelector('button[type=submit]'); b.disabled = on; if (t) b.textContent = t; }
+    function close() { if (tok) api('/auth/v1/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } }).catch(function () {}); w.remove(); var le = document.getElementById('login-email'); if (le && mail) le.value = mail; var lp = document.getElementById('login-pass'); if (lp) { lp.value = ''; lp.focus(); } }
+    w.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });
+    w.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+    function why(x) { return x && x.status === 429 ? 'Ya pediste varios códigos. Espera unos minutos e intenta otra vez.' : (x && x.status ? '(' + x.status + ': ' + (x.message || '') + ')' : 'Revisa tu internet e intenta otra vez.'); }
+    q('#zo-m').value = email0;
+    q('[data-s="1"]').onsubmit = function (ev) { ev.preventDefault(); var f = this; var m = q('#zo-m').value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return err('Revisa tu correo, parece que le falta algo.');
+      busy(f, true, 'Mandando…'); api('/auth/v1/otp', { method: 'POST', body: { email: m, create_user: false } }).then(function () { mail = m; q('[data-m]').textContent = m; step(2); }, function (x) { err('No pudimos mandar el código. ' + why(x)); }).then(function () { busy(f, false, 'Mandarme el código'); }); };
+    q('[data-s="2"]').onsubmit = function (ev) { ev.preventDefault(); var f = this; var c = q('#zo-c').value.replace(/\s+/g, '');
+      if (!c) return err('Escribe el código que te llegó.');
+      busy(f, true, 'Revisando…'); api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: mail, token: c } }).then(function (d) { tok = d && d.access_token; step(3); }, function () { err('El código no es correcto o ya venció. Revísalo o vuelve atrás y pide otro.'); }).then(function () { busy(f, false, 'Seguir'); }); };
+    q('[data-s="3"]').onsubmit = function (ev) { ev.preventDefault(); var f = this; var a = q('#zo-a').value, b = q('#zo-b').value;
+      if (a.length < 8) return err('Necesita mínimo 8 letras o números.'); if (a !== b) return err('Las dos contraseñas no son iguales.');
+      busy(f, true, 'Guardando…'); api('/auth/v1/user', { method: 'PUT', headers: { Authorization: 'Bearer ' + tok }, body: { password: a } }).then(function () { step(4); }, function (x) { var m = String(x && x.message || ''); err(/different from the old|same/i.test(m) ? 'Tiene que ser distinta a la que tenías.' : 'No pudimos guardarla. ' + why(x)); }).then(function () { busy(f, false, 'Guardar'); }); };
+    step(1);
+  }
+
   // ---------- pantalla de inicio de sesión ----------
   function showLogin(msg) {
     comp = null;
@@ -2768,6 +2817,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     var err = document.getElementById('login-err');
     var btn = document.getElementById('login-btn');
     if (msg) { err.textContent = msg; err.hidden = false; }
+    // Olvidé mi contraseña: correo → código → contraseña nueva → volver a entrar.
+    document.getElementById('login-forgot').addEventListener('click', function () { olvide((document.getElementById('login-email') || {}).value || ''); });
     // Entrar en dos pasos: contraseña y después un código que llega al correo.
     var $l = function (id) { return document.getElementById(id); };
     var pend = null;
