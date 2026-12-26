@@ -8,7 +8,7 @@ declare
   clave text := 'ESCRIBE_AQUI_TU_CLAVE_NUEVA';
   uid uuid;
 begin
-  if clave = 'ESCRIBE_AQUI_TU_CLAVE_NUEVA' or length(clave) < 8 then
+  if clave like 'ESCRIBE%' or length(clave) < 8 then
     raise exception 'Primero escribe tu contraseña nueva (mínimo 8) entre las comillas.';
   end if;
   if (select count(*) from public.coaches) <> 1 then raise exception 'No encontré una sola cuenta de coach; no cambié nada.'; end if;
