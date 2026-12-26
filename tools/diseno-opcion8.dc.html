@@ -190,6 +190,14 @@ textarea,input{font-family:inherit}
           </div>
         </sc-if>
         </sc-if>
+        <sc-if value="{{ czWkOn }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="{{ czWkBox }}">
+            <span style="{{ czWkTit }}">{{ czWkT }}</span>
+            <span style="font-size: 15px; color: #33241B; line-height: 1.4">Esta semana se abrió para ti: <b>{{ czWkL }}</b></span>
+            <span style="font-size: 13px; color: #6E5A4B; line-height: 1.4">Explóralo con calma. Paso a paso. 🤍</span>
+            <button type="button" onClick="{{ czWkOk }}" style="{{ czWkBtn }}">Entendido</button>
+          </div>
+        </sc-if>
         <div style="border-radius: 24px; background: #F8E6B4; padding: 18px 20px; display: flex; gap: 14px; align-items: center">
           <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7A4A2E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"></path></svg>
           <span style="display: flex; flex-direction: column; gap: 4px">
@@ -3129,6 +3137,15 @@ class Component extends DCLogic {
       else { const cl = new Set(z.cerradas || []); open = new Set(CZ_ALL.filter((t) => !cl.has(t))); }
       const out = {}; CZ_ALL.forEach((t) => { if (!open.has(t)) out[t] = 1; }); return out; })();
     const czMsg = () => set({ coachLock: true });
+    // Aviso en Hoy (encima de la frase del día): qué se abrió esta semana del Método ZIL. Se puede cerrar; vuelve la semana siguiente.
+    const CZ_N = { calendario: '🗓️ Calendario', animo: '😊 Cómo me siento', notas: '📝 Notas y súper', metas: '🎯 Metas', ejercicio: '🏃‍♀️ Ejercicio', lindas: '🌸 Cosas lindas', conciencia: '☀️ Me doy cuenta', descubro: '🌷 Me descubro', meditar: '🧘‍♀️ Meditar', mapa: '🗺️ Mi 2027', diario: '🌙 Diario', vision: '🖼️ Tablero de visión', bucket: '✨ Lista de sueños', querida: '💌 Querida yo', frasco: '🫙 Frasco de recuerdos', viajes: '✈️ Viajes' };
+    const CZ_C = [['#FBF0D2', '#A87A12'], ['#EDF0DC', '#5E6A2E'], ['#F8E1D8', '#A34A30'], ['#ECE3F0', '#7A5A8E'], ['#DFEBF3', '#3F6E8E'], ['#FBE6D3', '#B0622A'], ['#F6DFE3', '#A5485E'], ['#E0ECDF', '#4F7A55']];
+    const CZW = (() => { const z = window.zilCoach; if (!z || !z.metodo_inicio) return null;
+      const a = String(z.metodo_inicio).split('-').map(Number); const d0 = new Date(a[0], a[1] - 1, a[2]); const t0 = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+      const raw = Math.floor(Math.round((t0 - d0) / 86400000) / 7) + 1 + (+z.metodo_ajuste || 0); if (raw < 1 || raw > 8) return null;
+      const key = String(z.metodo_inicio) + '#' + raw; let seen = s.czWkSeen === key; if (!seen) { try { seen = localStorage.getItem('metodo-zil-semana-vista') === key; } catch (e) { seen = false; } }
+      if (seen) return null; const k = CZ_C[raw - 1];
+      return { key: key, t: raw === 1 ? '🌱 Empezó tu Método ZIL · Semana 1' : '🌱 Semana ' + raw + ' de tu Método ZIL', l: CZ_PLAN8[raw - 1].map((t) => CZ_N[t]).join(' · '), box: 'border-radius: 22px; background: ' + k[0] + '; border-left: 6px solid ' + k[1] + '; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)', tit: 'font-size: 13px; font-weight: 800; color: ' + k[1], btn: 'align-self: flex-start; border: 0; border-radius: 999px; background: ' + k[1] + '; color: #FFFFFF; font-weight: 800; font-size: 14px; min-height: 44px; padding: 0 18px; font-family: inherit' }; })();
     const NAV = [
       ['inicio', 'Hoy', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
       ['calendario', 'Calendario', 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2'],
@@ -3570,6 +3587,8 @@ class Component extends DCLogic {
     const OVO = typeof s.ovOpen === 'number' && OVR[s.ovOpen] ? OVR[s.ovOpen] : null;
     const ovVals = {
       onOverview: s.tab === 'overview' && !s.sub,
+      czWkOn: !!CZW, czWkT: CZW ? CZW.t : '', czWkL: CZW ? CZW.l : '', czWkBox: CZW ? CZW.box : '', czWkTit: CZW ? CZW.tit : '', czWkBtn: CZW ? CZW.btn : '',
+      czWkOk: () => { if (!CZW) return; try { localStorage.setItem('metodo-zil-semana-vista', CZW.key); } catch (e) {} set({ czWkSeen: CZW.key }); },
       ejemplosOn: s.ejemplos === true, ejemplosBorrar: () => { if (window.confirm('¿Borrar los ejemplos y empezar con lo tuyo? Lo que tú escribiste se queda.') && window.zilBorrarEjemplos) window.zilBorrarEjemplos(); },
       coachLockOn: !!s.coachLock, coachLockClose: () => set({ coachLock: false }),
       ovOpen27: CZ.mapa ? czMsg : () => set({ tab: 'inicio', sub: 'orden' }),
