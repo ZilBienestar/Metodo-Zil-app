@@ -2930,6 +2930,42 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       Object.keys(CLEAN).forEach(function (k) { var v = strip(demo[k], comp.state[k], CLEAN[k]); patch[k] = v === undefined ? JSON.parse(JSON.stringify(CLEAN[k])) : v; });
       comp.setState(patch);
     };
+    // Cambiar contraseña: ventanita con la nueva dos veces. Usa la sesión que ya tiene (PUT /auth/v1/user).
+    window.zilCambiarClave = function () {
+      var old = document.getElementById('zil-clave'); if (old) old.remove();
+      var en = document.documentElement.getAttribute('data-lang') === 'en' || (comp && comp.state && comp.state.lang === 'en');
+      var T = en ? { h: 'Change my password 🔐', p: 'Write your new password twice. At least 8 characters.', a: 'New password', b: 'Write it again', s: 'Save new password', c: 'Cancel', e1: 'It needs at least 8 characters.', e2: 'The two passwords are not the same.', ok: 'Done! 🌿 Your password was changed. Next time, log in with the new one.', cl: 'Close', bad: 'We could not change it: ' }
+        : { h: 'Cambiar mi contraseña 🔐', p: 'Escribe tu contraseña nueva dos veces. Mínimo 8 letras o números.', a: 'Contraseña nueva', b: 'Escríbela otra vez', s: 'Guardar contraseña nueva', c: 'Cancelar', e1: 'Necesita mínimo 8 letras o números.', e2: 'Las dos contraseñas no son iguales.', ok: '¡Listo! 🌿 Tu contraseña cambió. La próxima vez entra con la nueva.', cl: 'Cerrar', bad: 'No pudimos cambiarla: ' };
+      var inp = 'border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;width:100%;box-sizing:border-box';
+      var lab = 'font-size:14px;font-weight:600;color:#5B4739;margin-top:6px';
+      var w = document.createElement('div'); w.id = 'zil-clave';
+      w.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(46,32,22,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;box-sizing:border-box';
+      w.innerHTML = '<form novalidate role="dialog" aria-modal="true" aria-labelledby="zc-h" style="position:relative;width:100%;max-width:380px;margin:auto;background:#FBF6EE;border-radius:26px;padding:58px 20px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(46,32,22,.3);box-sizing:border-box;font-family:Outfit,system-ui,sans-serif">'
+        + '<button type="button" data-x style="position:absolute;top:12px;left:12px;border:0;border-radius:999px;background:#EFE4D4;color:#5B4739;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;font-family:inherit">‹ ' + (en ? 'Back' : 'Volver') + '</button>'
+        + '<h2 id="zc-h" style="margin:0;font-family:\'DM Serif Display\',Georgia,serif;font-weight:400;font-size:28px;color:#33241B">' + T.h + '</h2>'
+        + '<div data-f style="display:flex;flex-direction:column;gap:8px"><p style="margin:0;font-size:15px;line-height:1.45;color:#33241B">' + T.p + '</p>'
+        + '<label for="zc-a" style="' + lab + '">' + T.a + '</label><input id="zc-a" type="password" autocomplete="new-password" style="' + inp + '">'
+        + '<label for="zc-b" style="' + lab + '">' + T.b + '</label><input id="zc-b" type="password" autocomplete="new-password" style="' + inp + '">'
+        + '<p data-e role="alert" hidden style="margin:0;border-radius:12px;background:#F8E1D8;color:#8A2F1C;padding:10px 12px;font-size:14px;font-weight:600"></p>'
+        + '<button type="submit" style="margin-top:10px;border:0;border-radius:999px;background:#9C4A2F;color:#fff;font-weight:700;font-size:17px;min-height:52px;font-family:inherit">' + T.s + '</button></div>'
+        + '<div data-ok hidden style="display:flex;flex-direction:column;gap:12px"><p style="margin:0;font-size:16px;line-height:1.45;color:#33241B">' + T.ok + '</p>'
+        + '<button type="button" data-x style="border:0;border-radius:999px;background:#6B7043;color:#fff;font-weight:700;font-size:17px;min-height:52px;font-family:inherit">' + T.cl + '</button></div></form>';
+      document.body.appendChild(w);
+      var f = w.querySelector('form'), e = w.querySelector('[data-e]'), btn = w.querySelector('button[type=submit]');
+      function close() { w.remove(); }
+      w.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });
+      w.addEventListener('click', function (ev) { if (ev.target === w) close(); });
+      w.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+      function err(t) { e.textContent = t; e.hidden = !t; }
+      f.onsubmit = function (ev) {
+        ev.preventDefault(); var a = w.querySelector('#zc-a').value, b = w.querySelector('#zc-b').value;
+        if (a.length < 8) return err(T.e1); if (a !== b) return err(T.e2); err(''); btn.disabled = true;
+        freshSession().then(function () { return api('/auth/v1/user', { method: 'PUT', auth: true, body: { password: a } }); })
+          .then(function () { w.querySelector('[data-f]').hidden = true; w.querySelector('[data-ok]').hidden = false; w.querySelector('[data-ok] button').focus(); })
+          .catch(function (x) { btn.disabled = false; var m = String(x && x.message || ''); if (/different from the old|same/i.test(m)) m = en ? 'It has to be different from the one you have now.' : 'Tiene que ser distinta a la que tienes ahora.'; err(T.bad + m); });
+      };
+      setTimeout(function () { var i = w.querySelector('#zc-a'); if (i) i.focus(); }, 30);
+    };
     window.zilReset = function () {
       if (!comp) return;
       comp.state = Object.assign(new Comp({}).state, JSON.parse(JSON.stringify(CLEAN)));
@@ -4244,6 +4280,7 @@ class Component extends DCLogic {
       btn: 'border: 0; border-radius: 999px; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 16px; ' + (p[2] ? 'background: #F3C46B; color: #33241B;' : 'background: #9C4A2F; color: #FFFFFF;'),
       btn2: 'border-radius: 999px; font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 16px; background: transparent; ' + (p[2] ? 'border: 2px solid #F3C46B; color: #F3C46B;' : 'border: 2px solid #9C4A2F; color: #9C4A2F;') }));
     const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l, go: l === 'Notificaciones' ? () => set({ sub: 'notif' }) : l === 'Recordatorios' ? () => set({ sub: 'record' }) : () => {} }))
+      .concat([{ l: 'Cambiar mi contraseña', go: () => { if (window.zilCambiarClave) window.zilCambiarClave(); } }])
       .concat([{ l: 'Empezar de cero (borrar mi progreso)', go: () => { if (!window.confirm('¿Borrar todo tu progreso y empezar de cero? No se puede deshacer.')) return; const w = window.prompt('Para estar segura, escribe la palabra BORRAR (en mayúsculas). Se borran tus finanzas, metas, diario, recuerdos y todo lo demás.'); if (w === null) return; if (['BORRAR', 'DELETE'].indexOf(String(w).trim()) < 0) { window.alert('No escribiste BORRAR, así que no se borró nada. 🌿'); return; } window.zilReset(); } }]);
     // ---------- Candados que pone la coach desde el Centro ZIL (por herramienta y Método ZIL de 8 semanas) ----------
     // Mismo plan que en el Centro ZIL (public/coach-centro.html): si cambias uno, cambia el otro.
