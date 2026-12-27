@@ -408,6 +408,8 @@ form.cmodal[hidden]{display:none}
 .cbox h2{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px}
 .cback{position:absolute;top:12px;left:12px;border:0;background:#EFE4D4;color:#5B4739;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
 .crem{display:flex;align-items:center;gap:10px;font-weight:600!important}
+.olvs{display:flex;flex-direction:column;gap:8px}.olvs[hidden]{display:none}
+.cbox input[type=email],.cbox input[type=password]{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;box-sizing:border-box;width:100%}
 .crem{justify-content:flex-start;text-align:left}.crem input{flex:0 0 22px;width:22px!important;height:22px;min-height:0!important;margin:0;padding:0;accent-color:#6B7043}
 .gerr{margin:0;border-radius:12px;background:#F2D9CE;color:#7A2E1C;padding:10px 12px;font-size:14px;font-weight:700}
 #nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
@@ -438,6 +440,7 @@ form.cmodal[hidden]{display:none}
     <label for="gp">Contraseña</label><input id="gp" type="password" readonly data-nofill="1" autocomplete="current-password">
     <p class="gerr" id="gerr" role="alert" hidden></p>
     <button class="gbtn" id="gb" type="submit">Entrar</button>
+    <button type="button" class="glink" id="gforgot">Olvidé mi contraseña</button>
     <p class="gnote">Entras con la misma cuenta de tu app. Solo la coach puede ver esto.</p>
   </form>
   <div id="gmsg" hidden><p class="gnote" id="gmtx" role="status" style="font-size:15px"></p><button type="button" class="glink" id="gsalir" hidden>Cerrar sesión</button></div>
@@ -452,6 +455,21 @@ form.cmodal[hidden]{display:none}
   <button class="gbtn" id="cb" type="submit">Entrar</button>
   <button type="button" class="glink" id="cresend">Mandar otro código</button>
   <p class="gnote" style="margin:0">Si no lo ves, revisa en spam o promociones.</p>
+</div></form>
+<form id="olv" class="cmodal" hidden novalidate><div class="cbox" role="dialog" aria-modal="true" aria-labelledby="olv-h">
+  <button type="button" class="cback" id="olv-x">‹ Volver</button>
+  <h2 id="olv-h">Olvidé mi contraseña 🔑</h2>
+  <div data-s="1" class="olvs"><p style="margin:0;font-size:15px;line-height:1.45">Escribe tu correo de coach y te mandamos un código para crear una contraseña nueva.</p>
+    <label for="olv-m">Correo</label><input id="olv-m" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+  <div data-s="2" class="olvs" hidden><p style="margin:0;font-size:15px;line-height:1.45">Te mandamos un código a <b id="olv-mm"></b>. Escríbelo aquí.</p>
+    <label for="olv-c">Código</label><input id="olv-c" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+    <p class="gnote" style="margin:0">Si no lo ves, revisa en spam o promociones.</p></div>
+  <div data-s="3" class="olvs" hidden><p style="margin:0;font-size:15px;line-height:1.45">Escribe tu contraseña nueva dos veces. Mínimo 8 letras o números.</p>
+    <label for="olv-a">Contraseña nueva</label><input id="olv-a" type="password" autocomplete="new-password">
+    <label for="olv-b">Escríbela otra vez</label><input id="olv-b" type="password" autocomplete="new-password"></div>
+  <div data-s="4" class="olvs" hidden><p style="margin:0;font-size:16px;line-height:1.45">¡Listo! 🌿 Tu contraseña cambió. Ahora entra con tu correo y tu contraseña nueva.</p></div>
+  <p class="gerr" id="olv-e" role="alert" hidden></p>
+  <button class="gbtn" id="olv-b1" type="submit">Mandarme el código</button>
 </div></form>
 </div>
 <div id="nueva" role="dialog" aria-modal="true" aria-labelledby="nt"><div class="nc">
@@ -721,6 +739,23 @@ $('ajf').onsubmit=ev=>{ev.preventDefault();const a=$('aj-a').value,b=$('aj-b').v
  if(a.length<8)return er('Necesita mínimo 8 letras o números.');if(a!==b)return er('Las dos contraseñas no son iguales.');er('');$('aj-s').disabled=true;
  fresh().then(()=>api('/auth/v1/user',{method:'PUT',auth:true,body:{password:a}})).then(()=>{$('aj-ok').hidden=false;$('aj-a').value='';$('aj-b').value='';}).catch(x=>{let m=String(x&&x.message||'');if(/different from the old|same/i.test(m))m='Tiene que ser distinta a la que tienes ahora.';er('No pudimos cambiarla: '+m);}).finally(()=>{$('aj-s').disabled=false;});};
 const _show=show;show=function(v){_show(v);if(v==='ajustes'){$('aj-mail').textContent=(SES&&SES.user&&SES.user.email)||'';remTx();}};
+// Olvidé mi contraseña (Centro ZIL): correo → código → contraseña nueva → volver a entrar.
+(()=>{let st=1,mail='',tok=null;const L=['','Mandarme el código','Seguir','Guardar','Volver a iniciar sesión'];
+ const er=t=>{$('olv-e').textContent=t||'';$('olv-e').hidden=!t;};
+ const go=n=>{st=n;document.querySelectorAll('#olv .olvs').forEach(x=>x.hidden=x.dataset.s!==String(n));er('');$('olv-b1').textContent=L[n];$('olv-b1').style.background=n===4?'#6B7043':'';const f=document.querySelector('#olv [data-s="'+n+'"] input');if(f)setTimeout(()=>f.focus(),30);};
+ const close=()=>{if(tok)api('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+tok}}).catch(()=>{});tok=null;$('olv').hidden=true;if(mail){$('ge').readOnly=false;$('ge').value=mail;}$('gp').readOnly=false;$('gp').value='';$('gp').focus();};
+ const why=x=>/signups? not allowed|user not found/i.test(x&&x.message||'')?'No encontramos ninguna cuenta con ese correo.':(x&&x.status===429?'Ya pediste varios códigos. Espera unos minutos.':'('+(x&&x.status||'')+': '+(x&&x.message||'sin internet')+')');
+ $('gforgot').onclick=()=>{mail='';$('olv-m').value=$('ge').value||'';['olv-c','olv-a','olv-b'].forEach(i=>$(i).value='');$('olv').hidden=false;go(1);};
+ $('olv-x').onclick=close;$('olv').addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ $('olv').onsubmit=e=>{e.preventDefault();const b=$('olv-b1');const busy=(on,t)=>{b.disabled=on;b.textContent=on?t:L[st];};
+  if(st===1){const m=$('olv-m').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return er('Revisa tu correo, parece que le falta algo.');busy(true,'Mandando…');
+   api('/auth/v1/otp',{method:'POST',body:{email:m,create_user:false}}).then(()=>{mail=m;$('olv-mm').textContent=m;busy(false);go(2);},x=>{busy(false);const t=why(x);er(/^No encontramos/.test(t)?t:'No pudimos mandar el código. '+t);});}
+  else if(st===2){const c=$('olv-c').value.replace(/\s+/g,'');if(!c)return er('Escribe el código que te llegó.');busy(true,'Revisando…');
+   api('/auth/v1/verify',{method:'POST',body:{type:'email',email:mail,token:c}}).then(d=>{tok=d&&d.access_token;busy(false);go(3);},()=>{busy(false);er('El código no es correcto o ya venció. Revísalo o vuelve y pide otro.');});}
+  else if(st===3){const a=$('olv-a').value,b2=$('olv-b').value;if(a.length<8)return er('Necesita mínimo 8 letras o números.');if(a!==b2)return er('Las dos contraseñas no son iguales.');busy(true,'Guardando…');
+   api('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+tok},body:{password:a}}).then(()=>{busy(false);go(4);},x=>{busy(false);const m=String(x&&x.message||'');er(/different from the old|same/i.test(m)?'Tiene que ser distinta a la que tenías.':'No pudimos guardarla. '+why(x));});}
+  else close();};
+})();
 })();
 </script>
 
