@@ -2682,12 +2682,16 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
         if (f === 'nombre') { val = val.trim(); if (!val) return fail('Escribe tu nombre.'); body = { data: { nombre: val, edad: meta.edad || '' } }; }
         else if (f === 'edad') { var n = parseInt(val, 10); if (!(n >= 1 && n <= 120)) return fail('Escribe una edad válida.'); body = { data: { nombre: meta.nombre || w.name, edad: n } }; }
         else { val = val.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) return fail('Revisa tu correo, parece que le falta algo.'); if (val.toLowerCase() === (w.email || '').toLowerCase()) return fail('Ese ya es tu correo.'); body = { email: val }; }
-        freshSession().then(function () { return api('/auth/v1/user', { method: 'PUT', auth: true, body: body }); }).then(function (user) {
+        freshSession().then(function () { return f !== 'email' ? false : api('/rest/v1/rpc/es_coach', { method: 'POST', auth: true, body: {} }).catch(function () { return false; }); }).then(function (coach) {
+          // La cuenta de la coach es la misma del Centro ZIL: su correo no se cambia desde aquí.
+          if (coach === true) { var e = new Error('coach'); e.coach = true; throw e; }
+          return api('/auth/v1/user', { method: 'PUT', auth: true, body: body }); }).then(function (user) {
           if (user && user.id) { session.user = user; sesSave(JSON.stringify(session)); }
           fillView(); schedule();
           done(f === 'email' ? '¡Listo! 🌿 Te mandamos un correo a ' + val + '. Ábrelo y toca el link para confirmarlo. (Revisa también en spam.)' : '¡Listo! 🌿 Ya quedó guardado.');
         }, function (err) {
           var t = (err.message || '').toLowerCase();
+          if (err.coach) return fail('Esta cuenta también es la de tu Centro ZIL. Si le cambias el correo aquí, también cambia allá, así que desde aquí no se puede. Para usar otro correo en tu app, crea otra cuenta desde "🌱 Nueva clienta".');
           fail(t.indexOf('already') >= 0 ? 'Ese correo ya lo usa otra cuenta.' : 'No pudimos guardarlo. ' + (err.status ? '(' + err.status + ': ' + (err.message || '') + ')' : 'Intenta otra vez.'));
         });
       });
