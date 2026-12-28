@@ -21,7 +21,6 @@ begin
   delete from public.estados where user_id = coach;
 end $$;
 
--- Para confirmar: la primera fila debe decir "sí", la segunda "no".
-select 'cuenta nueva tiene tus datos' as que, case when exists (select 1 from public.estados e join auth.users u on u.id = e.user_id where lower(u.email) <> lower((select u2.email from auth.users u2 join public.coaches c on c.user_id = u2.id)) and e.actualizado > now() - interval '5 minutes') then 'sí' else 'no' end as resultado
-union all
-select 'cuenta de coach todavía tiene datos', case when exists (select 1 from public.estados e join public.coaches c on c.user_id = e.user_id) then 'sí' else 'no' end;
+-- Para confirmar: debe salir una sola fila, con tu correo nuevo (la cuenta de coach ya no tiene datos de la app).
+select u.email as tiene_los_datos from public.estados e join auth.users u on u.id = e.user_id
+ where e.actualizado > now() - interval '10 minutes' or u.id in (select user_id from public.coaches);
