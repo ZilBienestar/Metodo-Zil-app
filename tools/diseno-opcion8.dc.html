@@ -2328,7 +2328,7 @@ class Component extends DCLogic {
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || (past && ms && ms !== 2) ? 'color: #FFFFFF;' : past && ms === 2 ? 'color: #33241B;' : 'color: #9C4A2F;') }; }),
       showHead: gk === 's', weekTop: false, /* antes: gk === 'd' */
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
-      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (DAY_BLANK && gk === 'd' ? 'minmax(0, 1fr) 38px' : '128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
+      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (DAY_BLANK && gk === 'd' ? 'minmax(0, 1fr) 34px' : '128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
       hideMe: DAY_BLANK && gk === 'd' && WKO !== 0,
       grid7: 'display: grid; gap: 6px; align-items: center; grid-template-columns: repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
       labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
@@ -2354,7 +2354,7 @@ class Component extends DCLogic {
           return { done: st === 1, half: st === 2, no: st === 3, cap: '', lockd: lockd, dis: lockd ? 'true' : 'false',
             aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar') + (lockd ? (c.past ? ', ya pasó, cerrada' : ', todavía no llega, cerrada') : ''),
             cycle: () => { if (lockd) return; const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
-            style: 'position: relative; aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
+            style: 'position: relative; ' + (DAY_BLANK && gk === 'd' ? 'width: 30px; height: 30px; justify-self: end; border-radius: 8px;' : 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px;') + ' padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
               + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : lockd && c.past ? 'border: 0; background: #B29985; color: #FFFFFF;' : lockd ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
               + (lockd ? ' cursor: default;' : '')
               + (c.cur ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;' : '') };
