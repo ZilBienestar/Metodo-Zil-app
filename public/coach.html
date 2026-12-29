@@ -339,6 +339,8 @@ main{display:flex;flex-direction:column;gap:18px}
     <form class="add" id="taddf"><input id="tin" placeholder="Escribe una tarea nueva…" aria-label="Nueva tarea" autocomplete="off"><button class="btn g" type="submit">Asignar</button></form>
   </section>
 </div>
+<!-- Quitar una clienta de la lista (su cuenta de la app no se borra) -->
+<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" id="cdel" style="border:2px solid #E9C4B8;border-radius:999px;background:#FFFFFF;color:#A34A30;font-weight:700;font-size:14px;min-height:44px;padding:0 18px">🗑️ Quitar de mis clientas</button></div>
 </main>
 </div>
 
@@ -696,6 +698,8 @@ $('nform').onsubmit=e=>{e.preventDefault();const nombre=$('nn').value.trim(),cor
  },er=>{b.disabled=false;b.textContent='Crear su cuenta';$('nerr').textContent=er.status===404?'Falta publicar la función "crear-clienta" en Supabase.':er.message;$('nerr').hidden=false;});};
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nmsg').textContent);status('Mensaje copiado');}catch(e){status('Selecciónalo y cópialo a mano.',4000);}};
 $('nlx').onclick=()=>$('nlistod').classList.remove('on');
+$('cdel').onclick=()=>{const c=R.find(x=>x.user_id===sel);if(!c)return;if(!confirm('¿Quitar a '+(c.nombre||'esta clienta')+' de tus clientas? Su cuenta de la app no se borra, solo sale de tu lista.'))return;
+ db('clientas?user_id=eq.'+encodeURIComponent(c.user_id),{method:'DELETE',headers:{Prefer:'return=representation'}}).then((d)=>{if(Array.isArray(d)&&!d.length){alert('No se pudo quitar (sin permiso).');return;}R=R.filter(x=>x.user_id!==c.user_id);sel=null;mapC();render();show('clientas');}).catch(e=>alert('No se pudo quitar: '+((e&&e.message)||e)));};
 $('nver').onclick=()=>{$('nlistod').classList.remove('on');show('perfil');window.scrollTo({top:0});};
 // ---- Entrar
 function login(msg){document.body.classList.add('locked');$('gate').hidden=false;$('gform').hidden=false;$('cform').hidden=true;lockFill();$('gb').hidden=false;$('gmsg').hidden=true;$('gerr').textContent=msg||'';$('gerr').hidden=!msg;}
