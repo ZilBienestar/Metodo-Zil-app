@@ -240,22 +240,29 @@ body.pop .qsum{display:block}
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), nv=document.createElement('div'); nv.className='dnav';
     var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
     function k2(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
-    var ay=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1), lbl=TK===HOYK?'Hoy':TK===k2(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-1))?'Ayer':(n.getDate()+' de '+MES[n.getMonth()]);
     nv.innerHTML='<button type="button" class="dn" aria-label="Día anterior">‹</button><label class="dpick"><b></b><span aria-hidden="true">📅</span><input type="date" aria-label="Ver otro día"></label><button type="button" class="dn" aria-label="Día siguiente">›</button><button type="button" class="dhoy">Hoy</button>';
-    var di=nv.querySelector('input'); di.max=HOYK; di.value=TK; var dGo=false; di.onchange=di.oninput=function(){ var v=di.value; if(dGo||!v||v>HOYK||v===TK) return; dGo=true; di.blur(); var a=v.split('-'); go(new Date(+a[0],+a[1]-1,+a[2])); };
-    nv.querySelector('b').textContent=lbl+(lbl==='Ayer'?' · '+n.getDate()+' de '+MES[n.getMonth()]:'');
-    var bs=nv.querySelectorAll('.dn'); if(TK===HOYK){ bs[1].disabled=true; }
-    function go(dt){ if(timer) flush(); var k=k2(dt); location.replace('/hoy.html?pop=animo'+(k===HOYK?'':'&d='+k)); }
-    var bh=nv.querySelector('.dhoy'); if(TK===HOYK) bh.disabled=true; bh.onclick=function(){ go(new Date()); };
-    bs[0].onclick=function(){ go(ay); }; bs[1].onclick=function(){ go(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)); };
-    tr.insertBefore(nv, tr.firstChild); })(); }
+    var di=nv.querySelector('input'), bs=nv.querySelectorAll('.dn'), bh=nv.querySelector('.dhoy'); di.max=HOYK;
+    function paint(){ var t=new Date(); var ayer=k2(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1));
+      var lbl=TK===HOYK?'Hoy':TK===ayer?'Ayer · '+n.getDate()+' de '+MES[n.getMonth()]:(n.getDate()+' de '+MES[n.getMonth()]);
+      nv.querySelector('b').textContent=lbl; bs[1].disabled=TK===HOYK; bh.disabled=TK===HOYK; di.value=TK; }
+    // Cambia de día ahí mismo, sin recargar (así no parpadea).
+    function go(dt){ var k=k2(dt); if(k>HOYK||k===TK) return; if(timer) flush();
+      var hh=host(); if(hh&&hh.state[KEY]) all=Object.assign({}, hh.state[KEY], all);
+      TK=k; var a=k.split('-'); n=new Date(+a[0],+a[1]-1,+a[2],12);
+      d=Object.assign({ck:[],sl:0,ex:[],af:'',w:0,co:''}, all[TK]||{}); mood=hh&&hh.state.moodLog?hh.state.moodLog[TK]:d.mood;
+      try{ history.replaceState(null,'','/hoy.html?pop=animo'+(k===HOYK?'':'&d='+k)); }catch(e){}
+      paint(); if(typeof drS==='function') drS(); if(typeof drMed==='function') drMed(); if(typeof drM==='function') drM(); if(typeof drW==='function') drW(); }
+    di.onchange=di.oninput=function(){ var v=di.value; if(!v||v>HOYK||v===TK) return; di.blur(); var a=v.split('-'); go(new Date(+a[0],+a[1]-1,+a[2])); };
+    bh.onclick=function(){ go(new Date()); };
+    bs[0].onclick=function(){ go(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)); }; bs[1].onclick=function(){ go(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)); };
+    paint(); tr.insertBefore(nv, tr.firstChild); })(); }
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];
     sb.style.setProperty('--slc',c[0]); sb.style.setProperty('--slb',c[1]); sb.querySelectorAll('.sl').forEach(function(x,i){ x.classList.toggle('on',i+1<=d.sl); x.classList.toggle('half',d.sl===i+0.5); }); var hh=Math.floor(d.sl), md=d.sl%1?'½':''; stx.textContent=d.sl?c[2]+' · '+(hh||'')+md+' h':''; }
   for(var hr=1;hr<=8;hr++){ (function(hr){ var b=document.createElement('button'); b.type='button'; b.className='sl'; b.textContent=hr+'H'; b.setAttribute('aria-label',hr+' horas de sueño');
     b.onclick=function(){ d.sl=(d.sl===hr)?hr-0.5:(d.sl===hr-0.5)?hr-1:hr; drS(); save(); }; sb.appendChild(b); })(hr); } drS();
-  var medB=document.getElementById('med'), mtx=document.createElement('div'); mtx.className='sltx'; if(medB){ medB.after(mtx);
-    var drMed=function(){ medB.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', +x.dataset.m===d.med); }); mtx.textContent=d.med?'🧘‍♀️ Meditaste '+d.med+' min hoy':'Toca los minutos que meditaste'; };
+  var drMed=null; var medB=document.getElementById('med'), mtx=document.createElement('div'); mtx.className='sltx'; if(medB){ medB.after(mtx);
+    drMed=function(){ medB.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', +x.dataset.m===d.med); }); mtx.textContent=d.med?'🧘‍♀️ Meditaste '+d.med+' min'+(TK===HOYK?' hoy':''):'Toca los minutos que meditaste'; };
     [5,10,15,20,30].forEach(function(mn){ var b=document.createElement('button'); b.type='button'; b.dataset.m=mn; b.textContent=mn+' min'; b.setAttribute('aria-label','Medité '+mn+' minutos');
       b.onclick=function(){ d.med=(d.med===mn)?0:mn; drMed(); save(); }; medB.appendChild(b); }); drMed(); }
   // Mi ejercicio: el video del día de tu reto de 21 días
