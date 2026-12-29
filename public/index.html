@@ -477,11 +477,80 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 20px 24px; width: 100%; max-width: 390px; margin: 0 auto; box-sizing: border-box">
         <div style="display: flex; justify-content: center"><h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; background: #F8E6B4; color: #8A6416; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)"><span aria-hidden="true" style="font-size: 24px">🎯</span>Mis metas</h1></div>
 
+        
+        <sc-if value="{{ calFormMeta }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 20px; background: #FFFFFF; border: 2px solid #E2D2BC; color: #33241B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 13px; font-weight: 700; color: #6E5A4B">{{ calFormTitle }}</span>
+            <input type="text" value="{{ calFormT }}" onChange="{{ calFormIn }}" aria-label="Qué vas a hacer" placeholder="¿Qué vas a hacer?" style="border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 16px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; color: #33241B">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Fecha
+                <input type="date" class="zdate" value="{{ calFormDate }}" onChange="{{ calFormDateIn }}" aria-label="Fecha" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; font-weight: 400; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box; text-align: left">
+              </label>
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
+                
+                <input type="time" class="zdate" value="{{ calFormTime }}" onChange="{{ calFormTimeIn }}" aria-label="Hora" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 8px; color: #33241B; font-family: inherit; box-sizing: border-box">
+              </div>
+            </div>
+            <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="position: relative; border-radius: 18px; background: #F7F0E6; padding: 0 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px">
+                <span aria-hidden="true" style="position: absolute; left: 8px; right: 8px; top: 80px; height: 40px; border-radius: 12px; background: #E8D8C2"></span>
+                <div data-wheel="h" role="listbox" aria-label="Hora" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calHours }}" as="o" hint-placeholder-count="12"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="m" role="listbox" aria-label="Minutos" style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calMins }}" as="o" hint-placeholder-count="60"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+                <div data-wheel="ap" role="listbox" aria-label="a. m. o p. m." style="height: 200px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; z-index: 1; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%)">
+                  <sc-for list="{{ calAmPm }}" as="o" hint-placeholder-count="2"><button type="button" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.l }}</button></sc-for>
+                </div>
+              </div>
+            </div>
+              <button type="button" onClick="{{ calWheelToggle }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #4A3226; color: #FFFFFF; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px">Listo</button>
+            </sc-if>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 1
+                <select onChange="{{ calFormAl }}" aria-label="Alerta 1" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                  <sc-for list="{{ calAlerts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 0">Alerta 2
+                <select onChange="{{ calFormAl2 }}" aria-label="Alerta 2" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 6px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                  <sc-for list="{{ calAlerts2 }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <label style="font-size: 13px; font-weight: 600; color: #6E5A4B; min-width: 58px">Repetir</label>
+              <select onChange="{{ calFormRep }}" aria-label="Repetir" style="flex: 1 1 auto; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 15px; min-height: 44px; padding: 0 8px; color: #33241B">
+                <sc-for list="{{ calReps }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for>
+              </select>
+            </div>
+            <sc-if value="{{ calFormDiasOn }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; font-weight: 600; color: #6E5A4B; margin-bottom: -4px">Días de la semana</span>
+              <div role="group" aria-label="Qué días" style="display: flex; gap: 5px">
+                <sc-for list="{{ calDiasBtns }}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{ d.go }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="{{ d.style }}">{{ d.l }}</button></sc-for>
+              </div>
+            </sc-if>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" onClick="{{ calSave }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 18px">Guardar</button>
+              <button type="button" onClick="{{ calCancel }}" style="border: 2px solid #9C4A2F; border-radius: 999px; background: transparent; color: #9C4A2F; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 16px">Cancelar</button>
+              <sc-if value="{{ calFormEdit }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ calDel }}" style="margin-left: auto; border: 0; border-radius: 999px; background: transparent; color: #A34A30; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 8px; text-decoration: underline">Borrar</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
         <div style="border-radius: 24px; background: #FFFFFF; padding: 16px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
+          
+          <sc-if value="{{ metasTopOn }}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 4px">
-            <span style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ metasPrevWk }}" aria-label="Semana anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ metasWeekRange }}</span><button type="button" onClick="{{ metasNextWk }}" aria-label="Semana siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button><sc-if value="{{ metasNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ metasThisWk }}" style="border: 0; border-radius: 999px; background: #A87A24; color: #FFFFFF; font-size: 12px; font-weight: 700; min-height: 28px; padding: 0 10px">Hoy</button></sc-if></span>
+            
+            <sc-if value="{{ metasWkNavOn }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px"><button type="button" onClick="{{ metasPrevWk }}" aria-label="Semana anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button><span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 20px">{{ metasWeekRange }}</span><button type="button" onClick="{{ metasNextWk }}" aria-label="Semana siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #F3E9DA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A5236" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button><sc-if value="{{ metasNotNow }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ metasThisWk }}" style="border: 0; border-radius: 999px; background: #A87A24; color: #FFFFFF; font-size: 12px; font-weight: 700; min-height: 28px; padding: 0 10px">Hoy</button></sc-if></span></sc-if>
             <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">{{ doneTodayTxt }}</span>
           </div>
+          </sc-if>
           <sc-for list="{{ tblGroups }}" as="g" hint-placeholder-count="3">
             <sc-if value="{{ g.weekTop }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 4px">
@@ -498,6 +567,15 @@ button{-webkit-tap-highlight-color:transparent}
               </sc-if>
             </sc-if>
             <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #A8381F; padding: 6px 4px 0">{{ g.h }}</span>
+            
+            <sc-if value="{{ g.dayNavOn }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 6px; padding: 0 4px">
+                <button type="button" onClick="{{ g.dPrev }}" aria-label="Día anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid #4A3226; background: #FFFFFF; color: #4A3226; font-size: 16px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center">‹</button>
+                <span style="position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #4A3226; border-radius: 999px; padding: 0 12px; height: 30px; font-size: 13px; font-weight: 700; color: #33241B; background: #FFFFFF">{{ g.dLabel }} 📅<input type="date" value="{{ g.dVal }}" onChange="{{ g.dPick }}" aria-label="Escoger el día" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px"></span>
+                <button type="button" onClick="{{ g.dNext }}" aria-label="Día siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid #4A3226; background: #FFFFFF; color: #4A3226; font-size: 16px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center">›</button>
+                <button type="button" onClick="{{ g.dToday }}" disabled="{{ g.dIsToday }}" style="height: 30px; border: 0; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; background: {{ g.dTodayBg }}; color: #FFFFFF">Hoy</button>
+              </div>
+            </sc-if>
             <sc-if value="{{ g.isMonth }}" hint-placeholder-val="{{ false }}">
               <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
                 <sc-for list="{{ g.months }}" as="mo" hint-placeholder-count="12">
@@ -538,7 +616,7 @@ button{-webkit-tap-highlight-color:transparent}
             </sc-if>
             <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
               <div style="{{ g.grid }}">
-                <div style="position: relative; min-width: 0">
+                <div style="position: relative; min-width: 0; {{ g.labCol }}">
                   <textarea rows="1" data-fit="1" value="{{ r.t }}" onChange="{{ r.editLive }}" onBlur="{{ r.blurDel }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 26px 2px 4px; outline-color: #E2D2BC"></textarea>
                   <button type="button" onClick="{{ r.trash }}" aria-label="{{ r.trashAria }}" style="position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 28px; height: 36px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: #B8A796">
                     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
@@ -3457,6 +3535,7 @@ class Component extends DCLogic {
     const notaTagCreate = (then) => { if (!window.zilVentanita) return; window.zilVentanita({ h: 'Nuevo tag 🏷️', l: 'Nombre del tag', v: '', t: 'text', ac: 'off', p: 'Por ejemplo: trabajo, ideas, familia.' }, (val, done, fail) => { const nm = String(val || '').trim().replace(/^#/, ''); if (!nm) return fail('Escribe un nombre.'); const T = (me.state.notaTags || []).slice(); if (T.indexOf(nm) < 0) T.push(nm); set({ notaTags: T }); done('¡Listo! 🌿 Ya tienes el tag #' + nm + '.'); setTimeout(() => { const w = document.getElementById('zil-vent'); if (w) w.remove(); if (then) then(nm); }, 600); }); };
     // Al salir de Notas se cierra el menú ⋯ (y la selección).
     // Volver a Resumen solo vale mientras sigues en Metas.
+    if (s.sub !== 'metas' && ((s.calForm && s.calForm.meta) || s.metasDay)) setTimeout(() => set(Object.assign({ metasDay: null }, me.state.calForm && me.state.calForm.meta ? { calForm: null } : {})), 0);
     if (s.backTab && s.sub !== 'metas') setTimeout(() => set({ backTab: null }), 0);
     if (s.sub !== 'notas' && (s.notaMenu || s.notaSel || s.notaTagsOpen || s.notaQOpen || s.notaQ || (s.noteEdit && /^nota-/.test(s.noteEdit.key || '')))) setTimeout(() => set({ notaMenu: null, notaSel: false, notaSelIds: {}, notaTagsOpen: false, notaQOpen: false, notaQ: '', noteEdit: null }), 0);
     const NOTA_OK = () => window.__zilNotaOK === true;
@@ -3525,7 +3604,8 @@ class Component extends DCLogic {
           + (has ? 'border: 0; background: ' + COLS[ci][0] + '; color: ' + (ci === 1 ? '#33241B' : '#FFFFFF') + ';' : 'border: 0; background: #F7F0E6; color: #33241B;')
           + (n === NOW.getDate() ? ' box-shadow: inset 0 0 0 2px #33241B;' : '') }); }
     const TODAY_COL = TI;
-    const WKO = s.metasWk || 0;
+    const METAS_WK_NAV = false;
+    const WKO = METAS_WK_NAV ? (s.metasWk || 0) : 0;
     const VDAYS = DAYS.map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + WKO * 7));
     const VWK = dk(VDAYS[0]);
     const tblHead = WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (WKO === 0 && i === TODAY_COL ? 'color: #9C4A2F;' : 'color: #8A7563;') }));
@@ -3544,6 +3624,7 @@ class Component extends DCLogic {
     // Metas de la semana y del día: cada semana tiene las suyas. La semana de hoy vive en MR.s / MR.d (así las leen Hoy y Resumen);
     // las otras semanas se guardan en MR.ws[lunes]. Una semana nueva empieza vacía. Semanas viejas con marcas usan MR.legacy.
     const DAY_BLANK = true;
+    const META_CAL = true; // Metas de la semana y del día se crean con la ventanita del calendario y quedan conectadas
     const CUR_WK = WK;
     const tblHas = (wk) => Object.keys(s.tbl || {}).some((k) => k.indexOf(wk + ':') === 0);
     const wkList = (wk, k) => { if (wk === CUR_WK) return MR[k] || []; const ws = MR.ws || {}; if (ws[wk]) return ws[wk][k] || [];
@@ -3559,11 +3640,29 @@ class Component extends DCLogic {
       const p = k.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]), i = (dt.getDay() + 6) % 7, wk = dk(new Date(p[0], p[1] - 1, p[2] - i));
       const cand = ((MR.ws || {})[wk] && MR.ws[wk].d) || MR.dlegacy || (MR.legacy && MR.legacy.d) || (wk === CUR_WK ? (MR.d || []) : []);
       return cand.filter((g) => (s.tbl || {})[wk + ':' + g.id + '-' + i] !== undefined); };
+    // Meta conectada con el calendario: el evento guarda meta (id de la meta) y mk ('s' semana / 'd' día).
+    const metaRemove = (r0, mid) => { const r = Object.assign({}, r0); r.s = (r.s || []).filter((x) => x.id !== mid); r.d = (r.d || []).filter((x) => x.id !== mid);
+      if (r.dd) { const dd = {}; Object.keys(r.dd).forEach((k) => { dd[k] = r.dd[k].filter((x) => x.id !== mid); }); r.dd = dd; }
+      if (r.ws) { const ws = {}; Object.keys(r.ws).forEach((k) => { ws[k] = Object.assign({}, r.ws[k], { s: ((r.ws[k] || {}).s || []).filter((x) => x.id !== mid), d: ((r.ws[k] || {}).d || []).filter((x) => x.id !== mid) }); }); r.ws = ws; }
+      return r; };
+    const metaUpsert = (r0, ev, day, isNew) => { let r = Object.assign({}, r0); const g = { id: ev.meta, t: ev.t, ev: ev.id };
+      if (!isNew) { let found = false; const upd = (l) => (l || []).map((x) => { if (x.id === ev.meta) { found = true; return Object.assign({}, x, { t: ev.t, ev: ev.id }); } return x; });
+        r.s = upd(r.s); r.d = upd(r.d); if (r.dd) { const dd = {}; Object.keys(r.dd).forEach((k) => { dd[k] = upd(r.dd[k]); }); r.dd = dd; }
+        if (r.ws) { const ws = {}; Object.keys(r.ws).forEach((k) => { ws[k] = Object.assign({}, r.ws[k], { s: upd((r.ws[k] || {}).s), d: upd((r.ws[k] || {}).d) }); }); r.ws = ws; }
+        if (found) return r; }
+      if (!r.dday) r.dday = TODAY; if (!r.wk) r.wk = CUR_WK;
+      if (ev.mk === 'd') { if (day === (r.dday || TODAY)) r.d = (r.d || []).concat([g]); else { const dd = Object.assign({}, r.dd || {}); dd[day] = (dd[day] || []).concat([g]); r.dd = dd; } }
+      else { const p = day.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]), wk = dk(new Date(p[0], p[1] - 1, p[2] - ((dt.getDay() + 6) % 7)));
+        if (wk === (r.wk || CUR_WK)) r.s = (r.s || []).concat([g]); else { const ws = Object.assign({}, r.ws || {}); ws[wk] = Object.assign({}, ws[wk] || {}, { s: ((ws[wk] || {}).s || []).concat([g]) }); r.ws = ws; } }
+      return r; };
     if (DAY_BLANK && s.metasRows && s.metasRows.dday !== TODAY) setTimeout(() => { const cur = me.state.metasRows; if (!cur || cur.dday === TODAY) return; const nx = Object.assign({}, cur);
       if (!cur.dday) nx.dlegacy = (cur.d || []).slice();
       else { const dd = Object.assign({}, cur.dd || {}); dd[cur.dday] = (cur.d || []).filter((x) => String(x.t || '').trim()); nx.d = dd[TODAY] || []; delete dd[TODAY]; nx.dd = dd; }
       nx.dday = TODAY; set({ metasRows: nx }); }, 0);
-    const LISTS = { m: (MM[SEL_MK] || []), s: wkList(VWK, 's'), d: DAY_BLANK ? (MR.d || []) : wkList(VWK, 'd') };
+    const MDAY = (DAY_BLANK && typeof s.metasDay === 'string') ? s.metasDay : TODAY;
+    const MDAY_I = (() => { const p = MDAY.split('-').map(Number); return (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7; })();
+    const MDAY_WK = (() => { const p = MDAY.split('-').map(Number); return dk(new Date(p[0], p[1] - 1, p[2] - MDAY_I)); })();
+    const LISTS = { m: (MM[SEL_MK] || []), s: wkList(VWK, 's'), d: DAY_BLANK ? dayList(MDAY) : wkList(VWK, 'd') };
     try { window.__zilMRdef = MR; } catch (e) { /* nada */ }
     if (s.sub !== 'metas' && s.metasRows && ['s', 'd'].some((k) => (s.metasRows[k] || []).some((x) => !String(x.t || '').trim()))) setTimeout(() => { const cur = me.state.metasRows; if (!cur) return; const nx = Object.assign({}, cur); ['s', 'd'].forEach((k) => { nx[k] = (cur[k] || []).filter((x) => String(x.t || '').trim()); }); set({ metasRows: nx }); }, 0);
     // Recordatorio de metas de la semana (domingo y lunes, lo manda el servidor): cuando cambian las metas de la semana,
@@ -3575,8 +3674,8 @@ class Component extends DCLogic {
     const setMR = (fn) => { const cur = me.state.metasRows || MR; const mm = Object.assign({}, cur.mm || (() => { const o = {}; o[CUR_MK] = (cur.m || []).slice(); return o; })());
       const onCur = VWK === CUR_WK; const ws = Object.assign({}, cur.ws || {});
       const base = onCur ? { s: cur.s || [], d: cur.d || [] } : (ws[VWK] || ((cur.legacy && VWK < CUR_WK && tblHas(VWK)) ? cur.legacy : { s: [], d: [] }));
-      const nx = { m: (mm[SEL_MK] || []).slice(), s: (base.s || []).slice(), d: (DAY_BLANK ? (cur.d || []) : (base.d || [])).slice() }; fn(nx); mm[SEL_MK] = nx.m;
-      const out = Object.assign({}, cur, { m: [], mm: mm }); if (DAY_BLANK) { out.d = nx.d; if (!out.dday) out.dday = TODAY; }
+      const dOnCur = MDAY === (cur.dday || TODAY); const nx = { m: (mm[SEL_MK] || []).slice(), s: (base.s || []).slice(), d: (DAY_BLANK ? (dOnCur ? (cur.d || []) : LISTS.d) : (base.d || [])).slice() }; fn(nx); mm[SEL_MK] = nx.m;
+      const out = Object.assign({}, cur, { m: [], mm: mm }); if (DAY_BLANK) { if (dOnCur) out.d = nx.d; else { const dd = Object.assign({}, cur.dd || {}); dd[MDAY] = nx.d; out.dd = dd; } if (!out.dday) out.dday = TODAY; }
       if (onCur) { out.s = nx.s; if (!DAY_BLANK) out.d = nx.d; } else { ws[VWK] = DAY_BLANK ? Object.assign({}, ws[VWK] || {}, { s: nx.s }) : { s: nx.s, d: nx.d }; out.ws = ws; } if (!out.wk) out.wk = CUR_WK; set({ metasRows: out }); };
     const metasEditing = !!s.metasEdit;
     let doneToday = 0;
@@ -3584,7 +3683,7 @@ class Component extends DCLogic {
     const nWeeks = Math.ceil(DIM / 7), curWeek = Math.floor((NOW.getDate() - 1) / 7), YR = NOW.getFullYear();
     const headStyle = (cur) => 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (cur ? 'color: #9C4A2F;' : 'color: #8A7563;');
     const COLS_OF = {
-      d: DAY_BLANK ? [{ l: 'Hoy', n: '', full: 'hoy', cur: false, key: (id) => WK + ':' + id + '-' + TODAY_COL }] : WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
+      d: DAY_BLANK ? [{ l: 'Hoy', n: '', full: MDAY === TODAY ? 'hoy' : MDAY, cur: MDAY === TODAY, key: (id) => MDAY_WK + ':' + id + '-' + MDAY_I }] : WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
       s: WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
       m: (() => { const out = []; const f = new Date(YR, SEL_M, 1); const last = new Date(YR, SEL_M + 1, 0);
         const st = new Date(YR, SEL_M, 1 - ((f.getDay() + 6) % 7)); const td = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
@@ -3600,7 +3699,7 @@ class Component extends DCLogic {
       const st = new Date(YR, k, 1 - ((f.getDay() + 6) % 7)); let nW = 0; while (st <= last) { nW++; st.setDate(st.getDate() + 7); }
       return goals.every((g) => { for (let w = 0; w < nW; w++) if ((s.tbl['mes-' + YR + '-' + k + ':' + g.id + '-w' + w] || 0) !== 1) return false; return true; }); };
     const tblGroups = MRK.map((gk, gi) => ({ h: GROUPS[gi].h, empty: gk === 'm' && !LISTS[gk].length && !metasEditing,
-      addOne: () => { const n0 = LISTS[gk].length; setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: '' }]); }); setTimeout(() => { const T = document.querySelectorAll('textarea[placeholder="Escribe tu meta"]'); const el = Array.prototype.find.call(T, (x) => !x.value); if (el) el.focus(); }, 60); }, addOneTx: gk === 'd' ? '+ Agregar meta del día' : '+ Agregar meta de la semana',
+      addOne: () => { if (META_CAL && gk !== 'm') { const d0 = gk === 'd' ? MDAY : (WKO === 0 ? TODAY : VWK); const f0 = { calWheel: false, calForm: { date: d0, orig: d0, occ: null, h: Math.min(23, NOW.getHours() + 1), m: 0, id: null, t: '', al: -1, al2: -1, rep: 'no', dias: [], meta: gk } }; set(f0); setTimeout(() => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector('#app') && document.querySelector('#app').scrollTo && document.querySelector('#app').scrollTo({ top: 0, behavior: 'smooth' }); const i = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (i) i.focus(); } catch (e) {} }, 80); return; } const n0 = LISTS[gk].length; setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: '' }]); }); setTimeout(() => { const T = document.querySelectorAll('textarea[placeholder="Escribe tu meta"]'); const el = Array.prototype.find.call(T, (x) => !x.value); if (el) el.focus(); }, 60); }, addOneTx: gk === 'd' ? '+ Agregar meta del día' : '+ Agregar meta de la semana',
       emptyTxt: 'Todavía no hay metas aquí.',
       isMonth: gk === 'm',
       months: gk !== 'm' ? [] : MABR.map((ab, k) => { const sel = k === SEL_M, cur = k === NOW.getMonth(), c = MCOUNT(k), past = k < NOW.getMonth(), fut = k > NOW.getMonth(); const mkey = 'mesEstado-' + YR + '-' + k; const ms = past ? (s.tbl[mkey] || 0) : 0; const won = ms === 1; return { l: ab, n: past ? '' : (c ? c + (c === 1 ? ' meta' : ' metas') : ''), dis: fut ? 'true' : 'false', lockd: fut, won: false,
@@ -3611,8 +3710,14 @@ class Component extends DCLogic {
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || (past && ms && ms !== 2) ? 'color: #FFFFFF;' : past && ms === 2 ? 'color: #33241B;' : 'color: #9C4A2F;') }; }),
       showHead: gk === 's', weekTop: false, /* antes: gk === 'd' */
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
-      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (DAY_BLANK && gk === 'd' ? 'minmax(0, 1fr) 34px' : '128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
-      hideMe: DAY_BLANK && gk === 'd' && WKO !== 0,
+      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (DAY_BLANK && gk === 'd' ? '128px repeat(7, minmax(0, 1fr))' : '128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
+      labCol: DAY_BLANK && gk === 'd' ? 'grid-column: 1 / 8;' : '',
+      hideMe: false,
+      dayNavOn: DAY_BLANK && gk === 'd', dVal: MDAY, dIsToday: MDAY === TODAY ? 'true' : false, dTodayBg: MDAY === TODAY ? '#D9C7B0' : '#A87A24',
+      dLabel: (() => { if (MDAY === TODAY) return 'Hoy'; const p = MDAY.split('-').map(Number), x = new Date(p[0], p[1] - 1, p[2]); const y = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 1), t = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + 1); if (dk(y) === MDAY) return 'Ayer'; if (dk(t) === MDAY) return 'Mañana'; return DLONG[(x.getDay() + 6) % 7].slice(0, 3) + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); })(),
+      dPrev: () => { const p = MDAY.split('-').map(Number); set({ metasDay: dk(new Date(p[0], p[1] - 1, p[2] - 1)) }); },
+      dNext: () => { const p = MDAY.split('-').map(Number); set({ metasDay: dk(new Date(p[0], p[1] - 1, p[2] + 1)) }); },
+      dToday: () => set({ metasDay: null }), dPick: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) set({ metasDay: v === TODAY ? null : v }); try { e.target.blur(); } catch (x) {} },
       grid7: 'display: grid; gap: 6px; align-items: center; grid-template-columns: repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
       labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
@@ -3622,7 +3727,7 @@ class Component extends DCLogic {
         pick1: () => set({ metasOne: gk + ':' + ri }), close1: () => set({ metasOne: null }),
         editLive: (e) => { const v = e.target.value.replace(/\n/g, ' '); setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === ri ? { id: x.id, t: v } : x); }); },
         // Si la dejas vacía y sales del renglón, se borra en ese momento (sin esperar a cerrar la página)
-        trash: () => { if (String(rw.t || '').trim() && !window.confirm('¿Borrar la meta "' + rw.t + '"?')) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== ri); }); },
+        trash: () => { if (String(rw.t || '').trim() && !window.confirm('¿Borrar la meta "' + rw.t + '"?' + (rw.ev ? ' También se borra del calendario.' : ''))) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== ri); }); if (rw.ev) { const all = Object.assign({}, me.state.ev || {}); Object.keys(all).forEach((k) => { const l = all[k].filter((e) => e.id !== rw.ev); if (l.length !== all[k].length) { if (l.length) all[k] = l; else delete all[k]; } }); set({ ev: all }); } },
         trashAria: 'Borrar la meta ' + (rw.t || 'vacía'),
         blurDel: (e) => { if (String(e.target.value || '').trim()) return; const id = rw.id; setTimeout(() => { const cur = LISTS[gk]; const at = id ? cur.findIndex((x) => x.id === id) : ri; const it = cur[at]; if (!it || String(it.t || '').trim()) return; setMR((nx) => { nx[gk] = nx[gk].filter((x, k) => k !== at); }); }, 250); },
         edit1: (e) => { const v = (e.target.value || '').trim(); if (!v) return; setMR((nx) => { nx[gk] = nx[gk].map((x, k) => k === ri ? { id: x.id, t: v } : x); }); },
@@ -3637,7 +3742,7 @@ class Component extends DCLogic {
           return { done: st === 1, half: st === 2, no: st === 3, cap: '', lockd: lockd, dis: lockd ? 'true' : 'false',
             aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar') + (lockd ? (c.past ? ', ya pasó, cerrada' : ', todavía no llega, cerrada') : ''),
             cycle: () => { if (lockd) return; const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
-            style: 'position: relative; ' + (DAY_BLANK && gk === 'd' ? 'width: 30px; height: 30px; justify-self: end; border-radius: 8px;' : 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px;') + ' padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
+            style: 'position: relative; ' + (DAY_BLANK && gk === 'd' ? 'grid-column: 8; ' : '') + 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px;  padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
               + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : lockd && c.past ? 'border: 0; background: #B29985; color: #FFFFFF;' : lockd ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
               + (lockd ? ' cursor: default;' : '')
               + (c.cur ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;' : '') };
@@ -4746,8 +4851,8 @@ class Component extends DCLogic {
       calNext: () => calSet({ calDate: dk(CV === 'ano' ? new Date(CD.getFullYear() + 1, CD.getMonth(), 1) : CV === 'mes' ? nm : addD(CD, 1)), calForm: null }),
       calToday: () => calSet({ calView: 'dia', calDate: null, calForm: null }),
       calNew: () => openForm(CV === 'dia' ? CDK : TODAY, Math.min(23, nowH + 1), 0),
-      calFormOn: !!cf, calFormEdit: !!(cf && cf.id), calFormT: cf ? cf.t : '',
-      calFormTitle: cf ? (cf.id ? 'Cambiar · ' : 'Nuevo · ') + (cf.date === TODAY ? 'hoy, ' : DLONG[wdi(pd(cf.date))].toLowerCase() + ' ') + pd(cf.date).getDate() + ' de ' + MESES[pd(cf.date).getMonth()] : '',
+      calFormOn: !!cf && !cf.meta, calFormMeta: !!(cf && cf.meta) && s.sub === 'metas', calFormEdit: !!(cf && cf.id), calFormT: cf ? cf.t : '',
+      calFormTitle: cf ? (cf.meta ? (cf.meta === 'd' ? 'Nueva meta del día · ' : 'Nueva meta de la semana · ') : cf.id ? 'Cambiar · ' : 'Nuevo · ') + (cf.date === TODAY ? 'hoy, ' : DLONG[wdi(pd(cf.date))].toLowerCase() + ' ') + pd(cf.date).getDate() + ' de ' + MESES[pd(cf.date).getMonth()] : '',
       calFormIn: (e) => set({ calForm: Object.assign({}, me.state.calForm, { t: e.target.value }) }),
       calFormDate: cf ? cf.date : '',
       calFormDateIn: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) set({ calForm: Object.assign({}, me.state.calForm, { date: v }) }); },
@@ -4791,11 +4896,16 @@ class Component extends DCLogic {
         if (day !== f.date) { all[f.date] = list; if (!list.length) delete all[f.date]; }
         const list2 = day !== f.date ? (all[day] || []).filter((e) => e.id !== f.id) : list;
         const ne = { id: f.id || ('e' + Date.now().toString(36)), h: f.h, m: f.m || 0, t: t, al: al, al2: al2, rep: rp }; if (rp === 'dias') ne.dias = dias;
+        const old = f.id ? ([].concat.apply([], Object.values(me.state.ev || {})).find((e) => e.id === f.id) || null) : null; if (old && old.meta) { ne.meta = old.meta; ne.mk = old.mk; }
+        if (f.meta && !ne.meta) { ne.meta = f.meta + Date.now().toString(36); ne.mk = f.meta; }
         list2.push(ne); all[day] = list2; f.date = day;
         if (window.zilAskNotif) window.zilAskNotif();
-        set({ ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false }); },
+        const patch = { ev: all, calForm: null, calView: 'dia', calDate: f.date, calJump: false };
+        if (ne.meta) patch.metasRows = metaUpsert(me.state.metasRows || MR, ne, day, !!f.meta && !f.id);
+        if (f.meta) { delete patch.calView; delete patch.calDate; }
+        set(patch); },
       calDel: () => { const f = me.state.calForm; if (!f || !f.id) return; if (!window.confirm('¿Borrar esto del calendario?')) return;
-        const all = Object.assign({}, me.state.ev || {}); const dd = f.orig || f.date; all[dd] = (all[dd] || []).filter((e) => e.id !== f.id); if (!all[dd].length) delete all[dd]; set({ ev: all, calForm: null }); }
+        const all = Object.assign({}, me.state.ev || {}); const dd = f.orig || f.date; const gone = (all[dd] || []).find((e) => e.id === f.id); all[dd] = (all[dd] || []).filter((e) => e.id !== f.id); if (!all[dd].length) delete all[dd]; const patch = { ev: all, calForm: null }; if (gone && gone.meta && me.state.metasRows) patch.metasRows = metaRemove(me.state.metasRows, gone.meta); set(patch); }
     });
 
     // ---------- 🎙️ asistente (bolita Z) ----------
@@ -5175,6 +5285,7 @@ class Component extends DCLogic {
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       metasWeekRange: rng(VDAYS[0], VDAYS[6]), metasNotNow: WKO !== 0,
       metasPrevWk: () => set({ metasWk: (me.state.metasWk || 0) - 1 }), metasNextWk: () => set({ metasWk: (me.state.metasWk || 0) + 1 }), metasThisWk: () => set({ metasWk: 0 }),
+      metasWkNavOn: METAS_WK_NAV, metasTopOn: false,
       palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth && !g.hideMe), /* antes: .reverse() (día arriba, semana abajo) */ tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: hoyMetasOk + ' de ' + wkList(CUR_WK, 'd').length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
       metasEditing, metasViewing: !metasEditing,
       toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
@@ -5182,7 +5293,7 @@ class Component extends DCLogic {
       metasEditBtn: 'align-self: flex-end; margin-top: 4px; border: 0; border-radius: 999px; font-weight: 700; font-size: 13px; min-height: 34px; padding: 0 14px; ' + (metasEditing ? 'background: #A87A24; color: #FFFFFF;' : 'background: #F1E2C2; color: #7A5236;'),
       metasHint: metasEditing ? 'Escribe para cambiar una meta, usa el bote para borrarla o agrega una nueva. Toca Listo al terminar.' : false,
       moods, hasMood: MSEL !== undefined, moodWords: MSEL !== undefined ? MOODS[MSEL][2] : '',
-      moodQ1: SELK === TODAY ? '¿Cómo te sientes' : '¿Cómo te sentiste el', moodQ2: SELK === TODAY ? 'hoy' : DNAMES[(SELD.getDay() + 6) % 7].toLowerCase() + ' ' + SELD.getDate(),
+      moodQ1: SELK === TODAY ? '¿Cómo te sientes' : '¿Cómo te sentiste el', moodQ2: SELK === TODAY ? 'hoy' : DNAMES[(MDAY.getDay() + 6) % 7].toLowerCase() + ' ' + MDAY.getDate(),
       weekLabel: s.weekOff === 0 ? rng(DAYS[0], DAYS[6]) : rng(PREV[0], PREV[6]), moodLine: pts.join(' '), moodPts, chartDays, chartAria,
       prevWeek: () => set({ weekOff: -1 }), nextWeek: () => set({ weekOff: 0, moodSel: null }), prevStyle: arrow(s.weekOff === 0), nextStyle: arrow(s.weekOff !== 0),
       rueda, avg, prompt: PROMPTS[s.promptIx], nextPrompt: () => set({ promptIx: (me.state.promptIx + 1) % PROMPTS.length }),
