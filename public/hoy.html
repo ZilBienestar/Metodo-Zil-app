@@ -239,7 +239,7 @@ body.pop .qsum{display:block}
     function k2(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
     var ay=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1), lbl=TK===HOYK?'Hoy':TK===k2(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-1))?'Ayer':(n.getDate()+' de '+MES[n.getMonth()]);
     nv.innerHTML='<button type="button" class="dn" aria-label="Día anterior">‹</button><label class="dpick"><b></b><span aria-hidden="true">📅</span><input type="date" aria-label="Ver otro día"></label><button type="button" class="dn" aria-label="Día siguiente">›</button>';
-    var di=nv.querySelector('input'); di.max=HOYK; di.value=TK; di.onchange=function(){ var v=di.value; if(!v||v>HOYK) return; var a=v.split('-'); go(new Date(+a[0],+a[1]-1,+a[2])); };
+    var di=nv.querySelector('input'); di.max=HOYK; di.value=TK; var dGo=false; di.onchange=di.oninput=function(){ var v=di.value; if(dGo||!v||v>HOYK||v===TK) return; dGo=true; di.blur(); var a=v.split('-'); go(new Date(+a[0],+a[1]-1,+a[2])); };
     nv.querySelector('b').textContent=lbl+(lbl==='Ayer'?' · '+n.getDate()+' de '+MES[n.getMonth()]:'');
     var bs=nv.querySelectorAll('.dn'); if(TK===HOYK){ bs[1].disabled=true; }
     function go(dt){ if(timer) flush(); var k=k2(dt); location.replace('/hoy.html?pop=animo'+(k===HOYK?'':'&d='+k)); }
