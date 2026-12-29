@@ -136,7 +136,8 @@ textarea,input{font-family:inherit}
               </label>
               <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
                 <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
-                <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; font-weight: 400; padding: 0 6px; color: #33241B; display: flex; align-items: center; justify-content: space-between; font-family: inherit; box-sizing: border-box">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+                <!-- antes: botón con ruedita propia (calWheelToggle). Ahora usa la ruedita del teléfono, que da la vuelta sola. -->
+                <input type="time" class="zdate" value="{{ calFormTime }}" onChange="{{ calFormTimeIn }}" aria-label="Hora" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 8px; color: #33241B; font-family: inherit; box-sizing: border-box">
               </div>
             </div>
             <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
@@ -1036,7 +1037,8 @@ textarea,input{font-family:inherit}
               </label>
               <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
                 <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
-                <button type="button" onClick="{{ calWheelToggle }}" aria-expanded="{{ calWheelOpenA }}" aria-label="{{ calTimeAria }}" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; font-weight: 400; padding: 0 6px; color: #33241B; display: flex; align-items: center; justify-content: space-between; font-family: inherit; box-sizing: border-box">{{ calTimeTxt }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ calWheelChev }}"></path></svg></button>
+                <!-- antes: botón con ruedita propia (calWheelToggle). Ahora usa la ruedita del teléfono, que da la vuelta sola. -->
+                <input type="time" class="zdate" value="{{ calFormTime }}" onChange="{{ calFormTimeIn }}" aria-label="Hora" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 8px; color: #33241B; font-family: inherit; box-sizing: border-box">
               </div>
             </div>
             <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
@@ -3372,6 +3374,8 @@ class Component extends DCLogic {
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calHours: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => { const pm = !!(cf && cf.h >= 12); const on = !!(cf && cf.h % 12 === h12 % 12); return { l: String(h12), selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (h12 % 12) + (f.h >= 12 ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => { const on = !!(cf && (cf.m || 0) === m); return { l: String(m).padStart(2, '0'), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { m: m }) }), style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
+      calFormTime: cf ? String(cf.h || 0).padStart(2, '0') + ':' + String(cf.m || 0).padStart(2, '0') : '',
+      calFormTimeIn: (e) => { const v = String(e.target.value || ''); const m = /^(\d{1,2}):(\d{2})/.exec(v); if (!m) return; set({ calForm: Object.assign({}, me.state.calForm, { h: +m[1], m: +m[2] }) }); },
       calWheelOpen: !!s.calWheel, calWheelOpenA: s.calWheel ? 'true' : 'false',
       calWheelToggle: () => set({ calWheel: !me.state.calWheel }),
       calWheelChev: s.calWheel ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
@@ -3379,7 +3383,7 @@ class Component extends DCLogic {
       calAmPm: [['a. m.', false], ['p. m.', true]].map(([l, pm]) => { const on = !!(cf && (cf.h >= 12) === pm); return { l: l, selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (f.h % 12) + (pm ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calFormAl: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al: +e.target.value }) }),
       calFormAl2: (e) => set({ calForm: Object.assign({}, me.state.calForm, { al2: +e.target.value }) }),
-      calAlerts2: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[0] < 0 ? 'Ninguna' : o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
+      calAlerts2: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al2 === 'number' ? cf.al2 : -1) === o[0] ? 'selected' : false })),
       calFormRep: (e) => { const f = me.state.calForm; const v = e.target.value; const dias = v === 'dias' ? ((f.dias || []).length ? f.dias : [pd(f.date).getDay()]) : []; set({ calForm: Object.assign({}, f, { rep: v, dias: dias }) }); },
       calFormDiasOn: !!cf,
       calDiasBtns: [[1, 'L', 'Lunes'], [2, 'M', 'Martes'], [3, 'X', 'Miércoles'], [4, 'J', 'Jueves'], [5, 'V', 'Viernes'], [6, 'S', 'Sábado'], [0, 'D', 'Domingo']].map((d) => { const on = !!(cf && (cf.dias || []).indexOf(d[0]) >= 0);
