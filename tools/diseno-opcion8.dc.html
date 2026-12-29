@@ -1327,7 +1327,7 @@ textarea,input{font-family:inherit}
               <button type="button" onClick="{{ notaFotoAdd }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ notaFotoL }}</button>
               <sc-if value="{{ notaFotoOn }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 46px; height: 46px; flex: 0 0 auto"><img src="{{ notaFotoTh }}" alt="Foto para la nota" style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; display: block"><button type="button" onClick="{{ notaFotoX }}" aria-label="Quitar foto" style="position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; background: #4A3226; color: #FFFFFF; font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center">✕</button></span></sc-if>
             </span>
-            <button type="button" onClick="{{ addNota }}" style="border: 0; border-radius: 999px; background: #9C4A2F; color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
+            <button type="button" onClick="{{ addNota }}" style="border: 0; border-radius: 999px; background: #C8714F; /* antes #9C4A2F */ color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
           </div>
           <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B">Guardando la foto…</span></sc-if>
         </div>
