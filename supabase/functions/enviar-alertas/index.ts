@@ -3,7 +3,7 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
-const AL_TXT: Record<number, string> = { 0: 'Ahora', 5: 'En 5 minutos', 30: 'En 30 minutos', 60: 'En 1 hora', 120: 'En 2 horas', 1440: 'Mañana', 2880: 'En 2 días', 10080: 'En 1 semana' };
+const AL_TXT: Record<number, string> = { 0: 'Ahora', 1: 'En 1 minuto', 2: 'En 2 minutos', 5: 'En 5 minutos', 10: 'En 10 minutos', 15: 'En 15 minutos', 30: 'En 30 minutos', 60: 'En 1 hora', 120: 'En 2 horas', 1440: 'Mañana', 2880: 'En 2 días', 4320: 'En 3 días', 7200: 'En 5 días', 10080: 'En 1 semana', 43200: 'En 1 mes' };
 
 type Ev = { id: string; h: number; m?: number; t: string; al?: number; al2?: number; rep?: string };
 
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     const due: { key: string; title: string; body: string }[] = [];
     for (const ok of Object.keys(EV)) for (const e0 of EV[ok] || []) for (const al of [...new Set([0, e0.al, e0.al2])]) {   // siempre suena a la hora del evento
       if (typeof al !== 'number' || al < 0) continue; const e = { ...e0, al };
-      for (let i = 0; i <= 8; i++) {
+      for (let i = 0; i <= 32; i++) {   // hasta 1 mes antes
         const d = new Date(t0.getTime() + i * 86400000); if (!occurs(e, ok, d)) continue;
         const isStart = d.toISOString().slice(0, 10) === ok;
         const hours = e.rep === 'hora' ? Array.from({ length: 24 }, (_, h) => h).filter((h) => !isStart || h >= e.h) : [e.h];

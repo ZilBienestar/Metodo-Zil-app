@@ -3228,7 +3228,7 @@ class Component extends DCLogic {
       if (e.rep === 'mes') return d.getDate() === o.getDate(); if (e.rep === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; };
     const evOn = (k) => { const out = (EV[k] || []).map((e) => Object.assign({ orig: k }, e));
       Object.keys(EV).forEach((ok) => { if (ok === k) return; (EV[ok] || []).forEach((e) => { if (repOn(e, ok, k)) out.push(Object.assign({}, e, { orig: ok })); }); }); return out; };
-    const AL_OPTS = [[-1, 'Solo a la hora'], [0, 'A la hora'], [5, '5 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 día antes'], [2880, '2 días antes'], [10080, '1 semana antes']];
+    const AL_OPTS = [[-1, 'Solo a la hora'], [0, 'A la hora'], [1, '1 minuto antes'], [2, '2 minutos antes'], [5, '5 minutos antes'], [10, '10 minutos antes'], [15, '15 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 día antes'], [2880, '2 días antes'], [4320, '3 días antes'], [7200, '5 días antes'], [10080, '1 semana antes'], [43200, '1 mes antes']];
     const REP_OPTS = [['no', 'Nunca'], ['hora', 'Cada hora'], ['dia', 'Cada día'], ['semana', 'Cada semana'], ['dias', 'Días que yo elija'], ['mes', 'Cada mes'], ['ano', 'Cada año']];
     const DCORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
     const repTxt = (e) => e.rep === 'dias' ? ' · ' + [1, 2, 3, 4, 5, 6, 0].filter((d) => (e.dias || []).indexOf(d) >= 0).map((d) => DCORTO[d]).join(', ') : (REP_TXT[e.rep] || '');
