@@ -431,7 +431,7 @@ textarea,input{font-family:inherit}
               </div>
             </sc-if>
             <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
-              <div style="{{ g.grid }}">
+              <div style="{{ g.grid }}; {{ r.rowSt }}">
                 <div style="position: relative; min-width: 0; {{ g.labCol }}">
                   <textarea rows="1" data-fit="1" readonly="{{ g.ro }}" onClick="{{ r.openCal }}" value="{{ r.t }}" onChange="{{ r.editLive }}" onBlur="{{ r.blurDel }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 26px 2px 4px; outline-color: #E2D2BC"></textarea>
                   <button type="button" onClick="{{ r.trash }}" aria-label="{{ r.trashAria }}" style="position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 28px; height: 36px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: #B8A796">
@@ -2448,7 +2448,7 @@ class Component extends DCLogic {
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
         setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
-      rows: LISTS[gk].map((rw, ri) => ({ t: rw.t, one: s.metasOne === gk + ':' + ri, notOne: s.metasOne !== gk + ':' + ri,
+      rows: LISTS[gk].map((rw, ri) => ({ t: rw.t, rowSt: NOTA_COLORS && gk !== 'm' ? 'background: ' + NOTA_PAL[(ri + (gk === 'd' ? 2 : 0)) % NOTA_PAL.length] + '; border-radius: 16px; padding: 8px 8px 8px 6px' : '', one: s.metasOne === gk + ':' + ri, notOne: s.metasOne !== gk + ':' + ri,
         pick1: () => set({ metasOne: gk + ':' + ri }), close1: () => set({ metasOne: null }),
         openCal: () => { if (!META_CAL || gk === 'm') return; let ev = null, ek = null; if (rw.ev) Object.keys(me.state.ev || {}).forEach((k) => { const x = (me.state.ev[k] || []).find((e) => e.id === rw.ev); if (x && !ev) { ev = x; ek = k; } });
           if (ev) set({ calWheel: false, calForm: { date: ek, orig: ek, occ: null, h: ev.h, m: ev.m || 0, id: ev.id, t: ev.t, al: typeof ev.al === 'number' ? ev.al : -1, al2: typeof ev.al2 === 'number' ? ev.al2 : -1, rep: ev.rep || 'no', dias: (ev.dias || []).slice(), meta: gk } });
