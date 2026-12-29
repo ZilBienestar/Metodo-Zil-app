@@ -2314,7 +2314,7 @@ class Component extends DCLogic {
         style: 'position: relative; border-radius: 10px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 0; font-size: 12px; font-weight: 700; '
           + (past && ms ? 'border: 2px solid ' + ST[ms].c + '; background: ' + ST[ms].c + '; color: ' + (ms === 2 ? '#33241B' : '#FFFFFF') + ';' : fut ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563; cursor: default;' : sel ? 'border: 0; background: #A87A24; color: #FFFFFF;' : cur ? 'border: 2px solid #9C4A2F; background: #FFFFFF; color: #33241B;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #6E5A4B;'),
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || (past && ms && ms !== 2) ? 'color: #FFFFFF;' : past && ms === 2 ? 'color: #33241B;' : 'color: #9C4A2F;') }; }),
-      showHead: gk === 'd', weekTop: false,
+      showHead: gk === 's', weekTop: false, /* antes: gk === 'd' */
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
       grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + ('128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
       grid7: 'display: grid; gap: 6px; align-items: center; grid-template-columns: repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
@@ -3877,7 +3877,7 @@ class Component extends DCLogic {
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       metasWeekRange: rng(VDAYS[0], VDAYS[6]), metasNotNow: WKO !== 0,
       metasPrevWk: () => set({ metasWk: (me.state.metasWk || 0) - 1 }), metasNextWk: () => set({ metasWk: (me.state.metasWk || 0) + 1 }), metasThisWk: () => set({ metasWk: 0 }),
-      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth).reverse(), tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: hoyMetasOk + ' de ' + wkList(CUR_WK, 'd').length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
+      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth), /* antes: .reverse() (día arriba, semana abajo) */ tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: hoyMetasOk + ' de ' + wkList(CUR_WK, 'd').length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
       metasEditing, metasViewing: !metasEditing,
       toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
       metasEditLabel: metasEditing ? 'Listo' : 'Editar',
