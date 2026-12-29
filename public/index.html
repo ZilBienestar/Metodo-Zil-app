@@ -3727,7 +3727,7 @@ class Component extends DCLogic {
       dNext: () => { const p = MDAY.split('-').map(Number), n = dk(new Date(p[0], p[1] - 1, p[2] + (gk === 's' ? 7 : 1))); set({ metasDay: n === TODAY ? null : n }); },
       dToday: () => set({ metasDay: null }), dPick: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) set({ metasDay: v === TODAY ? null : v }); try { e.target.blur(); } catch (x) {} },
       grid7: 'display: grid; gap: 6px; align-items: center; grid-template-columns: repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
-      labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
+      labStyle: 'font-weight: 400; line-height: 1.35; color: #33241B; padding-left: 4px; font-size: 15px', /* antes: 800, #120A05 (muy repintado) */
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
       add: () => { const t = (me.state.inputs['in-meta-' + gk] || '').trim(); if (!t) return; const I = Object.assign({}, me.state.inputs); I['in-meta-' + gk] = '';
         setMR((nx) => { nx[gk] = nx[gk].concat([{ id: gk + Date.now().toString(36), t: t }]); }); set({ inputs: I }); },
