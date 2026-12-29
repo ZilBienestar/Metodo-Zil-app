@@ -202,7 +202,16 @@ main{display:flex;flex-direction:column;gap:18px}
 </div>
 <div id="v-ajustes" class="view" hidden>
   <div class="vh"><h2>Ajustes</h2></div>
-  <section class="card sec aj" aria-labelledby="aj-c"><h3 id="aj-c">👤 Tu cuenta</h3><p class="sub" style="margin:0">Entras con <b id="aj-mail"></b></p></section>
+  <section class="card sec aj" aria-labelledby="aj-c"><h3 id="aj-c">👤 Mi perfil</h3>
+    <form id="apf" novalidate style="display:flex;flex-direction:column;gap:8px;max-width:420px">
+      <label for="ap-n">Nombre</label><input id="ap-n" type="text" autocomplete="given-name">
+      <label for="ap-a">Apellido</label><input id="ap-a" type="text" autocomplete="family-name">
+      <label for="ap-e">Edad</label><input id="ap-e" type="number" inputmode="numeric" min="1" max="120">
+      <label>Correo</label><p class="sub" style="margin:0"><b id="aj-mail"></b><br><small>Es el correo con el que entras al Centro ZIL. Para no perder la entrada, se cambia aparte.</small></p>
+      <p class="gerr" id="ap-err" role="alert" hidden></p>
+      <p id="ap-ok" role="status" hidden style="margin:0;border-radius:12px;background:#EDF0E3;color:#3E4A1E;padding:10px 12px;font-weight:600">¡Listo! 🌿 Tu perfil quedó guardado.</p>
+      <button type="submit" class="btn g" id="ap-s" style="align-self:flex-start">Guardar mi perfil</button>
+    </form></section>
   <section class="card sec aj" aria-labelledby="aj-p"><h3 id="aj-p">🔐 Cambiar mi contraseña</h3>
     <form id="ajf" novalidate style="display:flex;flex-direction:column;gap:8px;max-width:420px">
       <label for="aj-a">Contraseña nueva</label><input id="aj-a" type="password" autocomplete="new-password">
@@ -338,9 +347,9 @@ main{display:flex;flex-direction:column;gap:18px}
     <div class="notes" id="tlist"></div>
     <form class="add" id="taddf"><input id="tin" placeholder="Escribe una tarea nueva…" aria-label="Nueva tarea" autocomplete="off"><button class="btn g" type="submit">Asignar</button></form>
   </section>
+  <!-- Quitar una clienta de la lista (su cuenta de la app no se borra) -->
+  <div style="grid-column:1/-1;display:flex;justify-content:center;margin-top:8px"><button type="button" id="cdel" style="border:2px solid #E9C4B8;border-radius:999px;background:#FFFFFF;color:#A34A30;font-weight:700;font-size:14px;min-height:44px;padding:0 18px">🗑️ Quitar de mis clientas</button></div>
 </div>
-<!-- Quitar una clienta de la lista (su cuenta de la app no se borra) -->
-<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" id="cdel" style="border:2px solid #E9C4B8;border-radius:999px;background:#FFFFFF;color:#A34A30;font-weight:700;font-size:14px;min-height:44px;padding:0 18px">🗑️ Quitar de mis clientas</button></div>
 </main>
 </div>
 
@@ -417,8 +426,8 @@ form.cmodal[hidden]{display:none}
 #nueva{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:12}
 #nueva.on,#nlistod.on{display:flex}
 .aj label{font-size:14px;font-weight:600;color:#5B4739}
-.aj input[type=password]{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;width:100%;outline:none}
-.aj input[type=password]:focus{border-color:#6B7043;box-shadow:0 0 0 3px rgba(107,112,67,.18)}
+.aj input[type=password],.aj input[type=text],.aj input[type=number]{border:2px solid #E2D2BC;border-radius:14px;background:#FFFDF9;min-height:50px;padding:0 14px;font-size:16px;color:#33241B;font-family:inherit;width:100%;outline:none}
+.aj input[type=password]:focus,.aj input[type=text]:focus,.aj input[type=number]:focus{border-color:#6B7043;box-shadow:0 0 0 3px rgba(107,112,67,.18)}
 .ajrow{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:400!important;font-size:15px!important;color:#33241B!important}
 .ajrow input{flex:0 0 24px;width:24px;height:24px;margin:2px 0 0;accent-color:#6B7043}
 .ajrow small{color:#6E5A4B;font-size:13px}
@@ -727,7 +736,7 @@ function resetGate(){$('cform').hidden=true;$('gp').value='';$('gc').value='';lo
 function start(fromForm){if(!fromForm){$('gate').hidden=false;$('gform').hidden=true;$('cform').hidden=true;$('gmsg').hidden=false;$('gmtx').textContent='Cargando tu Centro ZIL…';$('gsalir').hidden=true;}
  fresh().then(()=>api('/rest/v1/rpc/es_coach',{method:'POST',auth:true,body:{}})).then(ok=>{$('gsalir').hidden=false;
   if(!ok){gateMsg('Esta cuenta ('+((SES&&SES.user&&SES.user.email)||'')+') no es de coach. El Centro ZIL es solo para ti.');return;}
-  return load().then(()=>{const g=$('gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true;g.classList.remove('out');resetGate();},260);$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)||SES.user.email;
+  return load().then(()=>{const g=$('gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true;g.classList.remove('out');resetGate();},260);$('quien').textContent=(SES.user.user_metadata&&SES.user.user_metadata.nombre)?(SES.user.user_metadata.nombre+(SES.user.user_metadata.apellido?' '+SES.user.user_metadata.apellido:'')):SES.user.email;
    render();const h0=location.hash.slice(1);show(['inicio','clientas','sesiones','mensajitos','ajustes'].includes(h0)?h0:'inicio');});
  },er=>{$('gsalir').hidden=false;if(er.status===401||er.status===400||er.message==='sin sesión'){logout();return;}gateMsg('No pudimos conectar: '+er.message);});}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['inicio','clientas','sesiones','mensajitos','perfil','ajustes'].includes(h)&&h!==view&&C)show(h);});
@@ -742,7 +751,11 @@ $('aj-out').onclick=logout;
 $('ajf').onsubmit=ev=>{ev.preventDefault();const a=$('aj-a').value,b=$('aj-b').value,er=t=>{$('aj-e').textContent=t;$('aj-e').hidden=!t;};$('aj-ok').hidden=true;
  if(a.length<8)return er('Necesita mínimo 8 letras o números.');if(a!==b)return er('Las dos contraseñas no son iguales.');er('');$('aj-s').disabled=true;
  fresh().then(()=>api('/auth/v1/user',{method:'PUT',auth:true,body:{password:a}})).then(()=>{$('aj-ok').hidden=false;$('aj-a').value='';$('aj-b').value='';}).catch(x=>{let m=String(x&&x.message||'');if(/different from the old|same/i.test(m))m='Tiene que ser distinta a la que tienes ahora.';er('No pudimos cambiarla: '+m);}).finally(()=>{$('aj-s').disabled=false;});};
-const _show=show;show=function(v){_show(v);if(v==='ajustes'){$('aj-mail').textContent=(SES&&SES.user&&SES.user.email)||'';remTx();}};
+const _show=show;show=function(v){_show(v);if(v==='ajustes'){$('aj-mail').textContent=(SES&&SES.user&&SES.user.email)||'';remTx();const md=(SES&&SES.user&&SES.user.user_metadata)||{};$('ap-n').value=md.nombre||'';$('ap-a').value=md.apellido||'';$('ap-e').value=md.edad||'';$('ap-ok').hidden=true;$('ap-err').hidden=true;}};
+$('apf').onsubmit=ev=>{ev.preventDefault();const n=$('ap-n').value.trim(),a=$('ap-a').value.trim(),e=$('ap-e').value.trim(),er=t=>{$('ap-err').textContent=t;$('ap-err').hidden=!t;};$('ap-ok').hidden=true;
+ if(!n)return er('Escribe tu nombre.');if(e&&!(+e>0&&+e<121))return er('Revisa la edad.');er('');$('ap-s').disabled=true;
+ fresh().then(()=>api('/auth/v1/user',{method:'PUT',auth:true,body:{data:{nombre:n,apellido:a,edad:e?+e:null}}})).then(u=>{if(u&&u.user_metadata&&SES&&SES.user)SES.user.user_metadata=u.user_metadata;else if(SES&&SES.user)SES.user.user_metadata=Object.assign({},SES.user.user_metadata,{nombre:n,apellido:a,edad:e?+e:null});if(recuerda())lsSet(SESSION_KEY,JSON.stringify(SES));
+  $('quien').textContent=n+(a?' '+a:'');$('ap-ok').hidden=false;try{render();}catch(x){}}).catch(x=>er('No se pudo guardar: '+((x&&x.message)||x))).finally(()=>{$('ap-s').disabled=false;});};
 // Olvidé mi contraseña (Centro ZIL): correo → código → contraseña nueva → volver a entrar.
 (()=>{let st=1,mail='',tok=null;const L=['','Mandarme el código','Seguir','Guardar','Volver a iniciar sesión'];
  const er=t=>{$('olv-e').textContent=t||'';$('olv-e').hidden=!t;};
