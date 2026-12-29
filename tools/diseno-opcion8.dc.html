@@ -2260,6 +2260,7 @@ class Component extends DCLogic {
     const MM = MR.mm || (() => { const o = {}; o[CUR_MK] = (MR.m || []).slice(); return o; })();
     // Metas de la semana y del día: cada semana tiene las suyas. La semana de hoy vive en MR.s / MR.d (así las leen Hoy y Resumen);
     // las otras semanas se guardan en MR.ws[lunes]. Una semana nueva empieza vacía. Semanas viejas con marcas usan MR.legacy.
+    const DAY_BLANK = true;
     const CUR_WK = WK;
     const tblHas = (wk) => Object.keys(s.tbl || {}).some((k) => k.indexOf(wk + ':') === 0);
     const wkList = (wk, k) => { if (wk === CUR_WK) return MR[k] || []; const ws = MR.ws || {}; if (ws[wk]) return ws[wk][k] || [];
@@ -2267,9 +2268,19 @@ class Component extends DCLogic {
     if (s.metasRows && s.metasRows.wk !== CUR_WK) setTimeout(() => { const cur = me.state.metasRows; if (!cur || cur.wk === CUR_WK) return; const nx = Object.assign({}, cur);
       if (!cur.wk) { nx.legacy = { s: (cur.s || []).slice(), d: (cur.d || []).slice() }; }
       else { const ws = Object.assign({}, cur.ws || {}); ws[cur.wk] = { s: (cur.s || []).filter((x) => String(x.t || '').trim()), d: (cur.d || []).filter((x) => String(x.t || '').trim()) };
-        const nw = ws[CUR_WK]; nx.s = nw ? (nw.s || []) : []; nx.d = nw ? (nw.d || []) : []; delete ws[CUR_WK]; nx.ws = ws; }
+        const nw = ws[CUR_WK]; nx.s = nw ? (nw.s || []) : []; if (!DAY_BLANK) nx.d = nw ? (nw.d || []) : []; delete ws[CUR_WK]; nx.ws = ws; }
       nx.wk = CUR_WK; set({ metasRows: nx }); }, 0);
-    const LISTS = { m: (MM[SEL_MK] || []), s: wkList(VWK, 's'), d: wkList(VWK, 'd') };
+    // Metas del día: cada día empieza en blanco y tienen un solo cuadrito (el de ese día). MR.d es la lista de hoy (MR.dday);
+    // los días pasados quedan en MR.dd[fecha]. Para volver a los 7 cuadritos por semana: DAY_BLANK = false.
+    const dayList = (k) => { if (k === TODAY) return MR.d || []; if (MR.dd && MR.dd[k]) return MR.dd[k];
+      const p = k.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]), i = (dt.getDay() + 6) % 7, wk = dk(new Date(p[0], p[1] - 1, p[2] - i));
+      const cand = ((MR.ws || {})[wk] && MR.ws[wk].d) || MR.dlegacy || (MR.legacy && MR.legacy.d) || (wk === CUR_WK ? (MR.d || []) : []);
+      return cand.filter((g) => (s.tbl || {})[wk + ':' + g.id + '-' + i] !== undefined); };
+    if (DAY_BLANK && s.metasRows && s.metasRows.dday !== TODAY) setTimeout(() => { const cur = me.state.metasRows; if (!cur || cur.dday === TODAY) return; const nx = Object.assign({}, cur);
+      if (!cur.dday) nx.dlegacy = (cur.d || []).slice();
+      else { const dd = Object.assign({}, cur.dd || {}); dd[cur.dday] = (cur.d || []).filter((x) => String(x.t || '').trim()); nx.d = dd[TODAY] || []; delete dd[TODAY]; nx.dd = dd; }
+      nx.dday = TODAY; set({ metasRows: nx }); }, 0);
+    const LISTS = { m: (MM[SEL_MK] || []), s: wkList(VWK, 's'), d: DAY_BLANK ? (MR.d || []) : wkList(VWK, 'd') };
     try { window.__zilMRdef = MR; } catch (e) { /* nada */ }
     if (s.sub !== 'metas' && s.metasRows && ['s', 'd'].some((k) => (s.metasRows[k] || []).some((x) => !String(x.t || '').trim()))) setTimeout(() => { const cur = me.state.metasRows; if (!cur) return; const nx = Object.assign({}, cur); ['s', 'd'].forEach((k) => { nx[k] = (cur[k] || []).filter((x) => String(x.t || '').trim()); }); set({ metasRows: nx }); }, 0);
     // Recordatorio de metas de la semana (domingo y lunes, lo manda el servidor): cuando cambian las metas de la semana,
@@ -2281,15 +2292,16 @@ class Component extends DCLogic {
     const setMR = (fn) => { const cur = me.state.metasRows || MR; const mm = Object.assign({}, cur.mm || (() => { const o = {}; o[CUR_MK] = (cur.m || []).slice(); return o; })());
       const onCur = VWK === CUR_WK; const ws = Object.assign({}, cur.ws || {});
       const base = onCur ? { s: cur.s || [], d: cur.d || [] } : (ws[VWK] || ((cur.legacy && VWK < CUR_WK && tblHas(VWK)) ? cur.legacy : { s: [], d: [] }));
-      const nx = { m: (mm[SEL_MK] || []).slice(), s: (base.s || []).slice(), d: (base.d || []).slice() }; fn(nx); mm[SEL_MK] = nx.m;
-      const out = Object.assign({}, cur, { m: [], mm: mm }); if (onCur) { out.s = nx.s; out.d = nx.d; } else { ws[VWK] = { s: nx.s, d: nx.d }; out.ws = ws; } if (!out.wk) out.wk = CUR_WK; set({ metasRows: out }); };
+      const nx = { m: (mm[SEL_MK] || []).slice(), s: (base.s || []).slice(), d: (DAY_BLANK ? (cur.d || []) : (base.d || [])).slice() }; fn(nx); mm[SEL_MK] = nx.m;
+      const out = Object.assign({}, cur, { m: [], mm: mm }); if (DAY_BLANK) { out.d = nx.d; if (!out.dday) out.dday = TODAY; }
+      if (onCur) { out.s = nx.s; if (!DAY_BLANK) out.d = nx.d; } else { ws[VWK] = DAY_BLANK ? Object.assign({}, ws[VWK] || {}, { s: nx.s }) : { s: nx.s, d: nx.d }; out.ws = ws; } if (!out.wk) out.wk = CUR_WK; set({ metasRows: out }); };
     const metasEditing = !!s.metasEdit;
     let doneToday = 0;
     const MABR = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     const nWeeks = Math.ceil(DIM / 7), curWeek = Math.floor((NOW.getDate() - 1) / 7), YR = NOW.getFullYear();
     const headStyle = (cur) => 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (cur ? 'color: #9C4A2F;' : 'color: #8A7563;');
     const COLS_OF = {
-      d: WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
+      d: DAY_BLANK ? [{ l: 'Hoy', n: '', full: 'hoy', cur: false, key: (id) => WK + ':' + id + '-' + TODAY_COL }] : WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
       s: WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), full: w[1] + ' ' + VDAYS[i].getDate(), cur: WKO === 0 && i === TODAY_COL, key: (id) => VWK + ':' + id + '-' + i })),
       m: (() => { const out = []; const f = new Date(YR, SEL_M, 1); const last = new Date(YR, SEL_M + 1, 0);
         const st = new Date(YR, SEL_M, 1 - ((f.getDay() + 6) % 7)); const td = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
@@ -2316,7 +2328,8 @@ class Component extends DCLogic {
         nStyle: 'font-size: 9px; font-weight: 600; ' + (sel || (past && ms && ms !== 2) ? 'color: #FFFFFF;' : past && ms === 2 ? 'color: #33241B;' : 'color: #9C4A2F;') }; }),
       showHead: gk === 's', weekTop: false, /* antes: gk === 'd' */
       head: COLS_OF[gk].map((c) => ({ l: c.l, n: c.n, style: headStyle(c.cur) + (gk === 'm' ? ' font-size: 10px;' : '') })),
-      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + ('128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
+      grid: 'display: grid; gap: 4px; align-items: center; grid-template-columns: ' + (DAY_BLANK && gk === 'd' ? 'minmax(0, 1fr) 38px' : '128px repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))'),
+      hideMe: DAY_BLANK && gk === 'd' && WKO !== 0,
       grid7: 'display: grid; gap: 6px; align-items: center; grid-template-columns: repeat(' + COLS_OF[gk].length + ', minmax(0, 1fr))',
       labStyle: 'font-weight: 800; line-height: 1.25; color: #120A05; padding-left: 4px; font-size: 12px',
       draft: s.inputs['in-meta-' + gk] || '', onDraft: setIn('in-meta-' + gk), ph: MPH[gk], addAria: gk === 'm' ? 'Nueva meta del mes' : MPH[gk],
@@ -3641,7 +3654,7 @@ class Component extends DCLogic {
     const RK = RD.map(dk), RKS = {}; RK.forEach((k) => { RKS[k] = 1; });
     const hpD = (k) => (s.hoyPlan || {})[k] || {};
     const monOf = (d) => addD(d, -((d.getDay() + 6) % 7));
-    const metasOn = (d) => { const w = dk(monOf(d)), ti = (d.getDay() + 6) % 7; return wkList(w, 'd').filter((g) => (s.tbl || {})[w + ':' + g.id + '-' + ti] === 1).length; };
+    const metasOn = (d) => { const w = dk(monOf(d)), ti = (d.getDay() + 6) % 7; return (DAY_BLANK ? dayList(dk(d)) : wkList(w, 'd')).filter((g) => (s.tbl || {})[w + ':' + g.id + '-' + ti] === 1).length; };
     const avgOf = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
     const MINI = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], WDL = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     const barsOf = (fn) => { // fn(d) -> 0..1 o null (sin dato)
@@ -3650,7 +3663,7 @@ class Component extends DCLogic {
       return RD.concat(OVP === 'semana' ? [1, 2, 3, 4, 5, 6].map((n) => addD(T0, n)).filter((d) => monOf(d).getTime() === R0.getTime()) : []).map((d) => { const v = d > T0 ? null : fn(d); return { l: OVP === 'semana' ? WDL[(d.getDay() + 6) % 7] : ([1, 5, 10, 15, 20, 25, 30].indexOf(d.getDate()) >= 0 ? String(d.getDate()) : ''), v: v || 0 }; }); };
     const barSt = (b, c) => ({ l: b.l, st: 'width: 100%; border-radius: 4px 4px 2px 2px; background: ' + c + '; height: ' + Math.max(3, Math.round(b.v * 100)) + '%; opacity: ' + (b.v > 0 ? 1 : 0.25) });
     const nD = RD.length;
-    const metasDone = RD.reduce((a, d) => a + metasOn(d), 0), metasTot = RD.reduce((a, d) => a + wkList(dk(monOf(d)), 'd').length, 0);
+    const metasDone = RD.reduce((a, d) => a + metasOn(d), 0), metasTot = RD.reduce((a, d) => a + (DAY_BLANK ? dayList(dk(d)) : wkList(dk(monOf(d)), 'd')).length, 0);
     const finR = FIN.filter((f) => RKS[(f.fecha || '').slice(0, 10)]);
     const sumR = (arr) => arr.reduce((a, f) => a + f.monto, 0);
     const inR = sumR(finR.filter((f) => f.tipo === 'i')), gR = sumR(finR.filter((f) => f.tipo === 'g')), vR = sumR(finR.filter((f) => f.tipo === 'v' && movOf(f) === 'guarde')), dR = sumR(finR.filter((f) => f.tipo === 'd' && movOf(f) === 'pague'));
@@ -3662,7 +3675,7 @@ class Component extends DCLogic {
     const isDia = OVP === 'dia';
     const OVR = [
       { e: '🎯', t: isDia ? 'Metas de hoy' : 'Metas', c: '#6B7043', p: metasTot ? metasDone / metasTot * 100 : 0, s: metasDone + ' de ' + metasTot + ' completadas ' + PLAB,
-        bars: barsOf((d) => { const n = wkList(dk(monOf(d)), 'd').length; return n ? metasOn(d) / n : null; }), goTx: 'Ir a Mis metas', go: () => set({ tab: 'inicio', sub: 'metas', hoyPop: null }) },
+        bars: barsOf((d) => { const n = (DAY_BLANK ? dayList(dk(d)) : wkList(dk(monOf(d)), 'd')).length; return n ? metasOn(d) / n : null; }), goTx: 'Ir a Mis metas', go: () => set({ tab: 'inicio', sub: 'metas', hoyPop: null }) },
       { e: '💰', t: 'Finanzas', c: '#D9A441', p: inR > 0 ? Math.max(0, libR) / inR * 100 : 0, s: inR > 0 ? (libR < 0 ? 'Te pasaste ' + money(-libR) : money(libR) + ' te quedó ' + PLAB) : 'Sin Ingresos ' + PLAB,
         bars: [], goTx: 'Ir a Mis finanzas', go: () => set({ tab: 'finanzas', sub: null }) },
       { e: '✅', t: 'Hábitos', c: '#C4643F', p: pctHab, s: hbAll ? Math.round(hbDone) + ' de ' + hbAll + ' esta semana' : 'Agrega tus hábitos',
@@ -3877,7 +3890,7 @@ class Component extends DCLogic {
       legend3, legend4, weekTop: mkChecks('weekTop-' + WK), inWeekTop: s.inputs['in-weekTop'] || '', onWeekTop: setIn('in-weekTop'), addWeekTop: addTo('weekTop-' + WK, 'in-weekTop'), habDays,
       metasWeekRange: rng(VDAYS[0], VDAYS[6]), metasNotNow: WKO !== 0,
       metasPrevWk: () => set({ metasWk: (me.state.metasWk || 0) - 1 }), metasNextWk: () => set({ metasWk: (me.state.metasWk || 0) + 1 }), metasThisWk: () => set({ metasWk: 0 }),
-      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth), /* antes: .reverse() (día arriba, semana abajo) */ tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: hoyMetasOk + ' de ' + wkList(CUR_WK, 'd').length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
+      palette, monthHead, monthCells, tblHead, tblGroups: tblGroups.filter((g) => !g.isMonth && !g.hideMe), /* antes: .reverse() (día arriba, semana abajo) */ tblGroupsTop: [], tblGroupsBottom: tblGroups.slice(1), doneToday, doneTodayTxt: hoyMetasOk + ' de ' + wkList(CUR_WK, 'd').length + ' hechas hoy', metasTitle: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(),
       metasEditing, metasViewing: !metasEditing,
       toggleMetasEdit: () => set({ metasEdit: !me.state.metasEdit }),
       metasEditLabel: metasEditing ? 'Listo' : 'Editar',
