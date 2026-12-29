@@ -566,12 +566,13 @@ button{-webkit-tap-highlight-color:transparent}
                 </div>
               </sc-if>
             </sc-if>
-            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #A8381F; padding: 6px 4px 0">{{ g.h }}</span>
+            
+            <span style="align-self: center; margin-top: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8A6416; background: #F8E6B4; border-radius: 999px; padding: 7px 18px; box-shadow: 0 2px 0 #EAD49A">{{ g.h }}</span>
             
             <sc-if value="{{ g.dayNavOn }}" hint-placeholder-val="{{ false }}">
-              <div style="display: flex; align-items: center; gap: 6px; padding: 0 4px">
+              <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 4px">
                 <button type="button" onClick="{{ g.dPrev }}" aria-label="Día anterior" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid #4A3226; background: #FFFFFF; color: #4A3226; font-size: 16px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center">‹</button>
-                <span style="position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #4A3226; border-radius: 999px; padding: 0 12px; height: 30px; font-size: 13px; font-weight: 700; color: #33241B; background: #FFFFFF">{{ g.dLabel }} 📅<input type="date" value="{{ g.dVal }}" onChange="{{ g.dPick }}" aria-label="Escoger el día" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px"></span>
+                <span style="position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #4A3226; border-radius: 999px; padding: 0 12px; height: 30px; font-size: 13px; font-weight: 700; color: #33241B; background: #FFFFFF">{{ g.dLabel }} 📅<input type="date" value="{{ g.dVal }}" onInput="{{ g.dPick }}" onChange="{{ g.dPick }}" aria-label="Escoger el día" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px"></span>
                 <button type="button" onClick="{{ g.dNext }}" aria-label="Día siguiente" style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid #4A3226; background: #FFFFFF; color: #4A3226; font-size: 16px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center">›</button>
                 <button type="button" onClick="{{ g.dToday }}" disabled="{{ g.dIsToday }}" style="height: 30px; border: 0; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; background: {{ g.dTodayBg }}; color: #FFFFFF">Hoy</button>
               </div>
@@ -3605,7 +3606,8 @@ class Component extends DCLogic {
           + (n === NOW.getDate() ? ' box-shadow: inset 0 0 0 2px #33241B;' : '') }); }
     const TODAY_COL = TI;
     const METAS_WK_NAV = false;
-    const WKO = METAS_WK_NAV ? (s.metasWk || 0) : 0;
+    // Sin flechitas de semana: la semana de arriba sigue al día escogido en Metas del día.
+    const WKO = METAS_WK_NAV ? (s.metasWk || 0) : (typeof s.metasDay === 'string' ? (() => { const p = s.metasDay.split('-').map(Number), x = new Date(p[0], p[1] - 1, p[2]); const mx = new Date(p[0], p[1] - 1, p[2] - ((x.getDay() + 6) % 7)); return Math.round((mx - DAYS[0]) / 604800000); })() : 0);
     const VDAYS = DAYS.map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + WKO * 7));
     const VWK = dk(VDAYS[0]);
     const tblHead = WD.map((w, i) => ({ l: w[2], n: VDAYS[i].getDate(), style: 'display: flex; flex-direction: column; align-items: center; gap: 1px; ' + (WKO === 0 && i === TODAY_COL ? 'color: #9C4A2F;' : 'color: #8A7563;') }));
@@ -3714,7 +3716,7 @@ class Component extends DCLogic {
       labCol: DAY_BLANK && gk === 'd' ? 'grid-column: 1 / 8;' : '', ro: META_CAL && gk !== 'm' ? 'true' : false,
       hideMe: false,
       dayNavOn: DAY_BLANK && gk === 'd', dVal: MDAY, dIsToday: MDAY === TODAY ? 'true' : false, dTodayBg: MDAY === TODAY ? '#D9C7B0' : '#A87A24',
-      dLabel: (() => { if (MDAY === TODAY) return 'Hoy'; const p = MDAY.split('-').map(Number), x = new Date(p[0], p[1] - 1, p[2]); const y = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 1), t = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + 1); if (dk(y) === MDAY) return 'Ayer'; if (dk(t) === MDAY) return 'Mañana'; return DLONG[(x.getDay() + 6) % 7].slice(0, 3) + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); })(),
+      dLabel: (() => { if (MDAY === TODAY) return 'Hoy'; const p = MDAY.split('-').map(Number), x = new Date(p[0], p[1] - 1, p[2]); const y = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 1), t = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + 1); if (dk(y) === MDAY) return 'Ayer'; if (dk(t) === MDAY) return 'Mañana'; return ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][(x.getDay() + 6) % 7] + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); })(),
       dPrev: () => { const p = MDAY.split('-').map(Number); set({ metasDay: dk(new Date(p[0], p[1] - 1, p[2] - 1)) }); },
       dNext: () => { const p = MDAY.split('-').map(Number); set({ metasDay: dk(new Date(p[0], p[1] - 1, p[2] + 1)) }); },
       dToday: () => set({ metasDay: null }), dPick: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) set({ metasDay: v === TODAY ? null : v }); try { e.target.blur(); } catch (x) {} },
