@@ -324,7 +324,7 @@ button{-webkit-tap-highlight-color:transparent}
               <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
                 <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
                 
-                <input type="time" class="zdate" value="{{ calFormTime }}" onChange="{{ calFormTimeIn }}" aria-label="Hora" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 8px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px"><select onChange="{{ calFormHIn }}" aria-label="Hora" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 4px; color: #33241B; font-family: inherit"><sc-for list="{{ calHourOpts }}" as="o" hint-placeholder-count="24"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select><select onChange="{{ calFormMIn }}" aria-label="Minutos" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 4px; color: #33241B; font-family: inherit"><sc-for list="{{ calMinOpts }}" as="o" hint-placeholder-count="60"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
               </div>
             </div>
             <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
@@ -1225,7 +1225,7 @@ button{-webkit-tap-highlight-color:transparent}
               <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
                 <span style="font-size: 13px; font-weight: 600; color: #6E5A4B">Hora</span>
                 
-                <input type="time" class="zdate" value="{{ calFormTime }}" onChange="{{ calFormTimeIn }}" aria-label="Hora" style="-webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 8px; color: #33241B; font-family: inherit; box-sizing: border-box">
+                <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px"><select onChange="{{ calFormHIn }}" aria-label="Hora" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 4px; color: #33241B; font-family: inherit"><sc-for list="{{ calHourOpts }}" as="o" hint-placeholder-count="24"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select><select onChange="{{ calFormMIn }}" aria-label="Minutos" style="width: 100%; min-width: 0; height: 48px; border: 2px solid #E2D2BC; border-radius: 12px; background: #FFFFFF; font-size: 14px; padding: 0 4px; color: #33241B; font-family: inherit"><sc-for list="{{ calMinOpts }}" as="o" hint-placeholder-count="60"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
               </div>
             </div>
             <sc-if value="{{ calWheelOpen }}" hint-placeholder-val="{{ false }}">
@@ -4659,6 +4659,10 @@ class Component extends DCLogic {
       calFormM: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calHours: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h12) => { const pm = !!(cf && cf.h >= 12); const on = !!(cf && cf.h % 12 === h12 % 12); return { l: String(h12), selA: on ? 'true' : 'false', pick: () => { const f = me.state.calForm; set({ calForm: Object.assign({}, f, { h: (h12 % 12) + (f.h >= 12 ? 12 : 0) }) }); }, style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
       calMins: Array.from({ length: 60 }, (_, m) => m).map((m) => { const on = !!(cf && (cf.m || 0) === m); return { l: String(m).padStart(2, '0'), selA: on ? 'true' : 'false', pick: () => set({ calForm: Object.assign({}, me.state.calForm, { m: m }) }), style: 'flex: 0 0 40px; height: 40px; scroll-snap-align: center; border: 0; padding: 0; background: transparent; font-family: inherit; ' + (on ? 'font-size: 22px; font-weight: 800; color: #24170F;' : 'font-size: 19px; font-weight: 600; color: #9A8573;') }; }),
+      calHourOpts: Array.from({ length: 24 }, (_, h) => ({ v: h, l: (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' a. m.' : ' p. m.'), sel: cf && cf.h === h ? 'selected' : false })),
+      calMinOpts: Array.from({ length: 60 }, (_, m) => ({ v: m, l: ':' + String(m).padStart(2, '0'), sel: cf && (cf.m || 0) === m ? 'selected' : false })),
+      calFormHIn: (e) => set({ calForm: Object.assign({}, me.state.calForm, { h: +e.target.value }) }),
+      calFormMIn: (e) => set({ calForm: Object.assign({}, me.state.calForm, { m: +e.target.value }) }),
       calFormTime: cf ? String(cf.h || 0).padStart(2, '0') + ':' + String(cf.m || 0).padStart(2, '0') : '',
       calFormTimeIn: (e) => { const v = String(e.target.value || ''); const m = /^(\d{1,2}):(\d{2})/.exec(v); if (!m) return; set({ calForm: Object.assign({}, me.state.calForm, { h: +m[1], m: +m[2] }) }); },
       calWheelOpen: !!s.calWheel, calWheelOpenA: s.calWheel ? 'true' : 'false',
