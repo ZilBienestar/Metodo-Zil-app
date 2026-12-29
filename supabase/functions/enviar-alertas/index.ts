@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const AL_TXT: Record<number, string> = { 0: 'Ahora', 1: 'En 1 minuto', 2: 'En 2 minutos', 5: 'En 5 minutos', 10: 'En 10 minutos', 15: 'En 15 minutos', 30: 'En 30 minutos', 60: 'En 1 hora', 120: 'En 2 horas', 1440: 'Mañana', 2880: 'En 2 días', 4320: 'En 3 días', 7200: 'En 5 días', 10080: 'En 1 semana', 43200: 'En 1 mes' };
 
-type Ev = { id: string; h: number; m?: number; t: string; al?: number; al2?: number; rep?: string };
+type Ev = { id: string; h: number; m?: number; t: string; al?: number; al2?: number; rep?: string; dias?: number[]; hasta?: string };
 
 function wall(now: Date, tz: string) {
   const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -16,9 +16,11 @@ function wall(now: Date, tz: string) {
 function occurs(e: Ev, ok: string, d: Date) {
   const [y, m, dd] = ok.split('-').map(Number); const o = Date.UTC(y, m - 1, dd);
   const t = d.getTime(); if (t < o) return false; if (t === o) return true;
+  if (e.hasta && d.toISOString().slice(0, 10) > e.hasta) return false;
   const od = new Date(o); const r = e.rep || 'no';
   if (r === 'hora' || r === 'dia') return true;
   if (r === 'semana') return d.getUTCDay() === od.getUTCDay();
+  if (r === 'dias') return (e.dias || []).indexOf(d.getUTCDay()) >= 0;
   if (r === 'mes') return d.getUTCDate() === od.getUTCDate();
   if (r === 'ano') return d.getUTCDate() === od.getUTCDate() && d.getUTCMonth() === od.getUTCMonth();
   return false;

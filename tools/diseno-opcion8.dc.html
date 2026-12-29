@@ -3225,7 +3225,7 @@ class Component extends DCLogic {
     const CDK = dk(CD);
     const EV = s.ev || {};
     const pdk = (k) => { const a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); };
-    const repOn = (e, ok, k) => { if (!e.rep || e.rep === 'no') return false; const o = pdk(ok), d = pdk(k); if (d <= o) return false;
+    const repOn = (e, ok, k) => { if (!e.rep || e.rep === 'no') return false; if (e.hasta && k > e.hasta) return false; const o = pdk(ok), d = pdk(k); if (d <= o) return false;
       if (e.rep === 'hora' || e.rep === 'dia') return true; if (e.rep === 'semana') return d.getDay() === o.getDay(); if (e.rep === 'dias') return (e.dias || []).indexOf(d.getDay()) >= 0;
       if (e.rep === 'mes') return d.getDate() === o.getDate(); if (e.rep === 'ano') return d.getDate() === o.getDate() && d.getMonth() === o.getMonth(); return false; };
     const evOn = (k) => { const out = (EV[k] || []).map((e) => Object.assign({ orig: k }, e));
@@ -3244,7 +3244,7 @@ class Component extends DCLogic {
     const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
     const cMon = addD(CD, -wdi(CD));
     const calSet = (o) => set(Object.assign({ calJump: true, calFocusSlot: null }, o));
-    const openForm = (date, h, m, id, t, al, rp, al2, dias) => set({ calWheel: false, calForm: { date: date, orig: date, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no', dias: (dias || []).slice() } });
+    const openForm = (date, h, m, id, t, al, rp, al2, dias, occ) => set({ calWheel: false, calForm: { date: (id && rp && rp !== 'no' && occ) ? occ : date, orig: date, occ: (id && rp && rp !== 'no' && occ && occ !== date) ? occ : null, h: h, m: m || 0, id: id || null, t: t || '', al: (typeof al === 'number') ? al : -1, al2: (typeof al2 === 'number') ? al2 : -1, rep: rp || 'no', dias: (dias || []).slice() } });
     const evsOf = (date, h) => evOn(date).filter((e) => e.h === h).sort((a, b) => (a.m || 0) - (b.m || 0));
     const EVC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#B08327'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
     const dayOrder = (k) => { const o = {}; evOn(k).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0))).forEach((e, i) => { o[e.id] = EVC[i % EVC.length]; }); return o; };
@@ -3272,7 +3272,7 @@ class Component extends DCLogic {
           doneGo: (ev) => { ev.stopPropagation(); const all = Object.assign({}, me.state.evDone || {}); const nx = ((all[dkk] || 0) + 1) % 3; if (nx) all[dkk] = nx; else delete all[dkk]; set({ evDone: all }); },
           doneStyle: 'flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; margin-top: 3px; ' + (dn === 1 ? 'border: 0; background: #C9D2A4;' : dn === 2 ? 'border: 0; background: #EFBCA9;' : 'border: 2px solid #C9B49B; background: #FFFFFF;'),
           t: e.t, when: hLab(e.h, e.m) + repTxt(e) + ' · alerta', whenStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; color: ' + (CDO[e.id] || EVC[0])[1], aria: hLab(e.h, e.m) + ', ' + e.t + '. Toca para cambiar o borrar',
-          open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2, e.dias); },
+          open: (ev) => { ev.stopPropagation(); openForm(e.orig || CDK, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2, e.dias, CDK); },
           style: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + (CDO[e.id] || EVC[0])[1] + '; border-radius: 10px; background: ' + (CDO[e.id] || EVC[0])[0] + '; color: #33241B; font-size: 14px; font-weight: 700; padding: 6px 10px; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis' + (dn === 1 ? '; text-decoration: line-through; opacity: 0.7' : '') }; }),
         style: 'position: relative; min-height: ' + ROWH + 'px; box-sizing: border-box; padding: 0 8px 4px 6px; cursor: pointer; ' + line });
     }
@@ -3393,8 +3393,12 @@ class Component extends DCLogic {
       calAlerts: AL_OPTS.filter((o) => o[0] !== 0).map((o) => ({ v: o[0], l: o[1], sel: cf && (typeof cf.al === 'number' ? cf.al : -1) === o[0] ? 'selected' : false })),
       calReps: REP_OPTS.map((o) => ({ v: o[0], l: o[1], sel: cf && (cf.rep || 'no') === o[0] ? 'selected' : false })),
       calCancel: () => set({ calForm: null }),
-      calSave: () => { const f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
+      calSave: () => { let f = me.state.calForm; if (!f) return; const t = (f.t || '').trim(); if (!t) { set({ calForm: null }); return; }
         const all = Object.assign({}, me.state.ev || {}); const from = f.orig || f.date;
+        // Si cambia una repetición de más adelante: lo de antes se queda igual hasta el día anterior, y desde ese día sigue con los cambios.
+        if (f.id && f.occ && f.occ > from) { const dPrev = pd(f.occ); dPrev.setDate(dPrev.getDate() - 1); const hasta = dk(dPrev);
+          all[from] = (all[from] || []).map((e) => e.id === f.id ? Object.assign({}, e, { hasta: hasta }) : e);
+          f = Object.assign({}, f, { id: null, orig: f.date }); }
         if (f.id && from !== f.date) { all[from] = (all[from] || []).filter((e) => e.id !== f.id); if (!all[from].length) delete all[from]; }
         const list = (all[f.date] || []).filter((e) => e.id !== f.id);
         let al = (typeof f.al === 'number') ? f.al : -1; let al2 = (typeof f.al2 === 'number') ? f.al2 : -1; if (al !== 0 && al2 !== 0) { if (al < 0) al = 0; else if (al2 < 0) al2 = 0; } let rp = f.rep || 'no'; const dias = rp === 'dias' ? (f.dias || []).slice().sort() : []; if (rp === 'dias' && !dias.length) rp = 'no';
@@ -3656,7 +3660,7 @@ class Component extends DCLogic {
         return { hasSt: v > 0, st: hr.replace(' am', ' a. m.').replace(' pm', ' p. m.') + (v === 1 ? ' · Completado' : v === 2 ? ' · No completado' : ''), stStyle: 'display: block; font-size: 12px; font-weight: 600; margin-top: 1px; text-decoration: none; color: ' + (v === 2 ? '#8E3B22' : C[1]),
           row: 'display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; min-height: 46px; box-sizing: border-box; ' + (ti ? 'border-top: 1px solid #EFE4D4;' : ''),
           chip: 'flex: 1 1 auto; min-width: 0; display: block; text-align: left; border: 0; border-left: 4px solid ' + C[1] + '; border-radius: 10px; background: ' + C[0] + '; color: #33241B; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis',
-          edit: () => { openForm(e.orig || TODAY, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2, e.dias); toForm(); }, editAria: 'Editar ' + t,
+          edit: () => { openForm(e.orig || TODAY, e.h, e.m, e.id, e.t, e.al, e.rep, e.al2, e.dias, TODAY); toForm(); }, editAria: 'Editar ' + t,
           t: t, h: hr, mark: v === 1 ? '✓' : v === 2 ? '✕' : '', aria: t + ': ' + (v === 1 ? 'Completado' : v === 2 ? 'No completado' : 'Sin marcar') + '. Toca para cambiar',
           dot: 'flex: 0 0 auto; width: 30px; height: 30px; padding: 0; margin-top: 3px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; ' + (v === 1 ? 'border: 0; background: #C9D2A4; color: #33241B;' : v === 2 ? 'border: 0; background: #EFBCA9; color: #33241B;' : 'border: 2px solid #C9B49B; background: #FFFFFF; color: transparent;'),
           txt: 'display: block; overflow: hidden; text-overflow: ellipsis; ' + (v ? 'text-decoration: line-through; color: #8A7563;' : 'color: #33241B;'),
