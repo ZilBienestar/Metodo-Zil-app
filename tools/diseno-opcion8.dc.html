@@ -342,22 +342,21 @@ textarea,input{font-family:inherit}
             </sc-if>
             <sc-if value="{{ metasViewing }}" hint-placeholder-val="{{ true }}">
             <sc-if value="{{ g.showHead }}" hint-placeholder-val="{{ true }}">
-              <!-- Antes: nombre a la izquierda y cuadritos a la derecha (se veía apretado). Ahora: nombre arriba con su basurita, cuadritos debajo. -->
-              <div style="{{ g.grid7 }}">
+              <div style="{{ g.grid }}">
+                <span></span>
                 <sc-for list="{{ g.head }}" as="h" hint-placeholder-count="7">
                   <span style="{{ h.style }}"><span style="font-size: 11px; font-weight: 700">{{ h.l }}</span><span style="font-size: 10px">{{ h.n }}</span></span>
                 </sc-for>
               </div>
             </sc-if>
             <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
-              <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid #F1E7DA">
+              <div style="{{ g.grid }}">
                 <div style="position: relative; min-width: 0">
-                  <textarea rows="1" data-fit="1" value="{{ r.t }}" onChange="{{ r.editLive }}" onBlur="{{ r.blurDel }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 34px 2px 4px; font-size: 16px; outline-color: #E2D2BC"></textarea>
+                  <textarea rows="1" data-fit="1" value="{{ r.t }}" onChange="{{ r.editLive }}" onBlur="{{ r.blurDel }}" aria-label="{{ r.editAria }}" placeholder="Escribe tu meta" style="{{ g.labStyle }}; display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; resize: none; overflow: hidden; font-family: inherit; margin: 0; padding: 2px 26px 2px 4px; outline-color: #E2D2BC"></textarea>
                   <button type="button" onClick="{{ r.trash }}" aria-label="{{ r.trashAria }}" style="position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 28px; height: 36px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: #B8A796">
                     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
                   </button>
                 </div>
-                <div style="{{ g.grid7 }}">
                 <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
                   <button type="button" onClick="{{ c.cycle }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.dis }}" style="{{ c.style }}">{{ c.cap }}<sc-if value="{{ c.lockd }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #4A3226; border: 1.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
                     <sc-if value="{{ c.done }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
@@ -365,7 +364,6 @@ textarea,input{font-family:inherit}
                     <sc-if value="{{ c.no }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
                   </button>
                 </sc-for>
-                </div>
               </div>
             </sc-for>
             <button type="button" onClick="{{ g.addOne }}" style="align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 700; color: #A87A24">{{ g.addOneTx }}</button>
