@@ -4946,6 +4946,8 @@ class Component extends DCLogic {
       { e: '💧', t: 'Agua', c: '#5B9BB5', p: avgOf(ws) / 8 * 100, s: ws.length ? (isDia ? ws[0] + ' de 8 vasos hoy' : 'Promedio: ' + Math.round(avgOf(ws) * 10) / 10 + ' vasos al día') : 'Anota tus vasos de agua en Hoy',
         bars: barsOf((d) => { const v = hpD(dk(d)).w || 0; return v ? Math.min(1, v / 8) : null; }), goTx: 'Ir a Cómo me siento', go: () => set({ tab: 'inicio', sub: null, hoyPop: 'animo' }) }
     ];
+    // Hábitos se quitó de la app: su ruedita no sale en Resumen. Para volver a mostrarla, pon SHOW_HAB_RING = true.
+    const SHOW_HAB_RING = false; if (!SHOW_HAB_RING) { const hi = OVR.findIndex((r) => r.t === 'Hábitos'); if (hi >= 0) OVR.splice(hi, 1); }
     OVR.forEach((r) => { r.bars = r.bars.map((b) => barSt(b, r.c)); });
     const OVO = typeof s.ovOpen === 'number' && OVR[s.ovOpen] ? OVR[s.ovOpen] : null;
     // Mes de Cómo me siento: en Ánimo, Sueño, Agua y Meditar se ve cada día del mes; tocas un día y abre Cómo me siento de ese día.
