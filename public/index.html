@@ -1439,7 +1439,7 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px">
           <div style="display: flex; gap: 8px; align-items: center">
-            <input type="search" value="{{ notaQ }}" onInput="{{ notaQIn }}" placeholder="🔍 Buscar en mis notas" aria-label="Buscar en mis notas" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33241B; font-family: inherit; box-sizing: border-box">
+            <span style="position: relative; flex: 1 1 auto; min-width: 0; display: flex"><input type="search" value="{{ notaQ }}" onInput="{{ notaQIn }}" placeholder="🔍 Buscar en mis notas" aria-label="Buscar en mis notas" style="width: 100%; padding-right: 44px; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33241B; font-family: inherit; box-sizing: border-box"><sc-if value="{{ notaQOn }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ notaQClear }}" aria-label="Borrar búsqueda" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50%; background: #6E5A4B; color: #FFFFFF; font-size: 10px; font-weight: 800; line-height: 18px; text-align: center; font-family: inherit">✕</span></button></sc-if></span>
             <button type="button" onClick="{{ notaSelToggle }}" aria-pressed="{{ notaSelA }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit; white-space: nowrap; flex: 0 0 auto">{{ notaSelL }}</button>
           </div>
           <div class="zs" style="display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px">
@@ -5058,7 +5058,7 @@ class Component extends DCLogic {
             folIn: (e) => notaSetF(q._i, { fol: e.target.value || null }) }); })
         .filter((q) => (!s.notaFol || q._fol === s.notaFol) && (!s.notaQ || ((q._sec && !NOTA_OK()) ? false : nrmN(q._raw).indexOf(nrmN(s.notaQ)) >= 0)))
         .sort((a, b) => (b._pin - a._pin) || (b._f - a._f)).map((q, k, A) => { const gOf = (x) => x._pin ? '📌 Fijadas' : notaGrp(x._f); const g = gOf(q); const prev = k ? gOf(A[k - 1]) : null; return Object.assign(q, { head: g, headOn: g !== prev }); }),
-      notaQ: s.notaQ || '', notaQIn: (e) => set({ notaQ: e.target.value }),
+      notaQ: s.notaQ || '', notaQIn: (e) => set({ notaQ: e.target.value }), notaQOn: !!s.notaQ, notaQClear: () => set({ notaQ: '' }),
       notaSelOn: !!s.notaSel, notaSelA: s.notaSel ? 'true' : 'false', notaSelL: s.notaSel ? 'Listo' : 'Seleccionar', notaSelToggle: () => set({ notaSel: !me.state.notaSel, notaSelIds: {}, notaMenu: null }),
       notaSelN: (() => { const n = Object.keys(s.notaSelIds || {}).length; return n ? n + (n === 1 ? ' nota seleccionada' : ' notas seleccionadas') : 'Toca las notas que quieres borrar'; })(), notaSelNone: Object.keys(s.notaSelIds || {}).length ? false : 'true',
       notaSelDel: () => { const ids = me.state.notaSelIds || {}; const n = Object.keys(ids).length; if (!n || !window.confirm('¿Borrar ' + n + (n === 1 ? ' nota?' : ' notas?'))) return;
