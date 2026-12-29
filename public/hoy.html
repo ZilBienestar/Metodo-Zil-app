@@ -73,6 +73,12 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .trio .sleep{display:flex;justify-content:center;gap:5px;grid-template-columns:none}
 .trio .sl{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.6);display:grid;place-items:center;font:600 10.5px 'Outfit',sans-serif;color:var(--ink)}
 .trio .sl.on{background:var(--slc,#C9D2A4);border-color:var(--slb,#6B7043)}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.dnav b{font-size:16px;font-weight:700;color:var(--ink)}
+.dpick{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.7);border:1.5px solid var(--line);cursor:pointer}
+.dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.dnav .dn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.7);font-size:24px;line-height:1;color:var(--ink);cursor:pointer;font-family:inherit}
+.dnav .dn:disabled{opacity:.3;cursor:default}
 .trio .sl.half{background:linear-gradient(90deg,var(--slc,#C9D2A4) 50%,rgba(255,255,255,.6) 50%);border-color:var(--slb,#6B7043)}
 .sl.half i{background:linear-gradient(90deg,var(--slc,#C9D2A4) 50%,rgba(255,255,255,.55) 50%);border-color:var(--slb,#6B7043)}
 .one{display:flex;flex-direction:column;gap:6px}
@@ -163,7 +169,10 @@ body.pop .qsum{display:block}
 (function(){
   var KEY='hoyPlan', POPQ=/pop=/.test(location.search);
   function host(){ try { return window.parent && window.parent !== window && window.parent.__zilMe ? window.parent.__zilMe : null; } catch(e){ return null; } }
-  var n=new Date(), TK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  var n=new Date(), TK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'), HOYK=TK;
+  // Cómo me siento: se puede ir al día de antes o de después con las flechitas (?d=AAAA-MM-DD). No pasa de hoy.
+  var POPA=/pop=animo/.test(location.search), qd=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1];
+  if(POPA&&qd&&qd<=HOYK){ TK=qd; var qa=qd.split('-'); n=new Date(+qa[0],+qa[1]-1,+qa[2],12); }
   document.getElementById('fecha').textContent=String(n.getDate()).padStart(2,'0')+' / '+String(n.getMonth()+1).padStart(2,'0')+' / '+n.getFullYear();
   var h=host(), all={}; try{ all=Object.assign({}, h?h.state[KEY]:JSON.parse(localStorage.getItem('zil-hoyPlan')||'{}')); }catch(e){}
   var d=Object.assign({ck:[],sl:0,ex:[],af:'',w:0,co:''}, all[TK]||{});
@@ -225,6 +234,17 @@ body.pop .qsum{display:block}
     var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='10px'; lkb.style.fontSize='16px'; lkb.style.fontWeight='800'; lkb.style.minHeight='50px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
   if(POPM) addLink();
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
+  if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), nv=document.createElement('div'); nv.className='dnav';
+    var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    function k2(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+    var ay=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1), lbl=TK===HOYK?'Hoy':TK===k2(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-1))?'Ayer':(n.getDate()+' de '+MES[n.getMonth()]);
+    nv.innerHTML='<button type="button" class="dn" aria-label="Día anterior">‹</button><label class="dpick"><b></b><span aria-hidden="true">📅</span><input type="date" aria-label="Ver otro día"></label><button type="button" class="dn" aria-label="Día siguiente">›</button>';
+    var di=nv.querySelector('input'); di.max=HOYK; di.value=TK; di.onchange=function(){ var v=di.value; if(!v||v>HOYK) return; var a=v.split('-'); go(new Date(+a[0],+a[1]-1,+a[2])); };
+    nv.querySelector('b').textContent=lbl+(lbl==='Ayer'?' · '+n.getDate()+' de '+MES[n.getMonth()]:'');
+    var bs=nv.querySelectorAll('.dn'); if(TK===HOYK){ bs[1].disabled=true; }
+    function go(dt){ if(timer) flush(); var k=k2(dt); location.replace('/hoy.html?pop=animo'+(k===HOYK?'':'&d='+k)); }
+    bs[0].onclick=function(){ go(ay); }; bs[1].onclick=function(){ go(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)); };
+    tr.insertBefore(nv, tr.firstChild); })(); }
   var sb=document.getElementById('sleep'), stx=document.createElement('div'); stx.className='sltx'; sb.after(stx);
   function drS(){ var c=d.sl>=7?['#C9D2A4','#6B7043','😴 ¡Descansaste bien!']:d.sl>=5?['#F1D48E','#C9973B','🙂 Más o menos']:['#EFBCA9','#B5543A','😣 Dormiste poco'];
     sb.style.setProperty('--slc',c[0]); sb.style.setProperty('--slb',c[1]); sb.querySelectorAll('.sl').forEach(function(x,i){ x.classList.toggle('on',i+1<=d.sl); x.classList.toggle('half',d.sl===i+0.5); }); var hh=Math.floor(d.sl), md=d.sl%1?'½':''; stx.textContent=d.sl?c[2]+' · '+(hh||'')+md+' h':''; }
