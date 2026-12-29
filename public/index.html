@@ -1953,7 +1953,7 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <div class="zgrid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
           <sc-for list="{{ ovRings }}" as="r" hint-placeholder-count="4">
-            <div role="group" aria-label="{{ r.aria }}" style="border: 0; background: {{ r.bg }}; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div role="{{ r.role }}" tabindex="{{ r.tab }}" onClick="{{ r.go }}" onKeyDown="{{ r.key }}" aria-label="{{ r.aria }}" style="cursor: {{ r.cur }}; border: 0; background: {{ r.bg }}; border-radius: 22px; padding: 14px 8px; text-align: center; box-shadow: 0 4px 14px rgba(51,36,27,0.06); font-family: inherit; color: #33241B; display: flex; flex-direction: column; align-items: center; gap: 4px">
               <svg aria-hidden="true" width="86" height="86" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5"></circle><circle cx="21" cy="21" r="16" fill="none" stroke="{{ r.c }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{{ r.dash }}" pathLength="100" transform="rotate(-90 21 21)"></circle><text x="21" y="24.5" text-anchor="middle" font-size="10">{{ r.e }}</text></svg>
               <b style="font-size: 15px">{{ r.t }}</b>
               <span style="font-size: 12.5px; color: #6E5A4B">{{ r.s }}</span>
@@ -1979,6 +1979,20 @@ button{-webkit-tap-highlight-color:transparent}
                   <div style="display: flex; gap: 3px">
                     <sc-for list="{{ ovO.bars }}" as="b" hint-placeholder-count="7"><span style="flex: 1 1 0; text-align: center; font-size: 10px; font-weight: 700; color: #8A7563; overflow: visible; white-space: nowrap">{{ b.l }}</span></sc-for>
                   </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ ovO.calOn }}" hint-placeholder-val="{{ false }}">
+                <div style="border-radius: 18px; background: #F7F0E6; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <button type="button" onClick="{{ ovO.calPrev }}" aria-label="Mes anterior" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: #FFFFFF; font-size: 22px; color: #33241B; font-family: inherit">‹</button>
+                    <b style="font-size: 15px; color: #33241B; text-transform: capitalize">{{ ovO.calMes }}</b>
+                    <button type="button" onClick="{{ ovO.calNext }}" disabled="{{ ovO.calNextOff }}" aria-label="Mes siguiente" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: #FFFFFF; font-size: 22px; color: #33241B; font-family: inherit">›</button>
+                  </div>
+                  <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; font-size: 11px; font-weight: 700; color: #8A7563; text-align: center"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                  <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
+                    <sc-for list="{{ ovO.cal }}" as="d" hint-placeholder-count="31"><button type="button" onClick="{{ d.go }}" aria-label="{{ d.aria }}" style="{{ d.st }}"><span style="font-size: 11px; font-weight: 700">{{ d.n }}</span><span style="font-size: 11px; line-height: 1">{{ d.x }}</span></button></sc-for>
+                  </div>
+                  <span style="font-size: 12px; color: #6E5A4B; text-align: center">Toca un día para ver o cambiar lo que anotaste.</span>
                 </div>
               </sc-if>
               <button type="button" onClick="{{ ovO.go }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-family: inherit; font-weight: 800; font-size: 15px; min-height: 48px">{{ ovO.goTx }} ›</button>
@@ -4882,6 +4896,19 @@ class Component extends DCLogic {
     ];
     OVR.forEach((r) => { r.bars = r.bars.map((b) => barSt(b, r.c)); });
     const OVO = typeof s.ovOpen === 'number' && OVR[s.ovOpen] ? OVR[s.ovOpen] : null;
+    // Mes de Cómo me siento: en Ánimo, Sueño, Agua y Meditar se ve cada día del mes; tocas un día y abre Cómo me siento de ese día.
+    const OVCAL_F = { 'Ánimo': (k) => { const v = moodLog[k]; return v === undefined || v === null ? null : { x: ['😣', '😟', '😐', '🙂', '😄'][v] || '•', bg: MOODS[v] ? MOODS[v][3] + '33' : '#EFE4D4' }; },
+      'Sueño': (k) => { const v = hpD(k).sl || 0; return v ? { x: (Math.floor(v) || '') + (v % 1 ? '½' : '') + 'h', bg: v >= 7 ? '#C9D2A4' : v >= 5 ? '#F1D48E' : '#EFBCA9' } : null; },
+      'Agua': (k) => { const v = hpD(k).w || 0; return v ? { x: v + '💧', bg: v >= 8 ? '#BFDCE6' : '#E3EEF2' } : null; },
+      'Meditar': (k) => (hpD(k).med || 0) > 0 ? { x: '✓', bg: '#DCCFE6' } : null };
+    const ovCalM = (() => { const off = s.ovCalM || 0; return new Date(NOW.getFullYear(), NOW.getMonth() + off, 1); })();
+    const OVCAL = OVO && OVCAL_F[OVO.t] ? (() => { const f = OVCAL_F[OVO.t], y = ovCalM.getFullYear(), m = ovCalM.getMonth(), nd = new Date(y, m + 1, 0).getDate(), lead = (ovCalM.getDay() + 6) % 7, out = [];
+      for (let i = 0; i < lead; i++) out.push({ n: '', x: '', st: 'visibility: hidden', go: null, aria: '' });
+      for (let d = 1; d <= nd; d++) { const k = dk(new Date(y, m, d)), v = f(k), fut = k > TODAY;
+        out.push({ n: String(d), x: v ? v.x : '', aria: d + (v ? ': ' + v.x : ': sin anotar'), go: fut ? null : () => set({ ovOpen: null, tab: 'inicio', sub: null, hoyPop: 'animo', hoyPopD: k }),
+          st: 'aspect-ratio: 1; min-height: 40px; border: 0; border-radius: 10px; padding: 2px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-family: inherit; color: #33241B; '
+            + (fut ? 'background: transparent; opacity: 0.35;' : 'background: ' + (v ? v.bg : '#FFFFFF') + ';') + (k === TODAY ? ' box-shadow: inset 0 0 0 2px #7A5236;' : '') }); }
+      return out; })() : [];
     const ovVals = {
       onOverview: s.tab === 'overview' && !s.sub,
       czWkOn: !!CZW, czWkT: CZW ? CZW.t : '', czWkL: CZW ? CZW.l : '', czWkBox: CZW ? CZW.box : '', czWkTit: CZW ? CZW.tit : '', czWkBtn: CZW ? CZW.btn : '',
@@ -4898,10 +4925,10 @@ class Component extends DCLogic {
       ovPeriods: [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['ano', 'Año']].map(([k, l]) => ({ l: l, on: OVP === k ? 'true' : 'false', go: () => set({ ovP: k, ovOpen: null }),
         st: 'flex: 1 1 0; border: 0; border-radius: 999px; min-height: 40px; font-family: inherit; font-size: 14px; font-weight: 800; ' + (OVP === k ? 'background: #7A5236; color: #FFFFFF;' : 'background: transparent; color: #7A5236;') })),
       ovSub: { dia: 'Así va tu vida hoy, de un vistazo.', semana: 'Así va tu semana, de un vistazo.', mes: 'Así va tu mes, de un vistazo.', ano: 'Así va tu año, de un vistazo.' }[OVP],
-      ovRings: OVR.map((r, ri) => ({ bg: OVBG[ri % OVBG.length], e: r.e, t: r.t + ' · ' + Math.round(Math.max(0, Math.min(100, r.p))) + '%', s: r.s, c: r.c, dash: ringDash(r.p), go: () => set({ ovOpen: ri }), aria: r.t + ', ' + Math.round(r.p) + '%. ' + r.s })),
+      ovRings: OVR.map((r, ri) => ({ bg: OVBG[ri % OVBG.length], e: r.e, t: r.t + ' · ' + Math.round(Math.max(0, Math.min(100, r.p))) + '%', s: r.s, c: r.c, dash: ringDash(r.p), go: OVCAL_F[r.t] ? () => set({ ovOpen: ri, ovCalM: 0 }) : null, role: OVCAL_F[r.t] ? 'button' : 'group', tab: OVCAL_F[r.t] ? '0' : '-1', cur: OVCAL_F[r.t] ? 'pointer' : 'default', key: OVCAL_F[r.t] ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set({ ovOpen: ri, ovCalM: 0 }); } } : null, aria: r.t + ', ' + Math.round(r.p) + '%. ' + r.s })),
       ovOpenOn: OVO !== null, ovO: OVO ? { e: OVO.e, t: OVO.t + ' · ' + PLAB, pct: Math.round(Math.max(0, Math.min(100, OVO.p))) + '%', s: OVO.s, c: OVO.c, dash: ringDash(OVO.p), bg: OVBG[(s.ovOpen || 0) % OVBG.length],
-        bars: OVO.bars, hasBars: OVO.bars.length > 1, goTx: OVO.goTx, go: () => { set({ ovOpen: null }); OVO.go(); } } : { e: '', t: '', pct: '', s: '', c: '', dash: '', bg: '', bars: [], hasBars: false, goTx: '', go: null },
-      ovClose: () => set({ ovOpen: null }), ovBg: (e) => { if (e.target === e.currentTarget) set({ ovOpen: null }); }, ovStop: () => {}
+        bars: OVO.bars, hasBars: OVO.bars.length > 1 && !OVCAL.length, calOn: OVCAL.length > 0, cal: OVCAL, calMes: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][ovCalM.getMonth()] + ' ' + ovCalM.getFullYear(), calPrev: () => set({ ovCalM: (me.state.ovCalM || 0) - 1 }), calNext: () => { if ((me.state.ovCalM || 0) < 0) set({ ovCalM: (me.state.ovCalM || 0) + 1 }); }, calNextOff: (s.ovCalM || 0) >= 0 ? 'true' : false, goTx: OVO.goTx, go: () => { set({ ovOpen: null }); OVO.go(); } } : { e: '', t: '', pct: '', s: '', c: '', dash: '', bg: '', bars: [], hasBars: false, calOn: false, cal: [], calMes: '', calPrev: null, calNext: null, calNextOff: false, goTx: '', go: null },
+      ovClose: () => set({ ovOpen: null, ovCalM: 0 }), ovBg: (e) => { if (e.target === e.currentTarget) set({ ovOpen: null, ovCalM: 0 }); }, ovStop: () => {}
     };
 
     // ---------- Mi yo ----------
@@ -4937,8 +4964,8 @@ class Component extends DCLogic {
     const HP = HPOP[s.hoyPop];
     const todoVals = {
       hoyPopFav: togFav('pop:' + (s.hoyPop || '')), hoyPopFavFill: isFav('pop:' + (s.hoyPop || '')) ? '#E9C46A' : 'none', hoyPopFavLabel: (isFav('pop:' + (s.hoyPop || '')) ? 'Quitar de favoritos' : 'Guardar en favoritos'),
-      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #D7DEEB; color: #3E5A80; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop : 'about:blank',
-      hoyPopClose: () => { const v = document.getElementById('zil-video'); if (v) v.remove(); set({ hoyPop: null }); }, hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null }); }, hoyPopStop: () => {},
+      hoyCircles: hoyCircles, hoyPopOn: !!HP, hoyPopTitle: HP ? HP[0] : '', hoyPopTS: s.hoyPop === 'metas' ? "display: inline-flex; align-items: center; border-radius: 999px; background: #D7DEEB; color: #3E5A80; padding: 8px 14px; white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 12px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "font-family: 'DM Serif Display', Georgia, serif; font-size: 22px", hoyPopH: HP ? HP[1] : '0', hoyPopSrc: HP ? '/hoy.html?pop=' + s.hoyPop + (s.hoyPop === 'animo' && s.hoyPopD ? '&d=' + s.hoyPopD : '') : 'about:blank',
+      hoyPopClose: () => { const v = document.getElementById('zil-video'); if (v) v.remove(); set({ hoyPop: null, hoyPopD: null }); }, hoyPopBg: (e) => { if (e.target === e.currentTarget) set({ hoyPop: null, hoyPopD: null }); }, hoyPopStop: () => {},
       porHacerOn: true,
       todoFecha: NOW.getDate() + ' de ' + MESES[NOW.getMonth()],
       todoNone: !todoL.length,
