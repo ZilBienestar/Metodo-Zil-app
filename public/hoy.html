@@ -60,7 +60,7 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .med{display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}.trio .med button,.med button{border:2px solid #E3D5E8!important;background:#fff!important;border-radius:999px;min-height:36px;padding:0 8px;font:700 12px 'Outfit',sans-serif;color:#6A4A7E!important;white-space:nowrap}.trio .med button.on,.med button.on{background:#8C6FA8!important;border-color:#8C6FA8!important;color:#fff!important}
 .mini2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .mc{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-family:'Outfit',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
-.mc .mi{font-size:22px}.mc .mt{display:flex;flex-direction:column;flex:1;min-width:0}.mc b{font-size:14px}.mc small{font-size:11.5px;color:var(--brown)}
+.mc .mi{font-size:22px}.mc .mt{display:flex;flex-direction:column;flex:1;min-width:0}.mc b{font-size:14px}.mc small{font-size:11.5px;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc b{white-space:nowrap}
 .mc .mv{font-size:18px;color:#8A7563;transition:transform .15s}.mc.on .mv{transform:rotate(90deg)}.mc.on{border-color:#7A5236}.mc.has{background:#F4F7EC}
 .mpan .drops{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 6px}.mpan .drops::-webkit-scrollbar{display:none}.mpan .drops .drop{flex:0 0 auto}
 .mpan{border-radius:14px;background:rgba(255,255,255,.75);padding:10px 8px;margin-top:4px}.mpan[hidden]{display:none}
@@ -326,7 +326,7 @@ body.pop .qsum{display:block}
     var sl=document.getElementById('sleep'); var anchor=sl.nextElementSibling&&sl.nextElementSibling.className==='sltx'?sl.nextElementSibling:sl;
     anchor.after(g); g.after(pw); pw.after(pm);
     var cw=g.children[0], cm=g.children[1];
-    function sum(){ cw.querySelector('small').textContent=d.w?(d.w+(d.w===1?' vaso':' vasos')+(d.w<=8?' de 8':' 💪')):'Toca para anotar'; cm.querySelector('small').textContent=d.med?(d.med+' min'):'Toca para anotar';
+    function sum(){ cw.querySelector('small').textContent=d.w?(d.w+(d.w===1?' vaso':' vasos')+(d.w<=8?' de 8':' 💪')):'Toca aquí'; cm.querySelector('small').textContent=d.med?(d.med+' min'):'Toca aquí';
       cw.classList.toggle('on',!pw.hidden); cm.classList.toggle('on',!pm.hidden); cw.classList.toggle('has',!!d.w); cm.classList.toggle('has',!!d.med); }
     cw.onclick=function(){ pw.hidden=!pw.hidden; pm.hidden=true; sum(); }; cm.onclick=function(){ pm.hidden=!pm.hidden; pw.hidden=true; sum(); };
     pw.addEventListener('click',function(){ setTimeout(sum,0); }); pm.addEventListener('click',function(){ setTimeout(sum,0); });
