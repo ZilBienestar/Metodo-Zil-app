@@ -1250,7 +1250,26 @@ textarea,input{font-family:inherit}
           </div>
           <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B">Guardando la foto…</span></sc-if>
         </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: 8px; align-items: center">
+            <input type="search" value="{{ notaQ }}" onInput="{{ notaQIn }}" placeholder="🔍 Buscar en mis notas" aria-label="Buscar en mis notas" style="flex: 1 1 auto; min-width: 0; border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33241B; font-family: inherit; box-sizing: border-box">
+            <button type="button" onClick="{{ notaSelToggle }}" aria-pressed="{{ notaSelA }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit; white-space: nowrap; flex: 0 0 auto">{{ notaSelL }}</button>
+          </div>
+          <div class="zs" style="display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px">
+            <sc-for list="{{ notaFolChips }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.go }}" aria-pressed="{{ c.on }}" style="{{ c.st }}">{{ c.l }}</button></sc-for>
+            <button type="button" onClick="{{ notaFolAdd }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit; white-space: nowrap; flex: 0 0 auto; border-style: dashed">＋ Carpeta</button>
+            <sc-if value="{{ notaRelockOn }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ notaRelock }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit; white-space: nowrap; flex: 0 0 auto">🔒 Cerrar secretas</button></sc-if>
+          </div>
+          <sc-if value="{{ notaSelOn }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 16px; background: #F7F0E6; padding: 8px 10px">
+              <span style="font-size: 14px; font-weight: 700; color: #5B4739">{{ notaSelN }}</span>
+              <button type="button" onClick="{{ notaSelDel }}" disabled="{{ notaSelNone }}" style="border: 0; border-radius: 999px; background: #B5543A; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 16px; font-family: inherit">🗑️ Borrar</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ notaNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6E5A4B; text-align: center; padding: 8px">{{ notaNoneTx }}</span></sc-if>
+        </div>
         <sc-for list="{{ notas }}" as="d" hint-placeholder-count="2">
+          <sc-if value="{{ d.headOn }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 8px 0 -4px 4px; font-size: 18px; font-weight: 800; color: #33241B">{{ d.head }}</h2></sc-if>
           <div style="border-radius: 18px; background: #FFFDF9; border-left: 0; padding: 12px 8px 12px 16px; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
             <sc-if value="{{ d.editing }}" hint-placeholder-val="{{ false }}">
               <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
@@ -1266,13 +1285,23 @@ textarea,input{font-family:inherit}
               </span>
             </sc-if>
             <sc-if value="{{ d.notEditing }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ d.selOn }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ d.selTog }}" role="checkbox" aria-checked="{{ d.selA }}" aria-label="Seleccionar nota" style="{{ d.selSt }}">{{ d.selMark }}</button></sc-if>
             <sc-if value="{{ d.hasFoto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ d.verFoto }}" aria-label="Ver foto en grande" style="flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 2px solid #E2D2BC; border-radius: 10px; overflow: hidden; background: #EFE4D4"><img src="{{ d.th }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></button></sc-if>
             <button type="button" onClick="{{ d.edit }}" aria-label="{{ d.editAria }}" style="flex: 1 1 auto; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: #33241B; cursor: pointer">{{ d.t }}</button>
+            <button type="button" onClick="{{ d.menuTog }}" aria-expanded="{{ d.menuA }}" aria-label="Más opciones de esta nota" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: {{ d.menuBg }}; font-size: 20px; font-weight: 800; color: #8A7563; line-height: 1; font-family: inherit">⋯</button>
             <button type="button" onClick="{{ d.del }}" aria-label="{{ d.delAria }}" style="width: 40px; height: 40px; flex: 0 0 auto; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A7563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
             </button>
             </sc-if>
           </div>
+          <sc-if value="{{ d.menuOn }}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Opciones de la nota" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; padding: 10px; border-radius: 16px; background: #F7F0E6">
+              <button type="button" onClick="{{ d.pinTog }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 12px; font-family: inherit">{{ d.pinL }}</button>
+              <button type="button" onClick="{{ d.secTog }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 12px; font-family: inherit">{{ d.secL }}</button>
+              <select onChange="{{ d.folIn }}" aria-label="Mover a carpeta" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 12px; font-family: inherit; max-width: 100%"><sc-for list="{{ d.folOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select>
+              <button type="button" onClick="{{ d.del }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 12px; font-family: inherit; color: #B5543A">🗑️ Borrar</button>
+            </div>
+          </sc-if>
         </sc-for>
       </div>
     </sc-if>
@@ -2135,6 +2164,19 @@ class Component extends DCLogic {
       quitaFoto: () => { const old = ((me.state.lists[lk] || [])[i] || {}).foto; if (old && window.zilFoto) window.zilFoto.remove(old); setItem(lk, i, { foto: null }); } }; };
     const chk = (on) => 'flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; ' + (on ? 'border: 0; background: #6B7043;' : 'border: 2px solid #D9C7B0; background: #FFFFFF;');
     const txt = (on) => 'flex: 1 1 auto; font-size: 15px; font-weight: 600; color: ' + (on ? '#8A7563; text-decoration: line-through;' : '#33241B;');
+    const NOTA_OK = () => window.__zilNotaOK === true;
+    const nrmN = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const notaSetF = (i, ch) => { const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => { if (j !== i) return x; const y = Object.assign({}, x, ch); Object.keys(ch).forEach((k) => { if (ch[k] === false || ch[k] === null) delete y[k]; }); return y; }); set({ lists: L, notaMenu: null }); };
+    const notaSelT = (i) => { const o = Object.assign({}, me.state.notaSelIds || {}); if (o[i]) delete o[i]; else o[i] = true; set({ notaSelIds: o }); };
+    const notaHash = (v) => crypto.subtle.digest('SHA-256', new TextEncoder().encode('zil-notas:' + v)).then((b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''));
+    // Notas secretas: una clave para todas. Se abren hasta que cierres la app o toques "Cerrar secretas".
+    const notaUnlock = (then) => { if (!window.zilVentanita) return; const H = me.state.notaPinH; const fin = (done) => { window.__zilNotaOK = true; done('¡Listo! 🔓'); setTimeout(() => { const w = document.getElementById('zil-vent'); if (w) w.remove(); if (then) then(); else set({ notaTick: Date.now() }); }, 500); };
+      if (NOTA_OK()) { if (then) then(); return; }
+      if (!H) window.zilVentanita({ h: 'Clave para notas secretas 🔒', l: 'Crea tu clave (mínimo 4)', v: '', t: 'password', ac: 'new-password', p: 'Con esta clave vas a abrir tus notas secretas. Anótala en un lugar seguro: si la olvidas, no se puede recuperar.' }, (val, done, fail) => { if (String(val).length < 4) return fail('Necesita mínimo 4 números o letras.'); notaHash(val).then((h) => { set({ notaPinH: h }); fin(done); }); });
+      else window.zilVentanita({ h: 'Nota secreta 🔒', l: 'Tu clave', v: '', t: 'password', ac: 'current-password' }, (val, done, fail) => { notaHash(val).then((h) => { if (h !== me.state.notaPinH) return fail('Esa no es tu clave. Intenta otra vez.'); fin(done); }); }); };
+    const notaGrp = (f) => { if (!f) return 'Antes'; const t0 = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()).getTime(), dd = Math.floor((t0 - new Date(new Date(f).getFullYear(), new Date(f).getMonth(), new Date(f).getDate()).getTime()) / 86400000);
+      if (dd <= 0) return 'Hoy'; if (dd === 1) return 'Ayer'; if (dd <= 7) return 'Últimos 7 días'; if (dd <= 30) return 'Últimos 30 días';
+      const x = new Date(f); return ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][x.getMonth()] + (x.getFullYear() !== NOW.getFullYear() ? ' ' + x.getFullYear() : ''); };
     const mkChecks = (lk, what) => (s.lists[lk] || []).map((q, i) => ({ t: q.t, d: !!q.d, box: chk(q.d), text: txt(q.d),
       aria: (q.d ? 'Desmarcar ' : 'Marcar como hecho: ') + q.t, delAria: 'Eliminar ' + q.t,
       toggle: () => { const L = Object.assign({}, me.state.lists); L[lk] = (L[lk] || []).map((x, j) => j === i ? Object.assign({}, x, { d: !x.d }) : x); set({ lists: L }); },
@@ -3710,13 +3752,38 @@ class Component extends DCLogic {
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: false, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
-      notas: mkChecks('notas').map((q, i) => { const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, rowFoto('notas', i), {
+      notas: mkChecks('notas').map((q, i) => { q._i = i; const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, rowFoto('notas', i), {
         editing: editing, notEditing: !editing, editVal: editing ? s.noteEdit.t : '', editAria: 'Editar nota: ' + q.t,
         edit: () => set({ noteEdit: { key: key, t: q.t } }),
         editInput: (e) => set({ noteEdit: Object.assign({}, me.state.noteEdit, { t: e.target.value }) }),
         editCancel: () => set({ noteEdit: null }),
         editSave: () => { const t = ((me.state.noteEdit || {}).t || '').trim(); if (!t) { set({ noteEdit: null }); return; }
-          const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => j === i ? Object.assign({}, x, { t: t }) : x); set({ lists: L, noteEdit: null }); } }); }).reverse(), inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: () => { const st = me.state; const t = (st.inputs['in-nota'] || '').trim(); if (!t && !st.notaFoto) return; const it = { t: t || '📷 Foto', d: false }; if (st.notaFoto) it.foto = st.notaFoto;
+          const L = Object.assign({}, me.state.lists); L.notas = (L.notas || []).map((x, j) => j === i ? Object.assign({}, x, { t: t, f: Date.now() }) : x); set({ lists: L, noteEdit: null }); } }); }).reverse()
+        // Como en el iPhone: Hoy, Ayer, Últimos 7 días, Últimos 30 días y luego por mes. Lo más nuevo arriba.
+        .map((q) => { const raw = (s.lists.notas || [])[q._i] || {}; const key = 'nota-' + q._i; const sec = !!raw.sec, open = !sec || NOTA_OK(); const selOn = !!s.notaSel; const isSel = !!(s.notaSelIds || {})[q._i];
+          return Object.assign(q, { _f: raw.f || 0, _pin: !!raw.pin, _fol: raw.fol || '', _sec: sec, _raw: raw.t || '',
+            t: open ? q.t : '🔒 Nota secreta · toca para abrirla', hasFoto: open ? q.hasFoto : false,
+            edit: open ? (selOn ? () => notaSelT(q._i) : q.edit) : () => notaUnlock(null),
+            selOn: selOn, selA: isSel ? 'true' : 'false', selMark: isSel ? '✓' : '', selTog: () => notaSelT(q._i),
+            selSt: 'flex: 0 0 30px; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; padding: 0; font-weight: 800; font-family: inherit; ' + (isSel ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #D9C7B0; background: #FFFFFF; color: transparent;'),
+            menuOn: s.notaMenu === key, menuA: s.notaMenu === key ? 'true' : 'false', menuBg: s.notaMenu === key ? '#EFE4D4' : 'transparent', menuTog: () => set({ notaMenu: me.state.notaMenu === key ? null : key }),
+            pinL: raw.pin ? '📌 Quitar de fijadas' : '📌 Fijar arriba', pinTog: () => notaSetF(q._i, { pin: !raw.pin }),
+            secL: sec ? '🔓 Quitar candado' : '🔒 Hacer secreta', secTog: () => { if (sec) { notaUnlock(() => notaSetF(q._i, { sec: false })); } else notaUnlock(() => notaSetF(q._i, { sec: true })); },
+            folOpts: [{ v: '', l: '📁 Sin carpeta', sel: !raw.fol ? 'selected' : false }].concat((s.notaFols || []).map((f) => ({ v: f, l: '📁 ' + f, sel: raw.fol === f ? 'selected' : false }))),
+            folIn: (e) => notaSetF(q._i, { fol: e.target.value || null }) }); })
+        .filter((q) => (!s.notaFol || q._fol === s.notaFol) && (!s.notaQ || ((q._sec && !NOTA_OK()) ? false : nrmN(q._raw).indexOf(nrmN(s.notaQ)) >= 0)))
+        .sort((a, b) => (b._pin - a._pin) || (b._f - a._f)).map((q, k, A) => { const gOf = (x) => x._pin ? '📌 Fijadas' : notaGrp(x._f); const g = gOf(q); const prev = k ? gOf(A[k - 1]) : null; return Object.assign(q, { head: g, headOn: g !== prev }); }),
+      notaQ: s.notaQ || '', notaQIn: (e) => set({ notaQ: e.target.value }),
+      notaSelOn: !!s.notaSel, notaSelA: s.notaSel ? 'true' : 'false', notaSelL: s.notaSel ? 'Listo' : 'Seleccionar', notaSelToggle: () => set({ notaSel: !me.state.notaSel, notaSelIds: {}, notaMenu: null }),
+      notaSelN: (() => { const n = Object.keys(s.notaSelIds || {}).length; return n ? n + (n === 1 ? ' nota seleccionada' : ' notas seleccionadas') : 'Toca las notas que quieres borrar'; })(), notaSelNone: Object.keys(s.notaSelIds || {}).length ? false : 'true',
+      notaSelDel: () => { const ids = me.state.notaSelIds || {}; const n = Object.keys(ids).length; if (!n || !window.confirm('¿Borrar ' + n + (n === 1 ? ' nota?' : ' notas?'))) return;
+        const L = Object.assign({}, me.state.lists); (L.notas || []).forEach((x, j) => { if (ids[j] && x.foto && window.zilFoto) window.zilFoto.remove(x.foto); }); L.notas = (L.notas || []).filter((x, j) => !ids[j]); set({ lists: L, notaSel: false, notaSelIds: {} }); },
+      notaFolChips: [{ k: null, l: 'Todas' }].concat((s.notaFols || []).map((f) => ({ k: f, l: '📁 ' + f }))).map((c) => { const on = (s.notaFol || null) === c.k; return { l: c.l, on: on ? 'true' : 'false', go: () => set({ notaFol: c.k }),
+        st: 'border-radius: 999px; min-height: 40px; padding: 0 14px; font-weight: 700; font-size: 14px; font-family: inherit; white-space: nowrap; flex: 0 0 auto; ' + (on ? 'border: 0; background: #4A3226; color: #FFFFFF;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #5B4739;') }; }),
+      notaFolAdd: () => { if (!window.zilVentanita) return; window.zilVentanita({ h: 'Nueva carpeta 📁', l: 'Nombre de la carpeta', v: '', t: 'text', ac: 'off' }, (val, done, fail) => { const nm = String(val || '').trim(); if (!nm) return fail('Escribe un nombre.'); const F = (me.state.notaFols || []).slice(); if (F.indexOf(nm) >= 0) return fail('Ya tienes una carpeta con ese nombre.'); F.push(nm); set({ notaFols: F, notaFol: nm }); done('¡Listo! 🌿 Tu carpeta "' + nm + '" está lista. Para meter una nota, toca ⋯ en la nota.'); }); },
+      notaRelockOn: NOTA_OK() && (s.lists.notas || []).some((x) => x.sec), notaRelock: () => { window.__zilNotaOK = false; set({ notaTick: Date.now() }); },
+      notaNone: (s.notaQ || s.notaFol) && !(s.lists.notas || []).some((x) => (!s.notaFol || (x.fol || '') === s.notaFol) && (!s.notaQ || (!(x.sec && !NOTA_OK()) && nrmN(x.t).indexOf(nrmN(s.notaQ)) >= 0))) ? true : false,
+      notaNoneTx: s.notaQ ? 'No encontré notas con esa palabra.' : 'Esta carpeta está vacía. Toca ⋯ en una nota para meterla aquí.', inNota: s.inputs['in-nota'] || '', onNotaIn: setIn('in-nota'), addNota: () => { const st = me.state; const t = (st.inputs['in-nota'] || '').trim(); if (!t && !st.notaFoto) return; const it = { t: t || '📷 Foto', d: false, f: Date.now() }; if (st.notaFoto) it.foto = st.notaFoto;
         const L = Object.assign({}, st.lists); L.notas = (L.notas || []).concat([it]); const I = Object.assign({}, st.inputs); I['in-nota'] = ''; set({ lists: L, inputs: I, notaFoto: null }); },
       notaFotoOn: !!s.notaFoto, notaFotoTh: s.notaFoto ? s.notaFoto.th : '', notaFotoL: s.notaFoto ? 'Cambiar' : 'Foto',
       notaFotoAdd: pickFoto((r) => { const old = me.state.notaFoto; if (old && window.zilFoto) window.zilFoto.remove(old); set({ notaFoto: r }); }),
