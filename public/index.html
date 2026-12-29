@@ -627,9 +627,9 @@ button{-webkit-tap-highlight-color:transparent}
                 </div>
                 <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
                   <button type="button" onClick="{{ c.cycle }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.dis }}" style="{{ c.style }}">{{ c.cap }}<sc-if value="{{ c.lockd }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #4A3226; border: 1.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; pointer-events: none"><svg aria-hidden="true" width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
-                    <sc-if value="{{ c.done }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+                    <sc-if value="{{ c.done }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
                     <sc-if value="{{ c.half }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33241B" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"></path></svg></sc-if>
-                    <sc-if value="{{ c.no }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+                    <sc-if value="{{ c.no }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4A3226" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
                   </button>
                 </sc-for>
               </div>
@@ -1514,7 +1514,7 @@ button{-webkit-tap-highlight-color:transparent}
               <button type="button" onClick="{{ notaFotoAdd }}" style="border: 2px solid #E2D2BC; border-radius: 999px; background: #FFFFFF; color: #5B4739; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 14px; font-family: inherit">📷 {{ notaFotoL }}</button>
               <sc-if value="{{ notaFotoOn }}" hint-placeholder-val="{{ false }}"><span style="position: relative; width: 46px; height: 46px; flex: 0 0 auto"><img src="{{ notaFotoTh }}" alt="Foto para la nota" style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; display: block"><button type="button" onClick="{{ notaFotoX }}" aria-label="Quitar foto" style="position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF; background: #4A3226; color: #FFFFFF; font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center">✕</button></span></sc-if>
             </span>
-            <button type="button" onClick="{{ addNota }}" style="border: 0; border-radius: 999px; background: #A0607A; /* rosa malva de Yo (en el tema azul cambia solito); antes #C46F84, #C8714F, #9C4A2F */ color: #FFFFFF; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
+            <button type="button" onClick="{{ addNota }}" style="border: 0; border-radius: 999px; background: #F2B48F; /* durazno; antes #A0607A, #C46F84, #C8714F, #9C4A2F */ color: #4A3226; font-weight: 700; font-size: 15px; min-height: 44px; padding: 0 20px">Guardar nota</button>
           </div>
           <sc-if value="{{ fotoBusy }}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #6E5A4B">Guardando la foto…</span></sc-if>
         </div>
@@ -3443,7 +3443,8 @@ class Component extends DCLogic {
       { id: 'emociones', name: 'Emociones', color: '#7A5236', tint: '#E8D8CA' },
       { id: 'conciencia', name: 'Conciencia', color: '#C0632A', tint: '#F4DCC8' }
     ];
-    const ST = [null, { c: '#6B7043', l: 'Completado' }, { c: '#C9973B', l: 'A medias' }, { c: '#B5543A', l: 'No completado' }];
+    // Colores clarititos (antes muy fuertes: #6B7043, #C9973B, #B5543A)
+    const ST = [null, { c: '#A9B67E', l: 'Completado' }, { c: '#EDCB7E', l: 'A medias' }, { c: '#E09A85', l: 'No completado' }];
     const go = (sub) => () => set({ sub: sub, envOpen: false, envOpening: false });
 
     const LOCKED = window.zilCandados || { habitos: 1, conciencia: 1 };
@@ -3754,7 +3755,7 @@ class Component extends DCLogic {
             aria: rw.t + ', ' + c.full + ': ' + (st ? ST[st].l : 'sin marcar') + (lockd ? (c.past ? ', ya pasó, cerrada' : ', todavía no llega, cerrada') : ''),
             cycle: () => { if (lockd) return; const T = Object.assign({}, me.state.tbl); T[key] = ((T[key] || 0) + 1) % 4; set({ tbl: T }); },
             style: 'position: relative; ' + (DAY_BLANK && gk === 'd' ? 'grid-column: 8; ' : '') + 'aspect-ratio: 1; width: 100%; min-height: 30px; border-radius: 9px;  padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; font-weight: 700; '
-              + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : lockd && c.past ? 'border: 0; background: #B29985; color: #FFFFFF;' : lockd ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
+              + (st ? 'border: 0; background: ' + ST[st].c + '; color: #33241B;' : lockd && c.past ? 'border: 0; background: #B29985; color: #FFFFFF;' : lockd ? 'border: 2px solid #E2D6C6; background: #EFE6DA; color: #8A7563;' : 'border: 2px solid #E9DECF; background: #FBF7F1; color: #8A7563;')
               + (lockd ? ' cursor: default;' : '')
               + (c.cur ? ' box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #9C4A2F;' : '') };
         }) })) }));
@@ -4669,7 +4670,7 @@ class Component extends DCLogic {
       open: () => { if (!YT[i]) return; if (window.zilVideo) window.zilVideo(YT[i]); else window.open('https://youtu.be/' + YT[i], '_blank', 'noopener'); },
       stLabel: exLab[st], stAria: dn + ': ' + (st ? exLab[st] : 'sin marcar') + '. Toca para cambiar',
       cycle: () => { const E = Object.assign({}, me.state.exSt); E[i] = ((E[i] || 0) + 1) % 4; set({ exSt: E }); },
-      stStyle: 'margin: 0 6px 8px; width: calc(100% - 12px); min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700; ' + (st ? 'border: 0; background: ' + ST[st].c + '; color: ' + (st === 2 ? '#33241B' : '#FFFFFF') + ';' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
+      stStyle: 'margin: 0 6px 8px; width: calc(100% - 12px); min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700; ' + (st ? 'border: 0; background: ' + ST[st].c + '; color: #33241B;' : 'border: 2px solid #E2D2BC; background: #FFFFFF; color: #6E5A4B;'),
       fav: togFav(k), starFill: f ? '#FFFFFF' : 'none', favLabel: (f ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + dn,
       thumb: 'width: 100%; aspect-ratio: 4 / 3; background: ' + (YT[i] ? 'url(https://i.ytimg.com/vi/' + YT[i] + '/mqdefault.jpg) center / cover no-repeat, ' : '') + 'linear-gradient(150deg, ' + TH[i % TH.length] + ', #33241B); display: flex; align-items: center; justify-content: center' }; };
     const favVids = VIDS.map((v, i) => i).filter((i) => s.favs['ex:' + i]);
