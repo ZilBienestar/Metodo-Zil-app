@@ -86,6 +86,12 @@ section.blk{padding:64px 0}
 .cta .btn.line{color:#FFF8EE;border-color:#FFF8EE}
 footer{padding:34px 0 48px;color:var(--soft);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+/* decoración botánica (ramas, hojas y flores) */
+.deco{position:absolute;pointer-events:none;z-index:0}
+.rel{position:relative;overflow:hidden}
+.rel>.wrap,.rel>*:not(.deco){position:relative;z-index:1}
+.sprig{display:block;margin:0 auto 6px;width:120px;height:34px}
+@media (max-width:880px){.deco.hide-m{display:none}.deco{opacity:.7}}
 @media (max-width:880px){
   .hero .wrap,.about{grid-template-columns:1fr}
   .hero{padding-top:30px}
@@ -100,6 +106,33 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="rama" viewBox="0 0 220 300">
+      <path d="M110 295 C108 230 112 170 104 110 C98 70 92 40 96 6" fill="none" stroke="#8E9567" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#A9B67E"><path d="M106 250 C80 244 62 226 58 204 C84 206 102 224 106 250Z"/><path d="M108 214 C134 206 152 188 156 166 C130 170 112 188 108 214Z"/>
+      <path d="M104 172 C78 166 60 148 58 126 C84 130 100 148 104 172Z"/><path d="M104 132 C128 122 144 102 146 80 C122 86 106 106 104 132Z"/>
+      <path d="M98 92 C76 84 62 66 62 46 C84 52 98 70 98 92Z"/><path d="M97 52 C116 42 126 26 126 10 C108 16 98 32 97 52Z"/></g>
+      <g fill="none" stroke="#7C8358" stroke-width="1.4" opacity=".6"><path d="M106 250 C88 236 74 222 62 206"/><path d="M108 214 C126 200 140 186 152 170"/><path d="M104 172 C86 158 72 144 62 130"/><path d="M104 132 C120 116 132 102 142 84"/></g>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 100 100">
+      <g transform="translate(50 50)">
+        <ellipse rx="14" ry="26" cy="-22" fill="#F2B9A8"/><ellipse rx="14" ry="26" cy="-22" fill="#F2B9A8" transform="rotate(72)"/>
+        <ellipse rx="14" ry="26" cy="-22" fill="#F2B9A8" transform="rotate(144)"/><ellipse rx="14" ry="26" cy="-22" fill="#F2B9A8" transform="rotate(216)"/>
+        <ellipse rx="14" ry="26" cy="-22" fill="#F2B9A8" transform="rotate(288)"/><circle r="11" fill="#EDCB7E"/><circle r="5" fill="#D9A94A"/>
+      </g>
+    </symbol>
+    <symbol id="florcita" viewBox="0 0 60 60">
+      <g transform="translate(30 30)" fill="#EADFF2"><circle cy="-12" r="10"/><circle cx="12" r="10"/><circle cy="12" r="10"/><circle cx="-12" r="10"/></g><circle cx="30" cy="30" r="6" fill="#EDCB7E"/>
+    </symbol>
+    <symbol id="hojita" viewBox="0 0 120 34">
+      <path d="M4 17 H116" stroke="#8E9567" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#A9B67E"><path d="M30 17 C36 5 48 2 56 4 C52 14 42 18 30 17Z"/><path d="M30 17 C36 29 48 32 56 30 C52 20 42 16 30 17Z"/>
+      <path d="M64 17 C70 5 82 2 90 4 C86 14 76 18 64 17Z"/><path d="M64 17 C70 29 82 32 90 30 C86 20 76 16 64 17Z"/></g>
+      <circle cx="112" cy="17" r="5" fill="#F2B9A8"/><circle cx="10" cy="17" r="4" fill="#EDCB7E"/>
+    </symbol>
+  </defs>
+</svg>
 
 <header class="top">
   <div class="wrap">
@@ -110,7 +143,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 
 <main id="inicio">
   <!-- Portada -->
-  <section class="hero">
+  <section class="hero rel">
+    <svg class="deco" style="left:-40px;bottom:-30px;width:170px;height:240px;transform:rotate(-18deg);opacity:.85" aria-hidden="true"><use href="#rama"/></svg>
+    <svg class="deco hide-m" style="right:-30px;top:10px;width:150px;height:210px;transform:scaleX(-1) rotate(-10deg);opacity:.7" aria-hidden="true"><use href="#rama"/></svg>
+    <svg class="deco" style="right:8%;bottom:20px;width:54px;height:54px" aria-hidden="true"><use href="#flor"/></svg>
+    <svg class="deco hide-m" style="left:46%;top:24px;width:30px;height:30px" aria-hidden="true"><use href="#florcita"/></svg>
     <div class="wrap">
       <div>
         <span class="pill">Bienestar integral · uno a uno</span>
@@ -144,6 +181,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <!-- ¿Te sientes así? -->
   <section class="blk" aria-labelledby="h-feel">
     <div class="wrap">
+      <svg class="sprig" style="margin:0 0 6px" aria-hidden="true"><use href="#hojita"/></svg>
       <p class="kick">¿Te suena?</p>
       <h2 id="h-feel">Sientes que todo va muy rápido y no sabes por dónde empezar.</h2>
       <p class="sub">No estás sola ni solo. Muchas personas viven así, y sí se puede salir de ahí, paso a paso.</p>
@@ -152,13 +190,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
         <div><b>😮‍💨 Emociones a flor de piel</b>Te cuesta entender lo que sientes y por qué.</div>
         <div><b>⏳ Hábitos que no duran</b>Empiezas con ganas y a la semana lo dejas.</div>
       </div>
-      <p class="quote">No se trata de ser perfecta,<br><em>se trata de empezar.</em></p>
+      <p class="quote"><svg aria-hidden="true" style="width:34px;height:34px;vertical-align:middle;margin-right:8px"><use href="#flor"/></svg>No se trata de ser perfecta,<br><em>se trata de empezar.</em><svg aria-hidden="true" style="width:26px;height:26px;vertical-align:middle;margin-left:8px"><use href="#florcita"/></svg></p>
     </div>
   </section>
 
   <!-- 5 pilares -->
   <section class="blk" aria-labelledby="h-pil" style="padding-top:20px">
     <div class="wrap">
+      <svg class="sprig" style="margin:0 0 6px" aria-hidden="true"><use href="#hojita"/></svg>
       <p class="kick">Los 5 pilares</p>
       <h2 id="h-pil">Ordenamos tu vida desde adentro.</h2>
       <p class="sub">El Método ZIL trabaja cinco partes de tu vida, una a una, para que el cambio sea real y se quede.</p>
@@ -175,6 +214,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <!-- Cómo funciona -->
   <section class="blk" id="como" aria-labelledby="h-como">
     <div class="wrap">
+      <svg class="sprig" style="margin:0 0 6px" aria-hidden="true"><use href="#hojita"/></svg>
       <p class="kick">Cómo funciona</p>
       <h2 id="h-como">8 semanas, una sesión por semana, conmigo.</h2>
       <p class="sub">Cada semana se abre algo nuevo en tu app, para que no te abrumes. Yo veo tu avance y lo ajusto a tu ritmo.</p>
@@ -194,6 +234,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <!-- Opciones -->
   <section class="blk" aria-labelledby="h-op">
     <div class="wrap">
+      <svg class="sprig" style="margin:0 0 6px" aria-hidden="true"><use href="#hojita"/></svg>
       <p class="kick">Cómo trabajar conmigo</p>
       <h2 id="h-op">Escoge cómo empezar.</h2>
       <p class="sub">La app del Método ZIL viene con el programa de 8 semanas.</p>
@@ -223,7 +264,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <!-- Sobre mí -->
   <section class="blk" aria-labelledby="h-yo">
     <div class="wrap about">
-      <div class="avatar" aria-hidden="true">Z</div>
+      <div style="position:relative;justify-self:center;width:100%;max-width:320px"><div class="avatar" aria-hidden="true">Z</div><svg class="deco" style="right:-10px;top:-10px;width:70px;height:70px" aria-hidden="true"><use href="#flor"/></svg><svg class="deco" style="left:-6px;bottom:4px;width:44px;height:44px" aria-hidden="true"><use href="#florcita"/></svg><svg class="deco" style="left:-40px;top:20%;width:90px;height:130px;transform:rotate(-30deg);opacity:.8" aria-hidden="true"><use href="#rama"/></svg></div>
       <div>
         <p class="kick">Sobre mí</p>
         <h2 id="h-yo">Hola, soy <span class="script">ZIL</span>.</h2>
@@ -235,7 +276,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <!-- Contacto -->
   <section class="blk" id="contacto" aria-labelledby="h-ct">
     <div class="wrap">
-      <div class="cta">
+      <div class="cta rel">
+        <svg class="deco" style="left:-20px;top:-20px;width:120px;height:170px;transform:rotate(150deg);opacity:.55" aria-hidden="true"><use href="#rama"/></svg>
+        <svg class="deco" style="right:-20px;bottom:-24px;width:120px;height:170px;transform:rotate(-20deg);opacity:.55" aria-hidden="true"><use href="#rama"/></svg>
+        <svg class="deco" style="right:16%;top:18px;width:36px;height:36px" aria-hidden="true"><use href="#flor"/></svg>
         <h2 id="h-ct">¿Lista o listo para empezar?</h2>
         <p>Escríbeme y conversamos sin compromiso. Te cuento cómo funciona y vemos qué opción es para ti.</p>
         <div class="ctas">
