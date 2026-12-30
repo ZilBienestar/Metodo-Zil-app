@@ -97,7 +97,25 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   .offers{grid-template-columns:1fr}
   section.blk{padding:52px 0}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+/* Modo diapositivas: la página se pasa de lado (SLIDES en el script). Para volver a bajar con scroll, pon SLIDES = false. */
+html.sl,html.sl body{height:100%;overflow:hidden}
+html.sl body{display:flex;flex-direction:column;height:100dvh}
+html.sl main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+html.sl main::-webkit-scrollbar{display:none}
+html.sl main>section{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:84px}
+html.sl main>section>*{margin-top:auto;margin-bottom:auto}
+html.sl main>section.hero .wrap{min-height:0}
+html.sl footer{display:none}
+.snav{display:none}
+html.sl .snav{display:flex;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;align-items:center;gap:10px;background:rgba(251,244,240,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 6px 20px rgba(91,58,46,.12)}
+.snav button{border:0;cursor:pointer;font:inherit}
+.snav .ar{width:40px;height:40px;border-radius:50%;background:var(--brown);color:var(--cream);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
+.snav .ar:disabled{opacity:.3;cursor:default}
+.snav .dots{display:flex;gap:6px;padding:0 4px}
+.snav .dots button{width:9px;height:9px;border-radius:50%;background:var(--rose);padding:0}
+.snav .dots button[aria-current="true"]{background:var(--accent);width:22px;border-radius:6px}
+.snav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html,html.sl main{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -322,6 +340,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   </section>
 </main>
 
+<nav class="snav" aria-label="Pasar de página">
+  <button class="ar" id="sprev" aria-label="Anterior">‹</button>
+  <div class="dots" id="sdots"></div>
+  <button class="ar" id="snext" aria-label="Siguiente">›</button>
+</nav>
+
 <footer>
   <div class="wrap">
     <span>© <span id="yr">2026</span> Método ZIL · Bienestar integral</span>
@@ -334,6 +358,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   // Cuando tengas el número de WhatsApp del negocio, ponlo aquí (solo números, con código de país, ej. '12015551234') y el botón aparece solo.
   var WHATSAPP = '';
   if (WHATSAPP) { var w = document.getElementById('wa'); w.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola ZIL, quiero saber más del Método ZIL 🌿'); w.hidden = false; }
+  // Diapositivas de lado. Para volver a la página que baja con scroll: SLIDES = false.
+  var SLIDES = true;
+  if (SLIDES) (function(){
+    document.documentElement.classList.add('sl');
+    var m = document.querySelector('main'), ss = [].slice.call(m.children), d = document.getElementById('sdots');
+    var pv = document.getElementById('sprev'), nx = document.getElementById('snext');
+    ss.forEach(function(sec,i){ var b=document.createElement('button'); b.setAttribute('aria-label','Ir a la página '+(i+1)); b.onclick=function(){go(i)}; d.appendChild(b); });
+    function cur(){ return Math.round(m.scrollLeft / m.clientWidth); }
+    function go(i){ i=Math.max(0,Math.min(ss.length-1,i)); m.scrollTo({left:i*m.clientWidth}); }
+    function upd(){ var c=cur(); [].forEach.call(d.children,function(b,i){b.setAttribute('aria-current', i===c?'true':'false')}); pv.disabled=c===0; nx.disabled=c===ss.length-1; }
+    pv.onclick=function(){go(cur()-1)}; nx.onclick=function(){go(cur()+1)};
+    m.addEventListener('scroll',function(){ requestAnimationFrame(upd); },{passive:true});
+    window.addEventListener('resize',upd);
+    document.addEventListener('keydown',function(e){ if(e.target.closest('input,textarea'))return; if(e.key==='ArrowRight'){go(cur()+1);e.preventDefault()} if(e.key==='ArrowLeft'){go(cur()-1);e.preventDefault()} });
+    // Los enlaces de la página (#como, #contacto, el logo) llevan a su diapositiva
+    [].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){ a.addEventListener('click',function(e){ var id=a.getAttribute('href').slice(1), t=id==='inicio'?ss[0]:document.getElementById(id); var i=ss.indexOf(t&&t.closest('main>section')); if(i>=0){e.preventDefault();go(i);} }); });
+    upd();
+  })();
 </script>
 </body>
 </html>
