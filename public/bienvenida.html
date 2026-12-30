@@ -102,7 +102,10 @@ html.sl,html.sl body{height:100%;overflow:hidden}
 html.sl body{display:flex;flex-direction:column;height:100dvh}
 html.sl main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
 html.sl main::-webkit-scrollbar{display:none}
-html.sl main>section{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:84px}
+html.sl main>section{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:flex;flex-direction:column;padding-top:20px;padding-bottom:78px}
+html.sl section.blk{padding-top:20px;padding-bottom:78px}
+html.sl .hero .txt{padding:10px 0}
+@media (max-width:880px){html.sl .hero .art{padding:16px 0 0}html.sl .hero .art svg{width:190px}html.sl .split .pic{max-width:200px}html.sl .pilar{min-height:0;padding:14px 14px}html.sl .pilar i{font-size:26px;margin-bottom:4px}html.sl .pilar h3{font-size:24px}html.sl .weeks{gap:8px}html.sl .week{padding:10px 14px}html.sl .week .n{font-size:30px}html.sl .week b{font-size:20px}html.sl .week span:not(.n){display:none}html.sl .offers{gap:10px}html.sl .offer{padding:16px 18px;gap:6px}html.sl .offer ul{display:none}html.sl .offer h3{font-size:28px}html.sl .blk p.sub{margin-bottom:16px}}
 html.sl main>section>*{margin-top:auto;margin-bottom:auto}
 html.sl main>section.hero .wrap{min-height:0}
 html.sl footer{display:none}
@@ -111,6 +114,7 @@ html.sl .snav{display:flex;position:fixed;left:50%;bottom:16px;transform:transla
 .snav button{border:0;cursor:pointer;font:inherit}
 .snav .ar{width:40px;height:40px;border-radius:50%;background:var(--brown);color:var(--cream);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
 .snav .ar:disabled{opacity:.3;cursor:default}
+.snav .pp{background:var(--blush);color:var(--brown);font-size:13px;letter-spacing:-1px}
 .snav .dots{display:flex;gap:6px;padding:0 4px}
 .snav .dots button{width:9px;height:9px;border-radius:50%;background:var(--rose);padding:0}
 .snav .dots button[aria-current="true"]{background:var(--accent);width:22px;border-radius:6px}
@@ -344,6 +348,7 @@ html.sl .snav{display:flex;position:fixed;left:50%;bottom:16px;transform:transla
   <button class="ar" id="sprev" aria-label="Anterior">‹</button>
   <div class="dots" id="sdots"></div>
   <button class="ar" id="snext" aria-label="Siguiente">›</button>
+  <button class="ar pp" id="splay" aria-label="Pausar">❚❚</button>
 </nav>
 
 <footer>
@@ -370,10 +375,24 @@ html.sl .snav{display:flex;position:fixed;left:50%;bottom:16px;transform:transla
     function upd(){ var c=cur(); [].forEach.call(d.children,function(b,i){b.setAttribute('aria-current', i===c?'true':'false')}); pv.disabled=c===0; nx.disabled=c===ss.length-1; }
     pv.onclick=function(){go(cur()-1)}; nx.onclick=function(){go(cur()+1)};
     m.addEventListener('scroll',function(){ requestAnimationFrame(upd); },{passive:true});
-    window.addEventListener('resize',upd);
+    // Cada página se ajusta al tamaño exacto de la pantalla (sin bajar con el dedo): si no cabe, se achica un poquito.
+    function fit(){ ss.forEach(function(sec){ var k=[].slice.call(sec.children); k.forEach(function(e){e.style.zoom=''}); for(var n=0;n<3;n++){ var need=sec.scrollHeight, have=sec.clientHeight; if(need<=have+1) break; var z=parseFloat(k[0].style.zoom||1)*have/need*0.985; k.forEach(function(e){e.style.zoom=z}); } }); }
+    fit(); window.addEventListener('load',fit); if(document.fonts) document.fonts.ready.then(fit);
+    var rt; window.addEventListener('resize',function(){ upd(); clearTimeout(rt); rt=setTimeout(function(){ fit(); go(cur()); },120); });
     document.addEventListener('keydown',function(e){ if(e.target.closest('input,textarea'))return; if(e.key==='ArrowRight'){go(cur()+1);e.preventDefault()} if(e.key==='ArrowLeft'){go(cur()-1);e.preventDefault()} });
     // Los enlaces de la página (#como, #contacto, el logo) llevan a su diapositiva
     [].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){ a.addEventListener('click',function(e){ var id=a.getAttribute('href').slice(1), t=id==='inicio'?ss[0]:document.getElementById(id); var i=ss.indexOf(t&&t.closest('main>section')); if(i>=0){e.preventDefault();go(i);} }); });
+    // Automático: pasa sola cada AUTO_SEG segundos. Si la persona toca, desliza o usa las flechas, se espera y luego sigue.
+    // Para quitarlo: AUTO_SEG = 0.
+    var AUTO_SEG = 7, ESPERA_SEG = 15, pp = document.getElementById('splay'), on = AUTO_SEG > 0, t = null, quieto = null;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
+    function tick(){ var c=cur(); go(c>=ss.length-1?0:c+1); }
+    function arranca(){ clearInterval(t); t=null; if(on) t=setInterval(tick, AUTO_SEG*1000); }
+    function pinta(){ pp.textContent = on ? '❚❚' : '▶'; pp.setAttribute('aria-label', on ? 'Pausar' : 'Pasar sola'); }
+    function toca(){ clearInterval(t); t=null; clearTimeout(quieto); if(on) quieto=setTimeout(arranca, ESPERA_SEG*1000); }
+    pp.onclick=function(e){ e.stopPropagation(); on=!on; clearTimeout(quieto); pinta(); arranca(); };
+    ['pointerdown','wheel','touchstart','keydown'].forEach(function(ev){ document.addEventListener(ev, function(e){ if(e.target===pp) return; toca(); }, {passive:true}); });
+    if (AUTO_SEG > 0) { pinta(); arranca(); } else pp.hidden = true;
     upd();
   })();
 </script>
