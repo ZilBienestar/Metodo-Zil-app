@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><!-- borrador: quitar cuando ya sea la página oficial -->
+<title>Método ZIL · Bienestar integral</title>
+<meta name="description" content="Te ayudo a pasar de sentirte perdida o perdido a vivir con conciencia, tranquilidad y orden. Acompañamiento uno a uno de 8 semanas.">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EFE6;--card:#FFFDF9;--ink:#33241B;--soft:#6E5A4A;--line:#E2D2BC;--green:#6B7043;--sage:#E6E8D3;--peach:#F8E1CF;--butter:#F7EBC9;--rose:#F4D9D2;--sand:#EADFD3;--lila:#EADFF2;--mint:#DCEEDF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+.script{font-family:'Dancing Script',cursive;color:var(--green)}
+/* barra de arriba */
+.top{position:sticky;top:0;z-index:20;background:rgba(246,239,230,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(226,210,188,.6)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo span.z{width:38px;height:38px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:'DM Serif Display',serif;font-size:22px}
+.logo b{font-family:'DM Serif Display',serif;font-weight:400;font-size:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid #C9973B;outline-offset:3px}
+.btn.main{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(107,112,67,.25)}
+.btn.peach{background:var(--peach);color:var(--ink);border-color:#EFC9AE}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+/* portada */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pill{display:inline-block;background:var(--butter);color:#7A5A12;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font-size:clamp(40px,6vw,66px);margin:16px 0 14px}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero p.lead{font-size:19px;color:var(--soft);max-width:520px;margin:0 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.phone{justify-self:center;width:280px;border-radius:40px;background:#33241B;padding:12px;box-shadow:0 30px 60px rgba(51,36,27,.25);transform:rotate(2deg)}
+.screen{border-radius:30px;background:var(--bg);padding:22px 16px 18px;min-height:520px}
+.screen h4{font-family:'DM Serif Display',serif;font-weight:400;font-size:24px;margin:0 0 4px}
+.screen small{color:var(--soft)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tile{border-radius:18px;padding:14px 12px;font-weight:700;font-size:14px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
+.tile i{font-style:normal;font-size:24px}
+.mini{margin-top:12px;border-radius:16px;background:#fff;padding:12px;font-size:13px}
+.mini div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mini div:last-child{border:0}
+/* secciones */
+section.blk{padding:64px 0}
+.kick{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+.blk h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:14px}
+.blk p.sub{color:var(--soft);max-width:620px;margin:0 0 30px}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feel div{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line)}
+.feel b{display:block;font-size:18px;margin-bottom:4px}
+.quote{margin:36px auto 0;max-width:760px;text-align:center;font-family:'DM Serif Display',serif;font-size:clamp(24px,3.4vw,34px);line-height:1.25}
+.quote em{color:var(--green)}
+.pilares{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pilar{border-radius:22px;padding:22px 16px;min-height:190px}
+.pilar i{font-style:normal;font-size:30px;display:block;margin-bottom:10px}
+.pilar h3{font-size:22px;margin-bottom:6px}
+.pilar p{margin:0;font-size:15px;color:var(--soft)}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:w}
+.week{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line);position:relative}
+.week .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:15px;margin-bottom:8px}
+.week b{display:block;font-size:17px}
+.week span{font-size:14px;color:var(--soft)}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.offer{border-radius:26px;padding:26px 22px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.offer.star{background:var(--sage);border-color:#CFD3B4}
+.offer .tag{align-self:flex-start;background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.offer h3{font-size:28px}
+.offer ul{margin:4px 0 0;padding-left:20px;color:var(--soft)}
+.offer li{margin:4px 0}
+.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;align-items:center}
+.avatar{aspect-ratio:1;border-radius:50% 50% 46% 54%/54% 46% 54% 46%;background:linear-gradient(160deg,var(--peach),var(--rose));display:grid;place-items:center;font-family:'DM Serif Display',serif;font-size:110px;color:#fff;max-width:320px;width:100%;justify-self:center}
+.cta{background:var(--ink);color:#FFF8EE;border-radius:34px;padding:48px 28px;text-align:center}
+.cta h2{color:#FFF8EE}
+.cta p{color:#E8DCCB;max-width:560px;margin:10px auto 26px}
+.cta .ctas{justify-content:center}
+.cta .btn.line{color:#FFF8EE;border-color:#FFF8EE}
+footer{padding:34px 0 48px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+@media (max-width:880px){
+  .hero .wrap,.about{grid-template-columns:1fr}
+  .hero{padding-top:30px}
+  .phone{transform:none;width:260px}
+  .pilares{grid-template-columns:repeat(2,1fr)}
+  .pilar:last-child{grid-column:1/-1;min-height:0}
+  .weeks{grid-template-columns:repeat(2,1fr)}
+  .feel,.offers{grid-template-columns:1fr}
+  section.blk{padding:46px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Método ZIL, ir al inicio"><span class="z" aria-hidden="true">Z</span><b>Método ZIL</b></a>
+    <a class="btn line sm" href="/">Iniciar sesión</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <!-- Portada -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="pill">Bienestar integral · uno a uno</span>
+        <h1>Pasa del caos a una vida con <em>orden</em> y tranquilidad.</h1>
+        <p class="lead">Te ayudo a pasar de sentirte perdida o perdido a vivir con conciencia, tranquilidad y orden: tus ideas, tus emociones, tus relaciones y tus hábitos.</p>
+        <div class="ctas">
+          <a class="btn main" href="#contacto">Quiero empezar 🌿</a>
+          <a class="btn peach" href="#como">Ver cómo funciona</a>
+        </div>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <small>Lunes, 4 de enero</small>
+          <h4>Hola, ¿cómo te sientes hoy?</h4>
+          <div class="tiles">
+            <div class="tile" style="background:var(--sage)"><i>📝</i>Notas</div>
+            <div class="tile" style="background:var(--peach)"><i>🎯</i>Metas</div>
+            <div class="tile" style="background:var(--butter)"><i>🌸</i>Cosas lindas</div>
+            <div class="tile" style="background:var(--rose)"><i>🧘‍♀️</i>Meditar</div>
+          </div>
+          <div class="mini">
+            <div><span>💧 Agua</span><b>5 de 8</b></div>
+            <div><span>😴 Sueño</span><b>7½ h</b></div>
+            <div><span>🏃‍♀️ Ejercicio</span><b>✓</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ¿Te sientes así? -->
+  <section class="blk" aria-labelledby="h-feel">
+    <div class="wrap">
+      <p class="kick">¿Te suena?</p>
+      <h2 id="h-feel">Sientes que todo va muy rápido y no sabes por dónde empezar.</h2>
+      <p class="sub">No estás sola ni solo. Muchas personas viven así, y sí se puede salir de ahí, paso a paso.</p>
+      <div class="feel">
+        <div><b>🌀 Mente llena</b>Mil pendientes en la cabeza y nada en papel.</div>
+        <div><b>😮‍💨 Emociones a flor de piel</b>Te cuesta entender lo que sientes y por qué.</div>
+        <div><b>⏳ Hábitos que no duran</b>Empiezas con ganas y a la semana lo dejas.</div>
+      </div>
+      <p class="quote">No se trata de ser perfecta,<br><em>se trata de empezar.</em></p>
+    </div>
+  </section>
+
+  <!-- 5 pilares -->
+  <section class="blk" aria-labelledby="h-pil" style="padding-top:20px">
+    <div class="wrap">
+      <p class="kick">Los 5 pilares</p>
+      <h2 id="h-pil">Ordenamos tu vida desde adentro.</h2>
+      <p class="sub">El Método ZIL trabaja cinco partes de tu vida, una a una, para que el cambio sea real y se quede.</p>
+      <div class="pilares">
+        <div class="pilar" style="background:var(--sage)"><i>🗺️</i><h3>Orden</h3><p>Tu mapa del año y lo que de verdad quieres.</p></div>
+        <div class="pilar" style="background:var(--peach)"><i>🎯</i><h3>Metas</h3><p>Metas claras, partidas en pasitos de cada día.</p></div>
+        <div class="pilar" style="background:var(--butter)"><i>🌱</i><h3>Hábitos</h3><p>Rutinas chiquitas que te sostienen.</p></div>
+        <div class="pilar" style="background:var(--rose)"><i>💛</i><h3>Emociones</h3><p>Entender lo que sientes y vaciar tu mente.</p></div>
+        <div class="pilar" style="background:var(--lila)"><i>🧭</i><h3>Conciencia</h3><p>Conocerte y darte cuenta de tus patrones.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo funciona -->
+  <section class="blk" id="como" aria-labelledby="h-como">
+    <div class="wrap">
+      <p class="kick">Cómo funciona</p>
+      <h2 id="h-como">8 semanas, una sesión por semana, conmigo.</h2>
+      <p class="sub">Cada semana se abre algo nuevo en tu app, para que no te abrumes. Yo veo tu avance y lo ajusto a tu ritmo.</p>
+      <div class="weeks">
+        <div class="week"><span class="n" style="background:var(--sage)">1</span><b>Tu día a día</b><span>Calendario, cómo te sientes y notas.</span></div>
+        <div class="week"><span class="n" style="background:var(--peach)">2</span><b>Tus metas</b><span>Qué quieres lograr esta semana.</span></div>
+        <div class="week"><span class="n" style="background:var(--butter)">3</span><b>Cuerpo y gratitud</b><span>Ejercicio suave y cosas lindas.</span></div>
+        <div class="week"><span class="n" style="background:var(--rose)">4</span><b>Conciencia</b><span>Me doy cuenta, me descubro y meditar.</span></div>
+        <div class="week"><span class="n" style="background:var(--lila)">5</span><b>Tu mapa del año</b><span>Tus metas grandes y tu diario.</span></div>
+        <div class="week"><span class="n" style="background:var(--mint)">6</span><b>Tu visión</b><span>Armas tu vision board.</span></div>
+        <div class="week"><span class="n" style="background:var(--sand)">7</span><b>Tus sueños</b><span>Lista de sueños y carta a ti.</span></div>
+        <div class="week"><span class="n" style="background:var(--sage)">8</span><b>Cierre</b><span>Repasamos el camino y celebramos.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opciones -->
+  <section class="blk" aria-labelledby="h-op">
+    <div class="wrap">
+      <p class="kick">Cómo trabajar conmigo</p>
+      <h2 id="h-op">Escoge cómo empezar.</h2>
+      <p class="sub">Todo incluye la app del Método ZIL en tu celular.</p>
+      <div class="offers">
+        <div class="offer">
+          <span class="tag">Para probar</span>
+          <h3>Reto de 21 días</h3>
+          <p style="margin:0;color:var(--soft)">La puerta de entrada: pruebas el método a tu ritmo.</p>
+          <ul><li>Un pasito cada día</li><li>Tu app con lo básico</li><li>Ideal para empezar</li></ul>
+        </div>
+        <div class="offer star">
+          <span class="tag">El programa completo</span>
+          <h3>8 semanas uno a uno</h3>
+          <p style="margin:0;color:var(--soft)">Acompañamiento personal para ordenar tu vida de verdad.</p>
+          <ul><li>Una sesión conmigo cada semana</li><li>Herramientas que se abren paso a paso</li><li>Yo veo tu avance y te guío</li></ul>
+        </div>
+        <div class="offer">
+          <span class="tag">Una vez</span>
+          <h3>Sesión individual</h3>
+          <p style="margin:0;color:var(--soft)">Una llamada para ordenar algo puntual que te tiene enredada o enredado.</p>
+          <ul><li>Por llamada</li><li>Sales con pasos claros</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre mí -->
+  <section class="blk" aria-labelledby="h-yo">
+    <div class="wrap about">
+      <div class="avatar" aria-hidden="true">Z</div>
+      <div>
+        <p class="kick">Sobre mí</p>
+        <h2 id="h-yo">Hola, soy <span class="script">ZIL</span>.</h2>
+        <p class="sub" style="margin-bottom:0">Soy coach de bienestar integral. Creé el Método ZIL para acompañar a personas que sienten su vida en caos, y ayudarlas a ordenar sus ideas, sus emociones, sus relaciones y sus hábitos, hasta alcanzar sus metas. <br><br><em>(Aquí va tu historia, con tus palabras. 🌿)</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section class="blk" id="contacto" aria-labelledby="h-ct">
+    <div class="wrap">
+      <div class="cta">
+        <h2 id="h-ct">¿Lista o listo para empezar?</h2>
+        <p>Escríbeme y conversamos sin compromiso. Te cuento cómo funciona y vemos qué opción es para ti.</p>
+        <div class="ctas">
+          <a class="btn peach" id="wa" href="#" hidden>💬 Escríbeme por WhatsApp</a>
+          <a class="btn peach" href="mailto:metodozil.coach@gmail.com?subject=Quiero%20saber%20m%C3%A1s%20del%20M%C3%A9todo%20ZIL">✉️ Escríbeme un correo</a>
+          <a class="btn line" href="/">Ya tengo cuenta · Iniciar sesión</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Método ZIL · Bienestar integral</span>
+    <a href="/">Iniciar sesión</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // Cuando tengas el número de WhatsApp del negocio, ponlo aquí (solo números, con código de país, ej. '12015551234') y el botón aparece solo.
+  var WHATSAPP = '';
+  if (WHATSAPP) { var w = document.getElementById('wa'); w.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola ZIL, quiero saber más del Método ZIL 🌿'); w.hidden = false; }
+</script>
+</body>
+</html>
