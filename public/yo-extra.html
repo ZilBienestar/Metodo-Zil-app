@@ -27,6 +27,12 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .ph{aspect-ratio:3/4;border-radius:12px;border:0;padding:0;background:#E9D8BE center/cover no-repeat;overflow:hidden;position:relative}
 .ph.plus{background:#FFFDF9;border:2px dashed var(--line);display:grid;place-items:center;font-size:30px;color:var(--brown)}
 .ph small{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(255,255,255,.88);border-radius:8px;font-size:11px;font-weight:700;padding:2px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 8px;border-left:4px solid;border-radius:10px;box-sizing:border-box}
+.pkchk{flex:0 0 auto;width:26px;height:26px;border-radius:7px;border:2px solid #C9B49B;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;color:#33241B;padding:0}
+.pkchk.on{border:0;background:#C9D2A4}
+.pkt{flex:1;min-width:0;font-size:14px;font-weight:700;color:#33241B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkrow.done .pkt{text-decoration:line-through;color:#8A7563}
+.pkx{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#8A7563;font-size:15px;font-weight:800}
 /* lists */
 .row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 3px 10px rgba(51,36,27,.05);min-height:56px}
 .chk{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:15px}
@@ -302,8 +308,10 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
         (T.nota?'<div class="card" style="white-space:pre-wrap;font-size:15px;line-height:1.4">'+esc(T.nota)+'</div>':'')+
         '<h2>QUÉ LLEVAR</h2><div class="newrow"><input id="p-new" placeholder="Ej: pasaporte" aria-label="Qué llevar"><button type="button" id="p-add">Agregar</button></div><div id="p-list" style="display:flex;flex-direction:column;gap:6px"></div>'+
         '<div class="btns"><button type="button" id="t-edit">Editar viaje</button></div>';
-      var pl=det.querySelector('#p-list'); pk.forEach(function(p,i){ var r=document.createElement('div'); r.className='row'+(p.d?' done':''); r.style.minHeight='48px';
-        r.innerHTML='<button type="button" class="chk'+(p.d?' on':'')+'" aria-label="'+(p.d?'Desmarcar':'Marcar')+': '+esc(p.t)+'">'+(p.d?'✓':'')+'</button><span class="tx"><b>'+esc(p.t)+'</b></span><button type="button" class="chk" aria-label="Quitar: '+esc(p.t)+'" style="border:0;color:#A34A30">✕</button>';
+      // Qué llevar: tiritas de colores como Mi súper y Metas de hoy (antes filas blancas con círculos).
+      var PKC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327'],['#F4D9D2','#A34A30'],['#EADFD3','#7A5236']];
+      var pl=det.querySelector('#p-list'); pl.style.gap='6px'; pk.forEach(function(p,i){ var C=PKC[i%PKC.length], r=document.createElement('div'); r.className='pkrow'+(p.d?' done':''); r.style.background=C[0]; r.style.borderLeftColor=C[1];
+        r.innerHTML='<button type="button" class="pkchk'+(p.d?' on':'')+'" aria-label="'+(p.d?'Desmarcar':'Marcar')+': '+esc(p.t)+'">'+(p.d?'✓':'')+'</button><span class="pkt">'+esc(p.t)+'</span><button type="button" class="pkx" aria-label="Quitar: '+esc(p.t)+'">✕</button>';
         var bs=r.querySelectorAll('button'); bs[0].onclick=function(){ p.d=!p.d; store(); renderViajes(); }; bs[1].onclick=function(){ pk.splice(i,1); store(); renderViajes(); }; pl.appendChild(r); });
       var addP=function(){ var inp=det.querySelector('#p-new'), t=inp.value.trim(); if(!t){ inp.focus(); return; } T.pack=pk; pk.push({t:t,d:false}); store(); renderViajes(); var n=document.getElementById('p-new'); if(n) n.focus(); };
       det.querySelector('#p-add').onclick=addP; det.querySelector('#p-new').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); addP(); } };
