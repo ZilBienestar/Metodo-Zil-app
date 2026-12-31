@@ -1317,6 +1317,19 @@ textarea,input{font-family:inherit}
 
     <!-- ============ NOTAS ============ -->
     <sc-if value="{{ onNotas }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ nvOn }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ nvBg }}" style="position: fixed; inset: 0; z-index: 60; background: rgba(51,36,27,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+          <div role="dialog" aria-modal="true" aria-label="Mi nota" style="width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; border-radius: 24px; background: #F7F0E6; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 14px 40px rgba(51,36,27,0.28)">
+            <sc-if value="{{ nvHasFoto }}" hint-placeholder-val="{{ false }}"><div style="{{ nvImg }}"></div></sc-if>
+            <span style="font-size: 12px; font-weight: 700; color: #7A6656">{{ nvFecha }}</span>
+            <span style="font-size: 14px; line-height: 1.45; color: #33241B; white-space: pre-wrap; overflow-wrap: anywhere">{{ nvText }}</span>
+            <div style="display: flex; gap: 8px; margin-top: 6px">
+              <button type="button" onClick="{{ nvClose }}" style="flex: 1; border: 0; background: transparent; color: #7A6656; font-weight: 700; font-size: 15px; min-height: 48px; font-family: inherit">Cerrar</button>
+              <button type="button" onClick="{{ nvEdit }}" style="flex: 1; border: 0; border-radius: 16px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 16px; min-height: 48px; font-family: inherit">Editar</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <div style="position: relative; display: flex; justify-content: center"><h1 style="margin: 0; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06); background: #E8D8CA; color: #5C3E28"><span aria-hidden="true" style="font-size: 24px">📝</span>Notas</h1><button type="button" onClick="{{ notaQTog }}" aria-label="Buscar en mis notas" aria-expanded="{{ notaQOpenA }}" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border: 0; border-radius: 50%; background: {{ notaQBg }}; display: flex; align-items: center; justify-content: center; padding: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5C3E28" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button></div>
         <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45; text-align: center">Ideas, recordatorios o algo que no quieres olvidar.</p>
@@ -3954,6 +3967,12 @@ class Component extends DCLogic {
       onEmociones: sub === 'emociones', onConciencia: sub === 'conciencia', onAjustes: false, onNotif: sub === 'notif', onRecord: sub === 'record',
       onQuerida: sub === 'querida', onNotas: sub === 'notas', onEjercicios: sub === 'ejercicios', onTodos: sub === 'todos', allGroups: shownGroups, noResults: shownGroups.length === 0, buscar: s.buscar || '', onBuscar: (e) => set({ buscar: e.target.value }), onDeto: sub === 'detonantes', onSuper: sub === 'super', onBendecido: sub === 'bendecido',
       allEx, paperStyle, letterOpen: !s.letterSealed, letterDate: NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear(), monthName: MESES[NOW.getMonth()][0].toUpperCase() + MESES[NOW.getMonth()].slice(1) + ' ' + NOW.getFullYear(), weekRange: rng(DAYS[0], DAYS[6]),
+      nvOn: !!(s.notaView && (s.lists.notas || [])[s.notaView.i]),
+      nvHasFoto: !!(s.notaView && s.notaView.url), nvImg: s.notaView && s.notaView.url ? "width: 100%; aspect-ratio: 4 / 3; max-height: 52vh; border-radius: 18px; background: #E9D8BE center / cover no-repeat; background-image: url('" + s.notaView.url + "')" : '',
+      nvFecha: (() => { const r = s.notaView && (s.lists.notas || [])[s.notaView.i]; if (!r || !r.f) return ''; const d = new Date(r.f); return d.getDate() + ' de ' + MESES[d.getMonth()] + ' ' + d.getFullYear(); })(),
+      nvText: s.notaView && (s.lists.notas || [])[s.notaView.i] ? (s.lists.notas[s.notaView.i].t || '') : '',
+      nvClose: () => set({ notaView: null }), nvBg: (e) => { if (e.target === e.currentTarget) set({ notaView: null }); },
+      nvEdit: () => { const v = me.state.notaView; const r = v && (me.state.lists.notas || [])[v.i]; if (!r) { set({ notaView: null }); return; } set({ notaView: null, noteEdit: { key: 'nota-' + v.i, t: r.t } }); },
       notas: mkChecks('notas').map((q, i) => { q._i = i; const key = 'nota-' + i; const editing = !!(s.noteEdit && s.noteEdit.key === key); return Object.assign(q, rowFoto('notas', i), {
         editing: editing, notEditing: !editing, editVal: editing ? s.noteEdit.t : '', editAria: 'Editar nota: ' + q.t,
         edit: () => set({ noteEdit: { key: key, t: q.t } }),
@@ -3965,7 +3984,8 @@ class Component extends DCLogic {
         .map((q) => { const raw = (s.lists.notas || [])[q._i] || {}; const key = 'nota-' + q._i; const sec = !!raw.sec, open = !sec || NOTA_OK(); const selOn = !!s.notaSel; const isSel = !!(s.notaSelIds || {})[q._i];
           return Object.assign(q, { _f: raw.f || 0, _pin: !!raw.pin, _fol: raw.fol || '', _sec: sec, _raw: raw.t || '',
             t: open ? q.t : '🔒 Nota secreta · toca para abrirla', hasFoto: open ? q.hasFoto : false,
-            edit: open ? (selOn ? () => notaSelT(q._i) : ((ed0) => () => { if (me.state.notaMenu) set({ notaMenu: null }); ed0(); })(q.edit)) : () => notaUnlock(null),
+            // Tocar una nota la abre como en el Frasco: foto grande arriba y la nota abajo; con «Editar» se cambia. Antes abría directo para editar.
+            edit: open ? (selOn ? () => notaSelT(q._i) : () => { const f = raw.foto || null; set({ notaMenu: null, notaView: { i: q._i, url: f ? f.th : '' } }); if (f && window.zilFoto) window.zilFoto.url(f).then((u) => { const v = me.state.notaView; if (v && v.i === q._i) set({ notaView: Object.assign({}, v, { url: u }) }); }).catch(() => {}); }) : () => notaUnlock(null),
             selOn: selOn, selA: isSel ? 'true' : 'false', selMark: isSel ? '✓' : '', selTog: () => notaSelT(q._i),
             selSt: 'flex: 0 0 30px; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; padding: 0; font-weight: 800; font-family: inherit; ' + (isSel ? 'border: 0; background: #6B7043; color: #FFFFFF;' : 'border: 2px solid #D9C7B0; background: #FFFFFF; color: transparent;'),
             menuOn: s.notaMenu === key, menuA: s.notaMenu === key ? 'true' : 'false', menuBg: s.notaMenu === key ? '#EFE4D4' : 'transparent', menuTog: () => set({ notaMenu: me.state.notaMenu === key ? null : key }),
