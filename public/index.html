@@ -230,7 +230,7 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ hoyPlanner }}" hint-placeholder-val="{{ false }}">
       <div style="padding: 66px 8px 0">
-        <iframe src="/hoy.html?v=1798750973" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
+        <iframe src="/hoy.html?v=1798752530" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
       </div>
     </sc-if>
 
@@ -2009,7 +2009,10 @@ button{-webkit-tap-highlight-color:transparent}
                 <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FFFFFF; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
               </div>
             </sc-for>
-            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <span style="flex: 1 1 auto; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día.</span>
+              <button type="button" onClick="{{ bEdit }}" style="border: 0; border-radius: 999px; background: #FFFFFF; color: #5E3E28; box-shadow: inset 0 0 0 1.5px #C9A98C; font-family: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px">✏️ Editar</button>
+            </div>
           </sc-if>
         </div>
 
@@ -3054,6 +3057,10 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
     });
   }
   // Cuentas de ejemplo de una cuenta nueva (nombres de bancos comunes, no los de ZIL).
+  // Movimientos de ejemplo: [tipo, monto, descripción, categoría, día del mes, cuenta, modo]
+  var EJ_FIN = [['i', 5000, 'Salario', 'Trabajo', 1, 'a00'], ['i', 1000, 'Trabajo extra', 'Extra', 15, 'a02'],
+    ['g', 800, 'Renta', 'Casa', 1, 'a00'], ['g', 85, 'Luz', 'Casa', 5, 'a00'], ['g', 45, 'Celular', 'Casa', 8, 'a02'], ['g', 150, 'Supermercado', 'Comida', 10, 'a00'], ['g', 10, 'Café', 'Comida', 12, 'a02'],
+    ['v', 500, 'Fondo de emergencia', 'Emergencias', 2, 'a01', 'guarde'], ['d', 300, 'Bank of America Credit Card', 'Tarjeta', 3, 'a03', 'debo']];
   var STARTER_ACCTS = [['Wells Fargo Checking', 'banco'], ['Wells Fargo Savings', 'ahorro'], ['Bank of America', 'banco'], ['Bank of America Credit Card', 'credito']];
   function start(data, isNew, offline) {
     comp = new Comp({});
@@ -3089,6 +3096,12 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       var OLD = ['Chime Checking', 'Chime Savings', 'Chase', 'Capital One'], ch = false;
       comp.state.finAccts.forEach(function (a) { var i = OLD.indexOf(a && a.name); if (i >= 0 && a.id === 'a0' + i && !a.inicial) { a.name = STARTER_ACCTS[i][0]; ch = true; } });
       if (ch) { save(comp.state, ['finAccts']); render(); }
+    }
+    // Finanzas de ejemplo (cuentas nuevas con ejemplos): ingresos, gastos (renta, luz, celular…), ahorro y deuda en las cuentas de ejemplo.
+    if (comp.state.ejemplos && !(comp.state.fin || []).length && (comp.state.finAccts || []).some(function (a) { return a.id === 'a00'; })) {
+      var t2 = new Date(), ym = t2.getFullYear() + '-' + String(t2.getMonth() + 1).padStart(2, '0') + '-', dd = function (n) { return ym + String(Math.min(n, t2.getDate())).padStart(2, '0'); };
+      comp.state.fin = EJ_FIN.map(function (x, i) { var o = { id: 'ejf' + i, pc: 1, ej: 1, tipo: x[0], monto: x[1], desc: x[2], cat: x[3], fecha: dd(x[4]), acct: x[5] }; if (x[6]) o.mov = x[6]; return o; });
+      save(comp.state, ['fin']); render();
     }
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
     if (pendingInv) { pendingInv = false; setTimeout(function () { if (window.zilOpenInv) window.zilOpenInv(); }, 0); }
@@ -3204,6 +3217,12 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       // Notas de ejemplo: llevan fecha, así que se quitan por su texto (si ella las cambió, se quedan).
       var ejT = ((demo.lists || {}).notas || []).map(function (x) { return x.t; });
       if (patch.lists && Array.isArray(patch.lists.notas)) patch.lists.notas = patch.lists.notas.filter(function (x) { return !(x && x.ej && ejT.indexOf(x.t) >= 0); });
+      // Finanzas de ejemplo: se quitan los movimientos de ejemplo.
+      patch.fin = (comp.state.fin || []).filter(function (f) { return !(f && f.ej); });
+      // Mi 2027 de ejemplo: se quitan las metas de ejemplo que no cambió.
+      var M27 = comp.state.mapa2027;
+      if (M27 && M27.ej) { var GT = ['Caminar 30 minutos', 'Comer más verduras', 'Dormir 7 horas', 'Fondo de emergencia', 'Tomar un curso en línea', 'Organizar mis finanzas', 'Cena en familia los domingos', 'Llamar a mi mamá cada semana', 'Una salida al mes con amigas', 'Leer 12 libros', 'Meditar 5 minutos al día', 'Aprender algo nuevo'];
+        var nm = Object.assign({}, M27); delete nm.ej; ['salud', 'prof', 'rel', 'crec'].forEach(function (a) { nm[a] = (M27[a] || []).filter(function (it) { return !(it && GT.indexOf(it.t) >= 0 && !it.st); }); }); patch.mapa2027 = nm; }
       // Días bendecidos, Visión y Lista de sueños de ejemplo: se quitan si siguen iguales.
       var EJ = window.__zilEj;
       if (EJ) {
@@ -5253,7 +5272,7 @@ class Component extends DCLogic {
       yoTiles: [['📝', 'Notas', 'Ideas y recordatorios', '#D9BFA6', 'notas'], ['🧭', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['👼', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#F6D5C9', 'bendecido'], ['✨', 'Visión ' + NOW.getFullYear(), 'Las fotos de la vida que quieres', '#E9D3DC', 'vision'], ['🌈', 'Lista de sueños', 'Lo que quiero vivir', '#D6E4E1', 'bucket'], ['💭', 'Me doy cuenta', 'Tu pregunta del día', '#EDF0E3', 'doy'], ['🌙', 'Diario', 'Lo que viviste y soñaste', '#E3D5E8', 'diario'], ['🛒', 'Lista de compras', 'Tu lista del súper', '#E8D8CA', 'super'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida'], ['✈️', 'Planificador de viajes', 'Tus viajes y tu maleta', '#D7DEEB', 'viajes'], ['🫙', 'Frasco de recuerdos', 'Los momentos que no quieres olvidar', '#F4DCC8', 'recuerdos']]
         .map(([e, t, sx, bg, k]) => { const zk = { doy: 'conciencia', super: 'notas', recuerdos: 'frasco' }[k] || k; const cl = !!CZ[zk]; return cl ? { e: e, t: t, s: '🔒 Todavía no', go: czMsg, locked: true, lockTx: '', star: false, fav: () => {}, starFill: 'none', favLabel: '', st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #FFFFFF; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: #B29985' } : ({ e: e, t: t, s: YO_LOCK[k] ? '🔒 Completado · se abre mañana' : sx, go: () => set({ sub: k }), locked: !!YO_LOCK[k], lockTx: '🔒 Completado · se abre mañana', star: true, fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#E9C46A' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + t, st: (YO_LOCK[k] ? 'opacity: 0.55; filter: saturate(0.6); ' : '') + 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg }); }),
       yoCards: yoCardsL, yoNoCards: yoCardsL.length === 0,
-      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798750973&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
+      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798752530&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
@@ -5520,8 +5539,10 @@ class Component extends DCLogic {
         const F = src.fotos || {}; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase());
         L.super = [].concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => (F[x] ? { t: x, d: false, foto: F[x] } : { t: x, d: false }))).concat(L.super || []);
         set({ lists: L, saved: S, savedEd: null, superFrom: id, superSaved: false }); },
-      blessed, saveBlessed: () => { const b = me.state.blessed; if (!b.some((x) => String(x || '').trim())) return; const L = Object.assign({}, me.state.blessedLog || {}); L[TODAY] = b.slice(); set({ blessedSaved: true, blessedDate: TODAY, blessedLog: L }); }, blessedSaved: s.blessedSaved,
-      bLocked: s.blessedDate === TODAY, bOpen: s.blessedDate !== TODAY, bToday: (s.blessed || []).filter((x) => String(x || '').trim()).map((v, i) => ({ n: i + 1, v: v })), bHist: bHist, bHistNone: !bHist.length,
+      blessed, saveBlessed: () => { const b = me.state.blessed; if (!b.some((x) => String(x || '').trim())) return; const L = Object.assign({}, me.state.blessedLog || {}); L[TODAY] = b.slice(); set({ blessedSaved: true, blessedDate: TODAY, blessedLog: L, blessedEdit: false }); }, blessedSaved: s.blessedSaved,
+      // Aunque tenga candadito, se puede editar: «Editar» lo abre otra vez y al guardar se vuelve a cerrar.
+      bEdit: () => { const L = me.state.blessedLog || {}; set({ blessedEdit: true, blessed: (L[TODAY] || me.state.blessed || ['', '', '']).slice() }); },
+      bLocked: s.blessedDate === TODAY && !s.blessedEdit, bOpen: s.blessedDate !== TODAY || !!s.blessedEdit, bToday: (s.blessed || []).filter((x) => String(x || '').trim()).map((v, i) => ({ n: i + 1, v: v })), bHist: bHist, bHistNone: !bHist.length,
       products, settings, nav
     });
   }

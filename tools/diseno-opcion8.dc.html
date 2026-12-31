@@ -1822,7 +1822,10 @@ textarea,input{font-family:inherit}
                 <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FFFFFF; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
               </div>
             </sc-for>
-            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <span style="flex: 1 1 auto; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día.</span>
+              <button type="button" onClick="{{ bEdit }}" style="border: 0; border-radius: 999px; background: #FFFFFF; color: #5E3E28; box-shadow: inset 0 0 0 1.5px #C9A98C; font-family: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 16px">✏️ Editar</button>
+            </div>
           </sc-if>
         </div>
 
@@ -4194,8 +4197,10 @@ class Component extends DCLogic {
         const F = src.fotos || {}; const L = Object.assign({}, me.state.lists); const have = (L.super || []).map((x) => x.t.toLowerCase());
         L.super = [].concat(o.items.map((x) => String(x).trim()).filter((x) => x && have.indexOf(x.toLowerCase()) < 0).map((x) => (F[x] ? { t: x, d: false, foto: F[x] } : { t: x, d: false }))).concat(L.super || []);
         set({ lists: L, saved: S, savedEd: null, superFrom: id, superSaved: false }); },
-      blessed, saveBlessed: () => { const b = me.state.blessed; if (!b.some((x) => String(x || '').trim())) return; const L = Object.assign({}, me.state.blessedLog || {}); L[TODAY] = b.slice(); set({ blessedSaved: true, blessedDate: TODAY, blessedLog: L }); }, blessedSaved: s.blessedSaved,
-      bLocked: s.blessedDate === TODAY, bOpen: s.blessedDate !== TODAY, bToday: (s.blessed || []).filter((x) => String(x || '').trim()).map((v, i) => ({ n: i + 1, v: v })), bHist: bHist, bHistNone: !bHist.length,
+      blessed, saveBlessed: () => { const b = me.state.blessed; if (!b.some((x) => String(x || '').trim())) return; const L = Object.assign({}, me.state.blessedLog || {}); L[TODAY] = b.slice(); set({ blessedSaved: true, blessedDate: TODAY, blessedLog: L, blessedEdit: false }); }, blessedSaved: s.blessedSaved,
+      // Aunque tenga candadito, se puede editar: «Editar» lo abre otra vez y al guardar se vuelve a cerrar.
+      bEdit: () => { const L = me.state.blessedLog || {}; set({ blessedEdit: true, blessed: (L[TODAY] || me.state.blessed || ['', '', '']).slice() }); },
+      bLocked: s.blessedDate === TODAY && !s.blessedEdit, bOpen: s.blessedDate !== TODAY || !!s.blessedEdit, bToday: (s.blessed || []).filter((x) => String(x || '').trim()).map((v, i) => ({ n: i + 1, v: v })), bHist: bHist, bHistNone: !bHist.length,
       products, settings, nav
     });
   }

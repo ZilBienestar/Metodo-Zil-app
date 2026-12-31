@@ -332,20 +332,23 @@ body.pop .qsum{display:block}
   // Cosas lindas de hoy (las mismas 3 de Mi día bendecido): al guardar, candado hasta mañana
   var LINC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327']];
   function linCol(r,i){ r.style.setProperty('--lb',LINC[i%3][0]); r.style.setProperty('--lc',LINC[i%3][1]); }
-  function renderLin(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK;
+  var linEdit=false; // «Editar»: aunque tenga candadito se puede cambiar
+  function renderLin(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK&&!linEdit;
     var cur=(st.blessedDate&&st.blessedDate!==TK)?['','','']:(st.blessed||['','','']).slice(0,3); while(cur.length<3) cur.push('');
     if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><span></span><i class="lin-lk" aria-hidden="true">🔒</i>'; r.querySelector('span').textContent=v; box.appendChild(r); });
       var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l);
       // Botón para ir a todas sus cosas lindas (Mi día bendecido, en Yo). Volver regresa a Hoy.
       var go=function(){ var h3=host(); if(h3) h3.setState({tab:'yo', sub:'bendecido', hoyPop:null, backTab:'inicio'}); }; l.style.cursor='pointer'; l.setAttribute('role','button'); l.tabIndex=0; l.onclick=go;
-      var g=document.createElement('button'); g.type='button'; g.className='lin-go'; g.textContent='👼 Ver mis cosas lindas'; g.onclick=go; box.appendChild(g); return; }
+      var g=document.createElement('button'); g.type='button'; g.className='lin-go'; g.textContent='👼 Ver mis cosas lindas'; g.onclick=go;
+      var ed=document.createElement('button'); ed.type='button'; ed.className='lin-go'; ed.textContent='✏️ Editar'; ed.onclick=function(){ linEdit=true; renderLin(); };
+      var bw=document.createElement('div'); bw.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap'; bw.appendChild(ed); bw.appendChild(g); box.appendChild(bw); return; }
     var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'"><i class="lin-lk" aria-hidden="true"></i>'; var x=r.querySelector('input'), lk=r.querySelector('.lin-lk'); x.value=v||'';
       var mk=function(){ lk.textContent=x.value.trim()?'🔓':''; }; mk(); x.addEventListener('input',mk); box.appendChild(r); return x; });
     var sb=document.createElement('button'); sb.type='button'; sb.className='lin-save'; sb.textContent='Guardar mi día'; box.appendChild(sb);
     // Cuando las 3 tienen algo y sales de la última que escribiste, se guarda sola y todo queda con candadito.
-    ins.forEach(function(x){ x.addEventListener('change',function(){ if(ins.every(function(y){ return y.value.trim(); })) sb.onclick(); }); });
+    ins.forEach(function(x){ x.addEventListener('change',function(){ if(!linEdit&&ins.every(function(y){ return y.value.trim(); })) sb.onclick(); }); });
     sb.onclick=function(){ var b=ins.map(function(x){ return x.value.trim(); }); if(!b.some(Boolean)){ ins[0].focus(); return; } var h2=host(); if(!h2) return;
-      var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); var pt={blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L}; if(POPQ&&h2.setStateQuiet){ h2.setStateQuiet(pt); box.innerHTML=''; renderLin(); } else h2.setState(pt); }; }
+      var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); linEdit=false; var pt={blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L, blessedEdit:false}; if(POPQ&&h2.setStateQuiet){ h2.setStateQuiet(pt); box.innerHTML=''; renderLin(); } else h2.setState(pt); }; }
   renderLin();
   if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   // Cómo me siento compacto: Agua y Meditar en dos tarjetitas lado a lado; al tocar una se abre chiquito con sus opciones.

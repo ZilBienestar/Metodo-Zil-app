@@ -735,6 +735,10 @@
     });
   }
   // Cuentas de ejemplo de una cuenta nueva (nombres de bancos comunes, no los de ZIL).
+  // Movimientos de ejemplo: [tipo, monto, descripción, categoría, día del mes, cuenta, modo]
+  var EJ_FIN = [['i', 5000, 'Salario', 'Trabajo', 1, 'a00'], ['i', 1000, 'Trabajo extra', 'Extra', 15, 'a02'],
+    ['g', 800, 'Renta', 'Casa', 1, 'a00'], ['g', 85, 'Luz', 'Casa', 5, 'a00'], ['g', 45, 'Celular', 'Casa', 8, 'a02'], ['g', 150, 'Supermercado', 'Comida', 10, 'a00'], ['g', 10, 'Café', 'Comida', 12, 'a02'],
+    ['v', 500, 'Fondo de emergencia', 'Emergencias', 2, 'a01', 'guarde'], ['d', 300, 'Bank of America Credit Card', 'Tarjeta', 3, 'a03', 'debo']];
   var STARTER_ACCTS = [['Wells Fargo Checking', 'banco'], ['Wells Fargo Savings', 'ahorro'], ['Bank of America', 'banco'], ['Bank of America Credit Card', 'credito']];
   function start(data, isNew, offline) {
     comp = new Comp({});
@@ -770,6 +774,12 @@
       var OLD = ['Chime Checking', 'Chime Savings', 'Chase', 'Capital One'], ch = false;
       comp.state.finAccts.forEach(function (a) { var i = OLD.indexOf(a && a.name); if (i >= 0 && a.id === 'a0' + i && !a.inicial) { a.name = STARTER_ACCTS[i][0]; ch = true; } });
       if (ch) { save(comp.state, ['finAccts']); render(); }
+    }
+    // Finanzas de ejemplo (cuentas nuevas con ejemplos): ingresos, gastos (renta, luz, celular…), ahorro y deuda en las cuentas de ejemplo.
+    if (comp.state.ejemplos && !(comp.state.fin || []).length && (comp.state.finAccts || []).some(function (a) { return a.id === 'a00'; })) {
+      var t2 = new Date(), ym = t2.getFullYear() + '-' + String(t2.getMonth() + 1).padStart(2, '0') + '-', dd = function (n) { return ym + String(Math.min(n, t2.getDate())).padStart(2, '0'); };
+      comp.state.fin = EJ_FIN.map(function (x, i) { var o = { id: 'ejf' + i, pc: 1, ej: 1, tipo: x[0], monto: x[1], desc: x[2], cat: x[3], fecha: dd(x[4]), acct: x[5] }; if (x[6]) o.mov = x[6]; return o; });
+      save(comp.state, ['fin']); render();
     }
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
     if (pendingInv) { pendingInv = false; setTimeout(function () { if (window.zilOpenInv) window.zilOpenInv(); }, 0); }
@@ -885,6 +895,12 @@
       // Notas de ejemplo: llevan fecha, así que se quitan por su texto (si ella las cambió, se quedan).
       var ejT = ((demo.lists || {}).notas || []).map(function (x) { return x.t; });
       if (patch.lists && Array.isArray(patch.lists.notas)) patch.lists.notas = patch.lists.notas.filter(function (x) { return !(x && x.ej && ejT.indexOf(x.t) >= 0); });
+      // Finanzas de ejemplo: se quitan los movimientos de ejemplo.
+      patch.fin = (comp.state.fin || []).filter(function (f) { return !(f && f.ej); });
+      // Mi 2027 de ejemplo: se quitan las metas de ejemplo que no cambió.
+      var M27 = comp.state.mapa2027;
+      if (M27 && M27.ej) { var GT = ['Caminar 30 minutos', 'Comer más verduras', 'Dormir 7 horas', 'Fondo de emergencia', 'Tomar un curso en línea', 'Organizar mis finanzas', 'Cena en familia los domingos', 'Llamar a mi mamá cada semana', 'Una salida al mes con amigas', 'Leer 12 libros', 'Meditar 5 minutos al día', 'Aprender algo nuevo'];
+        var nm = Object.assign({}, M27); delete nm.ej; ['salud', 'prof', 'rel', 'crec'].forEach(function (a) { nm[a] = (M27[a] || []).filter(function (it) { return !(it && GT.indexOf(it.t) >= 0 && !it.st); }); }); patch.mapa2027 = nm; }
       // Días bendecidos, Visión y Lista de sueños de ejemplo: se quitan si siguen iguales.
       var EJ = window.__zilEj;
       if (EJ) {

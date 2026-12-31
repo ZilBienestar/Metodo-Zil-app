@@ -380,6 +380,15 @@ button.step{border:0;background:transparent;padding:0;font:inherit;color:inherit
       n.remove();
     });
   });
+  // Cuentas nuevas (clientas): ven metas de ejemplo inventadas, nada de ZIL. Las cuentas de antes siguen con su mapa.
+  var GEN={
+    salud:[{t:'Caminar 30 minutos',e:'🚶‍♀️',s:'4 veces por semana',c:['Con música que me guste'],d:'2027-02-01'},{t:'Comer más verduras',e:'🥗',s:'Una porción en cada comida',c:['8 vasos de agua']},{t:'Dormir 7 horas',e:'😴',s:'',c:[]}],
+    prof:[{t:'Fondo de emergencia',e:'🛟',s:'Guardar un poquito cada quincena',c:['$2,000'],d:'2027-06-30'},{t:'Tomar un curso en línea',e:'📚',s:'',c:['Marzo'],d:'2027-03-15'},{t:'Organizar mis finanzas',e:'💰',s:'Saber cuánto entra y cuánto sale',c:[]}],
+    rel:[{t:'Cena en familia los domingos',e:'👨‍👩‍👧',s:'',c:[]},{t:'Llamar a mi mamá cada semana',e:'📞',s:'',c:[]},{t:'Una salida al mes con amigas',e:'💛',s:'',c:[],d:'2027-04-10'}],
+    crec:[{t:'Leer 12 libros',e:'📖',s:'Uno al mes',c:['Enero: el primero'],d:'2027-01-31'},{t:'Meditar 5 minutos al día',e:'🧘‍♀️',s:'',c:[]},{t:'Aprender algo nuevo',e:'🎨',s:'',c:['Cocina','Guitarra'],d:'2027-09-01'}]};
+  var H0=host(), NEWACC=!!(H0 && H0.state && ('ejemplos' in H0.state));
+  if(NEWACC){ var cnt=['salud','prof','rel','crec'].reduce(function(n,a){ return n+(data[a]||[]).length; },0); var mine=cnt>0 && ['salud','prof','rel','crec'].every(function(a){ return (data[a]||[]).every(function(it){ return (seed[a]||[]).some(function(x){ return x.t===it.t; }); }); });
+    if(!data._v || mine){ var d3={_v:1, ej:1}; ['salud','prof','rel','crec'].forEach(function(a){ d3[a]=GEN[a].map(function(x){ return Object.assign({},x); }); }); data=d3; store(data); } }
   if(!data._v){ var d2={_v:1}; ['salud','prof','rel','crec'].forEach(function(a){ d2[a]=(seed[a]||[]).concat(data[a]||[]); }); data=d2; store(data); }
   function render(){
     document.querySelectorAll('[data-area]').forEach(function(col){
