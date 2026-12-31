@@ -51,6 +51,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .trip span{font-size:13px;color:var(--soft);display:block;margin-top:2px}
 .pill{display:inline-block;border-radius:999px;background:#F3E8DE;color:var(--brown);font-size:12px;font-weight:700;padding:3px 10px;margin-top:6px}
 .back{border:0;background:transparent;font-weight:700;color:var(--brown);padding:8px 0;text-align:left;font-size:15px}
+.facts label{background:#fff;border-radius:14px;padding:10px 12px;font-size:12px;color:var(--soft);font-weight:600;display:flex;flex-direction:column;gap:2px;cursor:pointer}.facts label b{display:block;color:var(--ink);font-size:15px;margin-top:2px}
+.tin{border:0;background:transparent;font:inherit;color:var(--ink);padding:0;margin:0;min-width:0;width:100%;outline:none;border-radius:8px}
+.tin:focus{background:#FFF7EE;box-shadow:0 0 0 2px #EFC9AE}
+.facts .tin{font-size:15px;font-weight:700;min-height:26px}
+.thead .tin.em{font-size:36px;width:56px;flex:0 0 56px;text-align:center}
+.thead .tin.dest{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;line-height:1.15;display:block;resize:none;overflow:hidden}
+.tin.nota{display:block;background:#fff;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;min-height:60px;resize:none;box-sizing:border-box;overflow:hidden}
 .thead{display:flex;align-items:center;gap:12px}.thead .em{font-size:40px}.thead b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:28px;display:block}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.facts div{background:#fff;border-radius:14px;padding:10px 12px;font-size:12px;color:var(--soft);font-weight:600}.facts div b{display:block;color:var(--ink);font-size:15px;margin-top:2px}
 .btns{display:flex;gap:8px}.btns button{flex:1;min-height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
@@ -303,11 +310,12 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   function saveTrip(t,isNew){ return function(){ var d=val('f-d'); if(!d) return false; t.dest=d; t.e=val('f-e'); t.ini=val('f-i'); t.fin=val('f-f'); t.pres=val('f-p'); t.nota=document.getElementById('f-n').value; if(isNew){ t.id=uid(); t.pack=[]; data.viajes.push(t); ui.trip=t.id; saveUi(); } store(); renderViajes(); }; }
   function renderViajes(){ var list=document.getElementById('t-list'), det=document.getElementById('t-det'); var T=data.viajes.find(function(x){return x.id===ui.trip;});
     if(T){ list.style.display='none'; det.style.display='flex'; var dd=daysTo(T.ini), pk=T.pack||[], ok=pk.filter(function(x){return x.d;}).length;
-      det.innerHTML='<button type="button" class="back" id="t-back">‹ Mis viajes</button><div class="thead"><span class="em">'+esc(T.e||'✈️')+'</span><div><b>'+esc(T.dest)+'</b>'+(dd!==null&&dd>0?'<span class="pill">Faltan '+dd+' días</span>':dd===0?'<span class="pill">¡Es hoy! 🎉</span>':'')+'</div></div>'+
-        '<div class="facts"><div>Ida<b>'+(T.ini?fmtD(T.ini):'—')+'</b></div><div>Regreso<b>'+(T.fin?fmtD(T.fin):'—')+'</b></div><div>Presupuesto<b>'+(money(T.pres)||'—')+'</b></div><div>Maleta<b>'+ok+' de '+pk.length+' listo</b></div></div>'+
-        (T.nota?'<div class="card" style="white-space:pre-wrap;font-size:15px;line-height:1.4">'+esc(T.nota)+'</div>':'')+
+      // Todo se edita ahí mismo con un toque, como en Metas (antes: botón «Editar viaje» que abría una ventana).
+      det.innerHTML='<button type="button" class="back" id="t-back">‹ Mis viajes</button><div class="thead"><input class="tin em" id="ti-e" value="'+esc(T.e||'✈️')+'" maxlength="8" aria-label="Emoji del viaje"><div style="flex:1;min-width:0"><textarea class="tin dest" id="ti-d" rows="1" aria-label="A dónde voy">'+esc(T.dest)+'</textarea>'+(dd!==null&&dd>0?'<span class="pill">Faltan '+dd+' días</span>':dd===0?'<span class="pill">¡Es hoy! 🎉</span>':'')+'</div></div>'+
+        '<div class="facts"><label>Ida<input class="tin" type="date" id="ti-i" value="'+esc(T.ini||'')+'"></label><label>Regreso<input class="tin" type="date" id="ti-f" value="'+esc(T.fin||'')+'"></label><label>Presupuesto<input class="tin" id="ti-p" inputmode="decimal" placeholder="$0" value="'+esc(T.pres?money(T.pres):'')+'"></label><label id="ti-m">Maleta<b>'+ok+' de '+pk.length+' listo</b></label></div>'+
+        '<textarea class="tin nota" id="ti-n" placeholder="Toca para escribir: qué quiero hacer, dónde me quedo…" aria-label="Notas del viaje">'+esc(T.nota||'')+'</textarea>'+
         '<h2>QUÉ LLEVAR</h2><div class="newrow"><input id="p-new" placeholder="Ej: pasaporte" aria-label="Qué llevar"><button type="button" id="p-add">Agregar</button></div><div id="p-list" style="display:flex;flex-direction:column;gap:6px"></div>'+
-        '<div class="btns"><button type="button" id="t-edit">Editar viaje</button></div>';
+        '<div class="btns"><button type="button" id="t-del" style="color:#A34A30">Borrar viaje</button></div>';
       // Qué llevar: tiritas de colores como Mi súper y Metas de hoy (antes filas blancas con círculos).
       var PKC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327'],['#F4D9D2','#A34A30'],['#EADFD3','#7A5236']];
       var pl=det.querySelector('#p-list'); pl.style.gap='6px'; pk.forEach(function(p,i){ var C=PKC[i%PKC.length], r=document.createElement('div'); r.className='pkrow'+(p.d?' done':''); r.style.background=C[0]; r.style.borderLeftColor=C[1];
@@ -316,7 +324,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
       var addP=function(){ var inp=det.querySelector('#p-new'), t=inp.value.trim(); if(!t){ inp.focus(); return; } T.pack=pk; pk.push({t:t,d:false}); store(); renderViajes(); var n=document.getElementById('p-new'); if(n) n.focus(); };
       det.querySelector('#p-add').onclick=addP; det.querySelector('#p-new').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); addP(); } };
       det.querySelector('#t-back').onclick=function(){ ui.trip=null; saveUi(); renderViajes(); };
-      det.querySelector('#t-edit').onclick=function(){ openSheet(tripForm(T), saveTrip(T,false), function(){ data.viajes=data.viajes.filter(function(x){return x!==T;}); ui.trip=null; saveUi(); store(); renderViajes(); }); };
+      det.querySelector('#t-del').onclick=function(){ if(!confirm('¿Borrar este viaje? No se puede deshacer.')) return; data.viajes=data.viajes.filter(function(x){return x!==T;}); ui.trip=null; saveUi(); store(); renderViajes(); };
+      var tset=function(id,k,f,re){ var el=det.querySelector(id); el.addEventListener('change',function(){ var v=f?f(el.value):el.value.trim(); if(k==='dest'&&!v){ el.value=T.dest; return; } T[k]=v; store(); if(re) renderViajes(); }); };
+      tset('#ti-e','e'); tset('#ti-d','dest'); tset('#ti-i','ini',null,true); tset('#ti-f','fin'); tset('#ti-n','nota',function(v){ return v; });
+      tset('#ti-p','pres',function(v){ var n=parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n)?'':String(n); },true);
+      ['#ti-n','#ti-d'].forEach(function(q){ var el=det.querySelector(q); el.addEventListener('input',function(){ this.style.height='auto'; this.style.height=this.scrollHeight+'px'; }); setTimeout(function(){ el.dispatchEvent(new Event('input')); },0); });
+      det.querySelector('#ti-d').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); this.blur(); } });
+      det.querySelector('#ti-m').onclick=function(){ var n=det.querySelector('#p-new'); n.scrollIntoView({behavior:'smooth',block:'center'}); n.focus(); };
       return; }
     det.style.display='none'; list.style.display='flex'; list.innerHTML='';
     var V=data.viajes.slice().sort(function(a,b){ return (a.ini||'9')<(b.ini||'9')?-1:1; });
