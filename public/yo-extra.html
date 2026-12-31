@@ -149,6 +149,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 /* La foto grande se abre centrada en lo que se ve de la pantalla, más pequeña si no cabe (antes había que subir y bajar) */
 .viewer.pop{box-sizing:border-box}
 .viewer p{color:#fff;margin:0;font-weight:600;text-align:center}
+/* Foto de la Visión en ventanita clarita como las demás (antes fondo oscuro casi negro) */
+.viewer{background:rgba(51,36,27,.45)!important}
+.viewer .vcard{background:var(--bg);width:100%;max-width:420px;border-radius:24px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 40px rgba(51,36,27,.28)}
+.viewer .vcard img{width:100%;max-height:58vh;object-fit:contain;border-radius:18px;background:#E9D8BE}
+.viewer .vcard p{color:var(--ink);font-size:14px;font-weight:700;text-align:left;margin:2px 2px 0}
+.viewer .vdel{color:#A34A30}
+
 .viewer .btns{width:100%;max-width:360px}.viewer .btns button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
 </head>
@@ -188,7 +195,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 </section>
 
 <div class="sheet" id="sheet"><form id="form"></form></div>
-<div class="viewer" id="viewer"><img id="vw-img" alt=""><p id="vw-cap"></p><div class="btns"><button type="button" id="vw-edit">Editar</button><button type="button" id="vw-del">Quitar</button><button type="button" id="vw-x">Cerrar</button></div></div>
+<div class="viewer" id="viewer"><div class="vcard"><img id="vw-img" alt=""><p id="vw-cap"></p><div class="recb"><button type="button" class="cancel" id="vw-x">Cerrar</button><button type="button" class="cancel vdel" id="vw-del">Quitar</button><button type="button" class="save" id="vw-edit">Editar</button></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
