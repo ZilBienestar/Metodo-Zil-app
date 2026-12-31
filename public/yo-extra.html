@@ -140,6 +140,8 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 /* Ventanita flotante centrada en lo que se ve de la pantalla (antes salía abajo del todo y había que bajar) */
 .sheet.pop{align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
 .sheet.pop form{border-radius:24px;max-height:100%;box-shadow:0 14px 40px rgba(51,36,27,.28)}
+.vprev{width:100%;aspect-ratio:4/3;max-height:40vh;border-radius:16px;background:#E9D8BE center/cover no-repeat}
+.vchg{align-self:flex-start;border:0;border-radius:999px;background:#fff;color:#5E3E28;box-shadow:inset 0 0 0 1.5px #C9A98C;font:700 14px 'Outfit',system-ui,sans-serif;min-height:40px;padding:0 16px}
 .recv{display:flex;flex-direction:column;gap:6px}
 .recv .recimg{width:100%;aspect-ratio:4/3;max-height:52vh;border-radius:18px;background:#E9D8BE center/cover no-repeat}
 .recv small{font-size:12px;font-weight:700;color:var(--soft)}
@@ -284,7 +286,10 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   document.getElementById('vw-x').onclick=closeViewer;
   document.getElementById('vw-del').onclick=function(){ if(vCur<0||!confirm('¿Quitar esta foto de tu vision board?')) return; dropFoto(data.vision[vCur].foto); data.vision.splice(vCur,1); store(); closeViewer(); renderVision(); };
   document.getElementById('vw-edit').onclick=function(){ var it=data.vision[vCur]; if(!it) return; viewer.classList.remove('on');
-    openSheet('<h3>Mi foto</h3><label>¿Qué significa para ti? (opcional)<input id="f-c" value="'+esc(it.cap)+'" placeholder="Ej: Mi casa propia"></label>', function(){ it.cap=val('f-c'); store(); renderVision(); }); };
+    // Editar: cambiar la foto y la frase en la misma ventanita (antes solo la frase).
+    var vf=null; openSheet('<h3>Mi foto</h3><div class="vprev" id="f-vp"></div><button type="button" class="vchg" id="f-vc">📷 Cambiar foto</button><label>¿Qué significa para ti? (opcional)<input id="f-c" value="'+esc(it.cap)+'" placeholder="Ej: Mi casa propia"></label>', function(){ if(vf) it.foto=vf; it.cap=val('f-c'); store(); renderVision(); });
+    var vp=document.getElementById('f-vp'); fotoUrl(it.foto,function(u){ vp.style.backgroundImage='url('+u+')'; });
+    var vc=document.getElementById('f-vc'); vc.onclick=function(){ vc.textContent='Guardando la foto…'; pickFoto(function(f){ vf=f; vp.style.backgroundImage='url('+f.th+')'; vc.textContent='📷 Cambiar foto'; }); }; };
 
   // ---------- Bucket list ----------
   function renderBucket(){ var L=data.bucket, box=document.getElementById('b-list'); box.innerHTML='';
