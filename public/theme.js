@@ -2,6 +2,8 @@
    Cambia los colores al vuelo sin tocar el diseño: cada color #RRGGBB se transforma. Sirve igual dentro de las ventanitas. */
 (function () {
   var cache = {}, mode = 'fem';
+  /* Colores que ZIL quiere tal cual en Sereno: Ingresos (verde azulado) y Gastos (azul) de Finanzas. */
+  var PIN = { '#C9D2A4': '#A3D3D1', '#5A6036': '#35615F', '#EFBCA9': '#AECAEA', '#A34A30': '#39669A' };
   function hex2hsl(h) { var r = parseInt(h.substr(1, 2), 16) / 255, g = parseInt(h.substr(3, 2), 16) / 255, b = parseInt(h.substr(5, 2), 16) / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = 0, hh = 0, d = mx - mn;
     if (d) { s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
@@ -14,6 +16,18 @@
     var a = hex2hsl(u), h = a[0], s = a[1], l = a[2], nh, ns;
     if (s < 0.06 || u === '#FFFFFF') { cache[u] = u === '#FFFFFF' ? u : hsl2hex(212, Math.min(s, 0.06), l); return cache[u]; }
     var warm = h < 58 || h >= 330;
+    /* Pedido de ZIL (31 dic): menos azul. Los pasteles (tarjetas, bolitas) ya no se vuelven todos gris azulado:
+       cafés/arena se quedan cálidos, verdes -> caqui arena, rosados -> azul suave, lilas -> gris azulado. Solo el fondo de la página va azulado.
+       Para volver a como estaba: MENOS_AZUL = false. */
+    var MENOS_AZUL = true;
+    if (MENOS_AZUL && PIN[u]) { cache[u] = PIN[u]; return cache[u]; }
+    if (MENOS_AZUL && l > 0.74 && l <= 0.935) {
+      if (h >= 10 && h < 58) { nh = h < 44 ? h - 4 : 40; ns = s * 0.55; }        /* pasteles café, durazno, amarillo -> arena/café claro */
+      else if (h < 10 || h >= 330) { nh = 210; ns = s * 0.55; }                  /* rosados -> azul suave */
+      else if (h < 170) { nh = 40; ns = s * 0.5; }                               /* verdes -> caqui arena */
+      else if (h < 270) { nh = h; ns = s * 0.7; }
+      else { nh = 215; ns = s * 0.45; }                                          /* lilas -> gris azulado */
+      cache[u] = hsl2hex(nh, Math.min(1, ns), l); return cache[u]; }
     if (warm && l > 0.86) { nh = 210; ns = s * 0.35; }           /* fondos claros cálidos -> gris azulado claro */
     else if (h < 22 || h >= 330) { nh = 212; ns = s * 0.85; }     /* rojos, rosados -> azul */
     else if (h < 44) { nh = h - 2; ns = s * 0.85; }               /* cafés y terracotas: se quedan cálidos (acento café) */
