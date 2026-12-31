@@ -1763,7 +1763,7 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="padding: 14px 8px; font-size: 15px; color: #8A7563; text-align: center">Tu lista está vacía.</span>
           </sc-if>
           <sc-for list="{{ superItems }}" as="q" hint-placeholder-count="4">
-            <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px; min-height: 48px">
+            <div style="{{ q.rowSt }}">
               <button type="button" onClick="{{ q.toggle }}" aria-label="{{ q.aria }}" style="{{ q.box }}"><sc-if value="{{ q.d }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button>
               <sc-if value="{{ q.notEditing }}" hint-placeholder-val="{{ true }}">
               <button type="button" onClick="{{ q.edit }}" aria-label="{{ q.editAria }}" style="{{ q.text }}; border: 0; background: transparent; padding: 0; text-align: left; font-family: inherit; min-height: 44px; min-width: 0; overflow-wrap: anywhere">{{ q.t }}</button>
@@ -5431,7 +5431,8 @@ class Component extends DCLogic {
         set({ letterAdds: (me.state.letterAdds || []).concat([{ t: t, fecha: d.getDate() + ' de ' + M[d.getMonth()] }]), addOpen: false, addDraft: '' }); },
       detos: mkChecks('detos'), inDeto: s.inputs['in-deto'] || '', onDetoIn: setIn('in-deto'), addDeto: addTo('detos', 'in-deto'),
       ...invVals,
-      superItems: mkChecks('super').map((q, i) => { const editing = !!(s.superEd && s.superEd.i === i); return Object.assign(q, rowFoto('super', i), {
+      // Lista de compras con colores como Metas de hoy (antes fondo blanco: 'display: flex; align-items: center; gap: 8px; padding: 2px 4px; min-height: 48px').
+      superItems: mkChecks('super').map((q, i) => { const editing = !!(s.superEd && s.superEd.i === i); return Object.assign(q, rowFoto('super', i), { rowSt: 'display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; min-height: 52px; border-radius: 14px; margin-bottom: 6px; background: ' + NOTA_PAL[i % NOTA_PAL.length],
         del: () => { if (!window.confirm('¿Estás segura de que quieres eliminar "' + q.t + '"?')) return; const old = ((me.state.lists.super || [])[i] || {}).foto; if (old && window.zilFoto) window.zilFoto.remove(old); const L = Object.assign({}, me.state.lists); L.super = (L.super || []).filter((x, j) => j !== i); set({ lists: L }); },
         editing: editing, notEditing: !editing, editVal: editing ? s.superEd.t : '', editAria: 'Cambiar ' + q.t,
         edit: () => set({ superEd: { i: i, t: q.t } }), editInput: (e) => set({ superEd: Object.assign({}, me.state.superEd, { t: e.target.value }) }),
@@ -5454,7 +5455,7 @@ class Component extends DCLogic {
         else S.unshift({ id: 'l' + Date.now().toString(36), title: title, items: items, fotos: fotos });
         const L = Object.assign({}, st.lists); L.super = [];
         set({ saved: S, lists: L, superFrom: null, superSaved: k >= 0 ? 'upd' : 'new', superEd: null }); },
-      savedLists: s.saved.map((l, i) => ({ bg: 'background: ' + ['#C9D2A4', '#EFBCA9', '#F1D48E', '#D9BFA6'][i % 4], title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
+      savedLists: s.saved.map((l, i) => ({ bg: 'background: ' + NOTA_PAL[i % NOTA_PAL.length] /* antes ['#C9D2A4', '#EFBCA9', '#F1D48E', '#D9BFA6'] */, title: l.title, count: l.items.length + (l.items.length === 1 ? ' cosa' : ' cosas'), items: l.items.join(' · '), aria: 'Abrir y editar ' + l.title,
         open: () => set({ savedEd: { i: i, title: l.title, items: l.items.slice(), fotos: l.items.map((t) => (l.fotos || {})[t] || null) } }) })), noSaved: s.saved.length === 0,
       savedEdOn: !!s.savedEd, savedEdTitle: s.savedEd ? s.savedEd.title : '',
       savedEdTitleIn: (e) => set({ savedEd: Object.assign({}, me.state.savedEd, { title: e.target.value }) }),
