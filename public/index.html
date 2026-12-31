@@ -3050,7 +3050,8 @@ window.ZIL_CONFIG = {"url": "https://hgsctrcjitladfisqlbj.supabase.co", "key": "
       var yx = st.yoExtra || {}, dy = EJ.YX();
       if (!(yx.vision || []).length || !(yx.bucket || []).length || !(yx.recuerdos || []).length || !(yx.viajes || []).length) { st.yoExtra = Object.assign({}, dy, yx, { vision: (yx.vision || []).length ? yx.vision : dy.vision, bucket: (yx.bucket || []).length ? yx.bucket : dy.bucket, recuerdos: (yx.recuerdos || []).length ? yx.recuerdos : dy.recuerdos, viajes: (yx.viajes || []).length ? yx.viajes : dy.viajes }); ch = true; }
       var NT = (st.lists && st.lists.notas) || [];
-      if (NT.length === 1 && NT[0].t === 'Preguntarle a mi coach cómo planear las comidas de la semana') { st.lists = Object.assign({}, st.lists, { notas: new Comp({}).state.lists.notas }); ch = true; }
+      // Notas de ejemplo: si todavía no están, se agregan (y se quita la nota de ejemplo vieja). Lo que ella escribió se queda.
+      if (!NT.some(function (x) { return x && x.ej; })) { st.lists = Object.assign({}, st.lists, { notas: NT.filter(function (x) { return !(x && x.t === 'Preguntarle a mi coach cómo planear las comidas de la semana'); }).concat(new Comp({}).state.lists.notas) }); ch = true; }
       if (ch && data) setTimeout(function () { save(comp.state, ['blessedLog', 'yoExtra', 'lists']); }, 0);
     }
     lastView = '';
