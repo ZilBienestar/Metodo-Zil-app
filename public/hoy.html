@@ -250,7 +250,7 @@ body.pop .qsum{display:block}
   function redrawGoals(){ gb.innerHTML=''; drawGoals(G,'d','','Nueva meta de hoy…'); if(POPM) addLink(); }
   drawGoals(G,'d','','Nueva meta de hoy…');
   function addLink(){
-    var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='10px'; lkb.style.fontSize='16px'; lkb.style.fontWeight='800'; lkb.style.minHeight='50px'; lkb.textContent='📅 Ver mis metas de la semana y del día ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
+    var lkb=document.createElement('button'); lkb.type='button'; lkb.className='addc'; lkb.style.marginTop='10px'; lkb.style.fontSize='16px'; lkb.style.fontWeight='800'; lkb.style.minHeight='50px'; lkb.textContent='📅 Ver todas mis metas ›'; lkb.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'inicio', sub:'metas'}); }; gb.appendChild(lkb); }
   if(POPM) addLink();
   var ad=document.createElement('button'); ad.type='button'; ad.className='addc'; ad.textContent='＋ Agregar en mi calendario'; ad.onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'calendario', sub:null}); }; cb.appendChild(ad);
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), nv=document.createElement('div'); nv.className='dnav';
@@ -333,7 +333,8 @@ body.pop .qsum{display:block}
   // Cómo me siento compacto: Agua y Meditar en dos tarjetitas lado a lado; al tocar una se abre chiquito con sus opciones.
   // Horas de sueño en su nubecita amarilla (Cómo me siento se queda sin nubecita, como estaba).
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'); if(!tr) return; var ts=[].slice.call(tr.querySelectorAll('.tl')).find(function(l){ return /^HORAS DE SUEÑO/.test(l.textContent.trim()); }), el=document.getElementById('sleep'); if(!ts||!el) return;
-    var c=document.createElement('div'); c.className='nube'; c.style.background='#F7EBC9'; c.style.borderLeft='4px solid #B08327'; ts.parentNode.insertBefore(c,ts); c.appendChild(ts); c.appendChild(el); })(); }
+    var c=document.createElement('div'); c.className='nube'; c.style.background='#F7EBC9'; c.style.borderLeft='4px solid #B08327'; ts.parentNode.insertBefore(c,ts); c.appendChild(ts); c.appendChild(el);
+    setTimeout(function(){ [].slice.call(c.querySelectorAll('.mini2,.mpan')).forEach(function(x){ c.parentNode.insertBefore(x,c.nextSibling); }); var m=c.parentNode.querySelector('.mini2'); if(m) c.parentNode.insertBefore(m,c.nextSibling); },0); })(); }
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), dr=document.getElementById('drops'), md=document.getElementById('med'); if(!tr||!dr||!md) return;
     var labs=[].slice.call(tr.querySelectorAll('.tl')); labs.forEach(function(l){ if(/^(AGUA|MEDITAR)/.test(l.textContent.trim())) l.style.display='none'; });
     var mtx2=md.nextElementSibling&&md.nextElementSibling.className==='sltx'?md.nextElementSibling:null;
