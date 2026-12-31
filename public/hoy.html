@@ -68,6 +68,14 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .mpan{border-radius:14px;background:rgba(255,255,255,.75);padding:10px 8px;margin-top:4px}.mpan[hidden]{display:none}
 .sltx{font:600 10.5px 'Outfit',sans-serif;color:var(--brown);text-align:center;margin-top:-2px}
 .ex{display:flex;gap:8px;align-items:center;border:0;background:transparent;padding:0 2px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;width:100%;min-height:24px}
+/* Ejercicio de hoy como en la pantalla de los 21 días */
+.vid.exc{flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 12px rgba(51,36,27,.08)}
+.exc .exth{display:grid;place-items:center;width:100%;aspect-ratio:16/7}
+.exc .expl{width:44px!important;height:30px!important;border-radius:9px!important;background:#C0503A!important;font-size:13px!important}
+.exc .exin{display:flex;flex-direction:column;gap:1px;padding:8px 12px 4px;font-family:'Outfit',system-ui,sans-serif}
+.exc .exin strong{font:800 16px 'Outfit',system-ui,sans-serif;color:#120A05}.exc .exin small{font-weight:600;font-size:12px;color:#8A7563}
+.exc .exin span{font:600 13px 'Outfit',system-ui,sans-serif;color:#5B4739}
+.ex.exbtn{justify-content:center;width:calc(100% - 24px);margin:6px 12px 2px;min-height:40px;border:2px solid #E2D2BC;border-radius:12px;font:800 14px 'Outfit',system-ui,sans-serif;color:#33241B}
 .ex i{flex:0 0 auto;width:17px;height:17px;border:1.4px solid var(--line);border-radius:5px;background:var(--box);display:grid;place-items:center;font-style:normal;color:#33241B;font-size:10px}
 .ex.on i{background:var(--brown)}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:calc(100% - 24px);max-width:396px;height:74px;border-radius:30px;background:#765443;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 8px;z-index:5;font-family:'Outfit',sans-serif}
@@ -287,12 +295,14 @@ body.pop .qsum{display:block}
   var VIDS=[['Rutina en casa', '20 min'], ['Estiramiento de mañana', '10 min'], ['Respiración 4 · 6', '3 min'], ['Yoga suave', '15 min'], ['Caminata guiada', '25 min'], ['Meditación corta', '5 min'], ['Cardio sin saltos', '12 min'],       ['Abdomen básico', '8 min'], ['Relajación para dormir', '10 min'], ['Piernas y glúteos', '15 min'], ['Brazos con botellas de agua', '10 min'], ['Movilidad de espalda', '8 min'], ['Baile para activarte', '10 min'], ['Respiración para la ansiedad', '5 min'],       ['Fuerza de cuerpo completo', '20 min'], ['Pilates en el piso', '15 min'], ['Estiramiento de noche', '8 min'], ['Cardio suave', '15 min'], ['Equilibrio y postura', '10 min'], ['Meditación de gratitud', '7 min'], ['Celebra tu día 21', '15 min']], YT=["no3YXyM67Gk", "uJbkKCkWlHo", "61dNReepWpw", "vpURLl8bzUo", "qRgsDSbq8jQ", "CCQPHZ3tpIA", "uUI3d3HBfXE", "htsLKAxiLvw", "0E1cFFTvTpg", "J_W34Q_ByfA", "gJZNlwVQFxs", "ke9DcvSUk1s", "yAmmZQk6VDo", "S9LyGNOEzAY", "gwwG0R-9Ep4", "YlyPu0IzyIU", "N39keWqMDxE", "Fqx4fhPdf88", "qksc8nca1E8", "i4RaX3bs31w", "0qbz62mhbu8"];
   var exSt=Object.assign({}, (h&&h.state.exSt)||{}), exDirty=false, eb=document.getElementById('exs');
   var di=0; while(di<20&&exSt[di]===1&&!(d.exDay===di)) di++; if(typeof d.exDay==='number') di=d.exDay;
-  var vb=document.createElement('button'); vb.type='button'; vb.className='vid'; vb.innerHTML='<b>▶</b><span><em>Día '+(di+1)+' de 21</em>'+VIDS[di][0]+' · '+VIDS[di][1]+'</span>';
+  // Como la pantalla de los 21 días: cuadrito con la imagen del video de YouTube, el botón de play, el día y el botón para marcar.
+  var EXTH=['#6B7043','#B5543A','#C9973B','#7A5236','#C0632A','#B86F82'];
+  var vb=document.createElement('button'); vb.type='button'; vb.className='vid exc'; vb.innerHTML='<span class="exth" style="background:'+(YT[di]?'url(https://i.ytimg.com/vi/'+YT[di]+'/mqdefault.jpg) center/cover no-repeat, ':'')+'linear-gradient(150deg,'+EXTH[di%6]+',#33241B)"><b class="expl">▶</b></span><span class="exin"><strong>Día '+(di+1)+' <small>de 21</small></strong><span>'+VIDS[di][0]+' · '+VIDS[di][1]+'</span></span>';
   vb.setAttribute('aria-label','Ver el video del día '+(di+1)+': '+VIDS[di][0]);
   vb.onclick=function(e){ if(e) e.stopPropagation(); if(!YT[di]) return; if(timer) flush(); try{ if(window.parent.zilVideo){ window.parent.zilVideo(YT[di], 'ejercicio'); return; } }catch(er){} window.open('https://youtu.be/'+YT[di],'_blank','noopener'); }; eb.appendChild(vb);
-  var xb=document.createElement('button'); xb.type='button'; xb.className='ex';
+  var xb=document.createElement('button'); xb.type='button'; xb.className='ex exbtn';
   var XS={1:['✓','#A9B67E','🔒 Completado'],2:['–','#EDCB7E','A medias'],3:['✕','#E09A85','No completado']};
-  function drX(){ var v=XS[exSt[di]]; xb.classList.toggle('on',!!v); xb.disabled=false; xb.setAttribute('aria-label','Ejercicio de hoy: '+(v?v[2].replace('🔒 ',''):'sin marcar')+'. Toca para cambiar'); xb.innerHTML='<i style="'+(v?'background:'+v[1]+';border-color:'+v[1]:'')+'">'+(v?v[0]:'')+'</i>'+(v?v[2]:'Marcar como completado'); }
+  function drX(){ var v=XS[exSt[di]]; xb.classList.toggle('on',!!v); xb.disabled=false; xb.setAttribute('aria-label','Ejercicio de hoy: '+(v?v[2].replace('🔒 ',''):'sin marcar')+'. Toca para cambiar'); xb.innerHTML=(v?v[2].replace('🔒 ',''):'Marcar'); xb.style.background=v?v[1]:'#FFFFFF'; xb.style.borderColor=v?v[1]:'#E2D2BC'; }
   xb.onclick=function(e){ if(e) e.stopPropagation(); var c=exSt[di]||0; c=(c+1)%4; if(c) exSt[di]=c; else delete exSt[di]; d.exDay=di; exDirty=true; drX(); save(); }; drX(); eb.appendChild(xb);
   var MO=[['Muy mal','M8 16.5c1.5-2 6.5-2 8 0'],['Mal','M8.5 16c1.5-1 5.5-1 7 0'],['Regular','M8.5 15.5h7'],['Bien','M8.5 14.5c1.5 1 5.5 1 7 0'],['Muy bien','M8 14c1.5 2.5 6.5 2.5 8 0']];
   var mb=document.getElementById('moods'); function drM(){ mb.querySelectorAll('button').forEach(function(x,i){ x.classList.toggle('on',mood===i); }); }
