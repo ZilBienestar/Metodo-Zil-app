@@ -304,7 +304,8 @@ body.pop .qsum{display:block}
     var st=QSt[k]||(Date.now()-run*DAYMS), cur=Math.max(1,Math.min(21,Math.floor((Date.now()-st)/DAYMS)+1)), ok=!!A[cur], b=document.getElementById('q-'+k);
     b.classList.toggle('lock',ok); b.disabled=ok; b.innerHTML='<span class="pt">'+(ok?'✓ Completado':'⏳ Sin completar')+'</span><span class="pb">'+q[1]+'</span><span class="pg">'+(ok?'🔒 Se abre mañana':'Día '+cur+' · toca para contestar ›')+'</span>'; if(ok) qOk++;
     b.onclick=function(){ if(ok) return; if(timer) flush(); var hh=host(); if(hh) hh.setState({hoyPop:null, tab:'yo', sub:k, qDraft:'', envOpen:false, envOpening:false}); }; });
-  var qs=document.getElementById('q-sum'); if(qs){ qs.textContent=qOk===2?'🌟 ¡Completaste las 2 de hoy!':qOk+' de 2 completadas hoy'; qs.className='qsum'+(qOk===2?' ok':''); }
+  // Conciencia: se quitó el contador «0 de 2 completadas hoy» (ella no lo quiere). Para volver a mostrarlo: Q_SUM = true.
+  var Q_SUM=false; var qs=document.getElementById('q-sum'); if(qs&&!Q_SUM) qs.style.display='none'; if(qs&&Q_SUM){ qs.textContent=qOk===2?'🌟 ¡Completaste las 2 de hoy!':qOk+' de 2 completadas hoy'; qs.className='qsum'+(qOk===2?' ok':''); }
   var BL=(h&&h.state.blessed)||[], bd=!!(h&&h.state.blessedDate===TK), bt=document.getElementById('bend');
   bt.classList.toggle('lock',bd); bt.disabled=bd; document.getElementById('bend-t').textContent=bd?'🔒 Completado':'⏳ Pendiente';
   document.getElementById('bend-b').textContent=bd?BL.filter(function(x){ return String(x||'').trim(); }).map(function(x){ return '✨ '+x; }).join(' · '):'👼 Tus 3 cosas lindas';
