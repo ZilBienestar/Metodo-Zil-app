@@ -17,6 +17,13 @@ markup = xdc.replace(re.search(r'<helmet>.*?</helmet>', xdc, re.S).group(0), '')
 markup = re.sub(r'<!--.*?-->', '', markup, flags=re.S)
 logic = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', src, re.S).group(1)
 
+# Versión en las ventanitas internas para que el celular no muestre una copia vieja guardada.
+import time as _t
+_V = str(int(_t.time()))
+assert "'/yo-extra.html?s='" in logic and 'src="/hoy.html"' in markup
+logic = logic.replace("'/yo-extra.html?s='", "'/yo-extra.html?v=" + _V + "&s='")
+markup = markup.replace('src="/hoy.html"', 'src="/hoy.html?v=' + _V + '"')
+
 # Ajustes: agregar "Empezar de cero" para borrar los datos de prueba de este celular.
 old_settings = "const settings = ['Notificaciones', 'Recordatorios', 'Privacidad', 'Ayuda'].map((l) => ({ l: l }));"
 assert old_settings in logic, 'no encontré la lista de Ajustes'

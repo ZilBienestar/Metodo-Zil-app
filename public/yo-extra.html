@@ -125,8 +125,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .sheet{position:fixed;inset:0;background:rgba(51,36,27,.45);display:none;align-items:flex-end;z-index:20}.sheet.on{display:flex}
 .sheet form{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 28px;display:flex;flex-direction:column;gap:10px}
 /* Ventanita flotante centrada en lo que se ve de la pantalla (antes salía abajo del todo y había que bajar) */
-.sheet.pop{position:absolute;bottom:auto;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.sheet.pop{align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
 .sheet.pop form{border-radius:24px;max-height:100%;box-shadow:0 14px 40px rgba(51,36,27,.28)}
+.recv{display:flex;flex-direction:column;gap:6px}
+.recv .recimg{width:100%;aspect-ratio:4/3;max-height:52vh;border-radius:18px;background:#E9D8BE center/cover no-repeat}
+.recv small{font-size:12px;font-weight:700;color:var(--soft)}
+.recv p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.recb{display:flex;gap:8px;margin-top:6px}.recb button{flex:1;margin:0}
 .sheet h3{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--soft)}
 .sheet input,.sheet textarea{border:2px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;font-size:15px;font-weight:500;color:var(--ink)}
@@ -142,7 +147,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .viewer{position:fixed;inset:0;background:rgba(20,12,8,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;padding:16px}.viewer.on{display:flex}
 .viewer img{max-width:100%;max-height:72vh;border-radius:14px;object-fit:contain}
 /* La foto grande se abre centrada en lo que se ve de la pantalla, más pequeña si no cabe (antes había que subir y bajar) */
-.viewer.pop{position:absolute;bottom:auto;box-sizing:border-box;border-radius:0}
+.viewer.pop{box-sizing:border-box}
 .viewer p{color:#fff;margin:0;font-weight:600;text-align:center}
 .viewer .btns{width:100%;max-width:360px}.viewer .btns button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
@@ -221,16 +226,18 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   function openSheet(html, save, del){ form.innerHTML=html+'<button type="submit" class="save">Guardar</button>'+(del?'<button type="button" class="del" id="f-del">Borrar</button>':'')+'<button type="button" class="cancel" id="f-x">Cancelar</button>';
     onSave=save; placeSheet(); sheet.classList.add('on'); fitSheet(); document.getElementById('f-x').onclick=closeSheet; if(del) document.getElementById('f-del').onclick=function(){ if(confirm('¿Borrar esto? No se puede deshacer.')){ del(); closeSheet(); } };
     if(window.zilLang&&lang()==='en') window.zilLang('en'); var first=form.querySelector('input,textarea'); }
-  // Pone la ventanita en la parte de la pantalla que se ve ahora (esta página va dentro de la app y es muy alta).
-  function placeSheet(){ var fe=null, pw=null; try{ fe=window.frameElement; pw=window.parent; }catch(e){}
-    if(!fe||!pw){ sheet.classList.remove('pop'); sheet.style.top=sheet.style.height=''; return; }
-    var r=fe.getBoundingClientRect(), vh=pw.innerHeight, nav=96, top=Math.max(0,-r.top), bot=Math.min(r.height, vh-nav-r.top);
-    if(bot-top<260) bot=Math.min(r.height, top+Math.max(260, vh-r.top));
-    sheet.classList.add('pop'); sheet.style.top=top+'px'; sheet.style.height=Math.max(200,bot-top)+'px'; }
-  // Si la página es cortica y la ventanita no cabe, la página crece un poquito mientras está abierta.
-  function fitSheet(){ if(!sheet.classList.contains('pop')) return; var need=form.scrollHeight+28, have=parseFloat(sheet.style.height)||0;
-    if(need>have){ var top=parseFloat(sheet.style.top)||0; document.body.style.minHeight=(top+need)+'px'; sheet.style.height=need+'px'; } }
-  function closeSheet(){ sheet.classList.remove('on'); onSave=null; document.body.style.minHeight=''; }
+  // Ventanitas a pantalla completa: mientras están abiertas, esta página (que va dentro de la app) cubre toda la pantalla,
+  // así la ventanita sale centrada y no se ve nada raro arriba ni abajo. Al cerrar, todo vuelve a su lugar.
+  var lifted=null;
+  function lift(on){ var fe=null, pd=null; try{ fe=window.frameElement; pd=fe&&fe.ownerDocument; }catch(e){} if(!fe||!pd) return false;
+    if(on&&!lifted){ var r=fe.getBoundingClientRect(), ph=pd.createElement('div'); ph.style.height=r.height+'px'; fe.parentNode.insertBefore(ph,fe);
+      lifted={ph:ph, st:fe.getAttribute('style')||'', y:window.scrollY}; window.__zilLifted=1; fe.style.cssText+=';position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;min-height:0;z-index:9999;border:0;margin:0';
+      fe.setAttribute('scrolling','yes'); window.scrollTo(0,lifted.y); }
+    else if(!on&&lifted){ fe.setAttribute('style',lifted.st); fe.setAttribute('scrolling','no'); lifted.ph.remove(); lifted=null; window.__zilLifted=0; }
+    return true; }
+  function placeSheet(){ if(lift(true)) sheet.classList.add('pop'); else sheet.classList.remove('pop'); }
+  function fitSheet(){}
+  function closeSheet(){ sheet.classList.remove('on'); onSave=null; if(!viewer.classList.contains('on')) lift(false); }
   sheet.addEventListener('click',function(e){ if(e.target===sheet) closeSheet(); });
   form.onsubmit=function(e){ e.preventDefault(); if(onSave&&onSave()!==false) closeSheet(); };
   function val(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
@@ -251,14 +258,11 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     p.onclick=function(){ p.textContent='…'; pickFoto(function(f){ data.vision.push({id:uid(),foto:f,cap:''}); store(); renderVision(); }); }; g.appendChild(p); }
   document.getElementById('v-quote').onclick=function(){ openSheet('<h3>Mi frase</h3><label>Tu frase para tu vision board<textarea id="f-q" style="min-height:90px">'+esc(data.vq||VQ_DEF())+'</textarea></label>',
     function(){ data.vq=val('f-q'); store(); renderVision(); }); };
-  function placeViewer(){ var fe=null, pw=null; try{ fe=window.frameElement; pw=window.parent; }catch(e){} var img=document.getElementById('vw-img');
-    if(!fe||!pw){ viewer.classList.remove('pop'); img.style.maxHeight=''; return; }
-    var r=fe.getBoundingClientRect(), vh=pw.innerHeight, top=Math.max(0,-r.top), h=Math.min(vh-96, r.height+Math.min(0,r.top)) - Math.max(0,r.top);
-    h=Math.max(h, 360); if(top+h>r.height) document.body.style.minHeight=(top+h)+'px';
-    viewer.classList.add('pop'); viewer.style.top=top+'px'; viewer.style.height=h+'px'; img.style.maxHeight=Math.max(140,h-190)+'px'; }
-  viewer.addEventListener('click',function(e){ if(e.target===viewer){ viewer.classList.remove('on'); document.body.style.minHeight=''; } });
-  document.getElementById('vw-x').onclick=function(){ viewer.classList.remove('on'); document.body.style.minHeight=''; };
-  document.getElementById('vw-del').onclick=function(){ if(vCur<0||!confirm('¿Quitar esta foto de tu vision board?')) return; dropFoto(data.vision[vCur].foto); data.vision.splice(vCur,1); store(); viewer.classList.remove('on'); renderVision(); };
+  function placeViewer(){ if(lift(true)) viewer.classList.add('pop'); }
+  function closeViewer(){ viewer.classList.remove('on'); if(!sheet.classList.contains('on')) lift(false); }
+  viewer.addEventListener('click',function(e){ if(e.target===viewer) closeViewer(); });
+  document.getElementById('vw-x').onclick=closeViewer;
+  document.getElementById('vw-del').onclick=function(){ if(vCur<0||!confirm('¿Quitar esta foto de tu vision board?')) return; dropFoto(data.vision[vCur].foto); data.vision.splice(vCur,1); store(); closeViewer(); renderVision(); };
   document.getElementById('vw-edit').onclick=function(){ var it=data.vision[vCur]; if(!it) return; viewer.classList.remove('on');
     openSheet('<h3>Mi foto</h3><label>¿Qué significa para ti? (opcional)<input id="f-c" value="'+esc(it.cap)+'" placeholder="Ej: Mi casa propia"></label>', function(){ it.cap=val('f-c'); store(); renderVision(); }); };
 
@@ -387,9 +391,16 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     L.slice().sort(function(a,b){ return (b.f||'')<(a.f||'')?-1:1; }).forEach(function(m){ var b=document.createElement('button'); b.type='button'; b.className='mem'+(ui.rHi===m.id?' hi':''); b.id='m-'+m.id; b.style.background=recCol(m,L.indexOf(m));
       b.innerHTML='<span style="flex:1;min-width:0"><b>'+esc(fmtD(m.f))+'</b><span>'+esc(m.t)+'</span></span>'+(m.foto?'<span class="mini"></span>':'');
       if(m.foto) fotoUrl(m.foto,function(u){ b.querySelector('.mini').style.backgroundImage='url('+u+')'; });
-      b.onclick=function(){ editRec(m); }; box.appendChild(b); }); }
+      b.onclick=function(){ showRec(m); }; box.appendChild(b); }); }
+  // Ver un recuerdo como una tarjetita: primero la foto grande, y abajo pequeñito la fecha y qué pasó.
+  function showRec(m){ placeSheet();
+    form.innerHTML='<div class="recv">'+(m.foto?'<div class="recimg" id="rv-img"></div>':'')+'<small>'+esc(fmtD(m.f))+'</small><p>'+esc(m.t)+'</p></div>'+
+      '<div class="recb"><button type="button" class="cancel" id="rv-x">Cerrar</button><button type="button" class="save" id="rv-e">Editar</button></div>';
+    if(m.foto) fotoUrl(m.foto,function(u){ var e=document.getElementById('rv-img'); if(e) e.style.backgroundImage='url('+u+')'; });
+    onSave=null; sheet.classList.add('on');
+    document.getElementById('rv-x').onclick=closeSheet; document.getElementById('rv-e').onclick=function(){ editRec(m); }; }
   function editRec(m){ var isNew=!m; m=m||{id:uid(),t:'',f:today()};
-    openSheet('<h3>'+(isNew?'Nuevo recuerdo':'Mi recuerdo')+'</h3><label>Fecha<input type="date" id="f-f" value="'+esc(m.f)+'"></label><label>¿Qué pasó? ¿Qué quieres recordar?<textarea id="f-t" placeholder="Ej: El día que mi hijo me abrazó en el aeropuerto…">'+esc(m.t)+'</textarea></label>'+fotoField(m.foto),
+    openSheet('<h3>'+(isNew?'Nuevo recuerdo':'Mi recuerdo')+'</h3><label>Fecha<input type="date" id="f-f" value="'+esc(m.f)+'"></label><label>¿Qué pasó? ¿Qué quieres recordar?<textarea id="f-t" style="min-height:80px" placeholder="Ej: El día que mi hijo me abrazó en el aeropuerto…">'+esc(m.t)+'</textarea></label>'+fotoField(m.foto),
       function(){ var t=document.getElementById('f-t').value.trim(); if(!t) return false; if(m.foto&&m.foto!==tmpFoto) dropFoto(m.foto); m.t=t; m.f=val('f-f')||today(); m.foto=tmpFoto||undefined; if(isNew){ var R=data.recuerdos, last=R.length?R[R.length-1]:null, lc=last?(typeof last.c==='number'?last.c:R.length-1)%SLIP.length:-1; m.c=(lc+1)%SLIP.length; R.push(m); } store(); renderRec(); },
       isNew?null:function(){ dropFoto(m.foto); data.recuerdos=data.recuerdos.filter(function(x){ return x!==m; }); store(); renderRec(); }); wireFoto(); }
   document.getElementById('r-add').onclick=function(){ editRec(null); };
@@ -406,7 +417,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 /* La ventanita crece con su contenido: así no queda un rectángulo vacío abajo ni dos scrolls */
 (function(){ var fe=null; try{ fe=window.frameElement; }catch(e){} if(!fe) return;
   fe.style.minHeight='0'; fe.setAttribute('scrolling','no');
-  var last=0; function fit(){ var h=Math.ceil(document.body.getBoundingClientRect().height)+8; if(Math.abs(h-last)>2){ last=h; fe.style.height=h+'px'; } }
+  var last=0; function fit(){ if(window.__zilLifted) return; var h=Math.ceil(document.body.getBoundingClientRect().height)+8; if(Math.abs(h-last)>2){ last=h; fe.style.height=h+'px'; } }
   fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(document.body); setInterval(fit,700);
   document.documentElement.style.overflow='hidden'; })();
 </script>
