@@ -59,9 +59,11 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .sl.on i{background:var(--slc,#C9D2A4);border-color:var(--slb,#6B7043)}
 .med{display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}.trio .med button,.med button{border:2px solid #E3D5E8!important;background:#fff!important;border-radius:999px;min-height:36px;padding:0 8px;font:700 12px 'Outfit',sans-serif;color:#6A4A7E!important;white-space:nowrap}.trio .med button.on,.med button.on{background:#8C6FA8!important;border-color:#8C6FA8!important;color:#fff!important}
 .mini2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.mc{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-family:'Outfit',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.mc{display:flex;align-items:center;gap:8px;min-height:40px;padding:3px 10px;border-radius:14px;border:0;border-left:4px solid var(--mcc,#C9973B);background:var(--mcb,#fff);font-family:'Outfit',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .mc .mi{font-size:22px}.mc .mt{display:flex;flex-direction:column;flex:1;min-width:0}.mc b{font-size:14px}.mc small{font-size:11.5px;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc b{white-space:nowrap}
-.mc .mv{font-size:18px;color:#8A7563;transition:transform .15s}.mc.on .mv{transform:rotate(90deg)}.mc.on{border-color:#7A5236}.mc.has{background:#F4F7EC}
+.mc .mv{font-size:18px;color:#8A7563;transition:transform .15s}.mc.on .mv{transform:rotate(90deg)}.mc.on{box-shadow:0 0 0 2px #7A5236}
+/* Agua azulita y Meditar lila, más angostitas (antes blancas de 56px de alto) */
+.mc[data-k="w"]{--mcb:#DCEBF2;--mcc:#5B9BB5}.mc[data-k="m"]{--mcb:#EADFF2;--mcc:#8C6FA8}
 .mpan .drops{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 6px}.mpan .drops::-webkit-scrollbar{display:none}.mpan .drops .drop{flex:0 0 auto}
 .mpan{border-radius:14px;background:rgba(255,255,255,.75);padding:10px 8px;margin-top:4px}.mpan[hidden]{display:none}
 .sltx{font:600 10.5px 'Outfit',sans-serif;color:var(--brown);text-align:center;margin-top:-2px}
@@ -73,6 +75,7 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .nav div.on{background:#F3C46B;color:#4A3226}.nav svg{width:22px;height:22px}
 .trio{border:1.6px solid var(--line);border-radius:16px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.3)}
 .tl{text-align:center;font-size:11px;letter-spacing:.12em}
+.nube{border-radius:14px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:4px;margin:4px 0}
 .trio .moods{justify-content:center;gap:6px}.trio .moods button{flex:0 0 36px;height:28px}
 .trio .drops{display:flex;justify-content:center;gap:5px}
 .trio .drop{width:26px;height:30px;border:0;border-radius:0;background:transparent}.trio .drop svg{width:24px;height:28px}.trio .drop.on{background:transparent}
@@ -103,6 +106,11 @@ body.pop .phone{min-height:0;padding:4px;background:transparent}body.pop .frame{
 body.pop .trio{border:0;background:transparent;gap:8px}body.pop .trio .tl{font-size:12px;margin-top:4px}
 body.pop .ck{min-height:34px;font-size:15px}body.pop .ck i{width:20px;height:20px;font-size:11px}
 body.pop .qp{padding:14px;min-height:96px;gap:4px;align-items:center;text-align:center}body.pop .qp .pb{font-size:17px}body.pop .qp .pg{font-size:12px}body.pop .qp .pt{font-size:11px;padding:3px 10px}body.pop .two2{grid-template-columns:1fr;gap:10px}
+/* Cosas lindas: cada línea en su tirita de color (como Metas de hoy) */
+.lin-row{display:flex;align-items:center;gap:10px;border-left:4px solid var(--lc,#C9973B);background:var(--lb,#F7EBC9);border-radius:10px;padding:5px 8px}
+.lin-row input,.lin-row span{border:0!important;background:transparent!important;padding:8px 4px!important;font-weight:600}
+.lin-row b{background:#FFFFFF!important}
+.lin-go{border:0;border-radius:999px;background:#7A5236;color:#fff;font:700 14px 'Outfit',sans-serif;min-height:42px;padding:0 18px;cursor:pointer;align-self:center}
 .lin-row{display:flex;align-items:center;gap:10px}.lin-row b{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#F8E6B4;color:#6B4E12;display:grid;place-items:center;font:700 14px 'Outfit',sans-serif}
 .lin-row input,.lin-row span{flex:1;min-width:0;border:1.6px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink)}
 .lin-row span{background:#FBF6EE}
@@ -223,10 +231,11 @@ body.pop .qsum{display:block}
   function drawGoals(L,lk2,head,ph){
     if(POPM&&!head){ var ht=document.createElement('div'); ht.className='mhint'; ht.textContent='Toca el cuadrito para marcar · toca el nombre para cambiarlo'; gb.appendChild(ht); }
     if(POPM&&head){ var hd=document.createElement('div'); hd.className='mhead'; hd.textContent=head; gb.appendChild(hd); }
-    L.forEach(function(g){ var key=WK+':'+g.id+'-'+TI, v=tbl[key]||0, row=document.createElement('div'); row.className='mrow';
+    var MRC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327'],['#F4D9D2','#A34A30'],['#EADFD3','#7A5236']];
+    L.forEach(function(g,gi){ var key=WK+':'+g.id+'-'+TI, v=tbl[key]||0, row=document.createElement('div'); row.className='mrow';
       if(!POPM){ var b=document.createElement('button'); b.type='button'; b.className='ck'+(v===1?' on':v===3?' no':''); b.innerHTML='<i>'+['','✓','½','✕'][v]+'</i><span></span>'+(v===1?'<small>🔒 Completado</small>':''); b.querySelector('span').textContent=g.t; b.disabled=v===1; gb.appendChild(b); return; }
       var STC=[null,['#A9B67E','#33241B','✓','Completado'],['#EDCB7E','#33241B','–','A medias'],['#E09A85','#33241B','✕','No completado']]; /* antes #6B7043 #C9973B #B5543A */
-      row.className='mrow2';
+      row.className='mrow2'; row.style.background=MRC[gi%5][0]; row.style.borderLeft='4px solid '+MRC[gi%5][1]; row.style.borderRadius='10px'; row.style.margin='3px 0'; row.style.padding='4px 6px 4px 8px'; /* filas de colores como Metas de hoy en la app */
       row.innerHTML='<textarea class="mname" rows="1" placeholder="Escribe tu meta"></textarea><button type="button" class="mcell"></button>';
       var nb=row.querySelector('.mname'), cb2=row.querySelector('.mcell'); nb.value=g.t; nb.setAttribute('aria-label','Meta: '+g.t+'. Toca para cambiarla');
       function fit(){ nb.style.height='auto'; nb.style.height=nb.scrollHeight+'px'; } setTimeout(fit,0); nb.addEventListener('input',fit);
@@ -305,17 +314,27 @@ body.pop .qsum{display:block}
   var POP=(location.search.match(/pop=(\w+)/)||[])[1];
   if(POP){ document.body.classList.add('pop'); var el=document.querySelector('[data-pop="'+POP+'"]'); if(el) el.classList.add('on'); }
   // Cosas lindas de hoy (las mismas 3 de Mi día bendecido): al guardar, candado hasta mañana
+  var LINC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327']];
+  function linCol(r,i){ r.style.setProperty('--lb',LINC[i%3][0]); r.style.setProperty('--lc',LINC[i%3][1]); }
   function renderLin(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK;
     var cur=(st.blessedDate&&st.blessedDate!==TK)?['','','']:(st.blessed||['','','']).slice(0,3); while(cur.length<3) cur.push('');
-    if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><span></span>'; r.querySelector('span').textContent=v; box.appendChild(r); });
-      var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l); return; }
-    var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'">'; var x=r.querySelector('input'); x.value=v||''; box.appendChild(r); return x; });
+    if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><span></span>'; r.querySelector('span').textContent=v; box.appendChild(r); });
+      var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l);
+      // Botón para ir a todas sus cosas lindas (Mi día bendecido, en Yo). Volver regresa a Hoy.
+      var go=function(){ var h3=host(); if(h3) h3.setState({tab:'yo', sub:'bendecido', hoyPop:null, backTab:'inicio'}); }; l.style.cursor='pointer'; l.setAttribute('role','button'); l.tabIndex=0; l.onclick=go;
+      var g=document.createElement('button'); g.type='button'; g.className='lin-go'; g.textContent='👼 Ver mis cosas lindas'; g.onclick=go; box.appendChild(g); return; }
+    var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'">'; var x=r.querySelector('input'); x.value=v||''; box.appendChild(r); return x; });
     var sb=document.createElement('button'); sb.type='button'; sb.className='lin-save'; sb.textContent='Guardar mi día'; box.appendChild(sb);
     sb.onclick=function(){ var b=ins.map(function(x){ return x.value.trim(); }); if(!b.some(Boolean)){ ins[0].focus(); return; } var h2=host(); if(!h2) return;
       var L=Object.assign({}, h2.state.blessedLog||{}); L[TK]=b; if(timer) flush(); var pt={blessed:b, blessedSaved:true, blessedDate:TK, blessedLog:L}; if(POPQ&&h2.setStateQuiet){ h2.setStateQuiet(pt); box.innerHTML=''; renderLin(); } else h2.setState(pt); }; }
   renderLin();
   if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   // Cómo me siento compacto: Agua y Meditar en dos tarjetitas lado a lado; al tocar una se abre chiquito con sus opciones.
+  // Cómo me siento: el ánimo y las horas de sueño van cada uno en su nubecita de color.
+  if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'); if(!tr) return; var tls=[].slice.call(tr.querySelectorAll('.tl'));
+    function wrap(lab,el,bg,bd){ if(!lab||!el) return; var c=document.createElement('div'); c.className='nube'; c.style.background=bg; c.style.borderLeft='4px solid '+bd; lab.parentNode.insertBefore(c,lab); c.appendChild(lab); c.appendChild(el); }
+    var tm=tls.find(function(l){ return /^CÓMO ME SIENTO/.test(l.textContent.trim()); }), ts=tls.find(function(l){ return /^HORAS DE SUEÑO/.test(l.textContent.trim()); });
+    wrap(tm, document.getElementById('moods'), '#F4D9D2', '#A34A30'); wrap(ts, document.getElementById('sleep'), '#F7EBC9', '#B08327'); })(); }
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), dr=document.getElementById('drops'), md=document.getElementById('med'); if(!tr||!dr||!md) return;
     var labs=[].slice.call(tr.querySelectorAll('.tl')); labs.forEach(function(l){ if(/^(AGUA|MEDITAR)/.test(l.textContent.trim())) l.style.display='none'; });
     var mtx2=md.nextElementSibling&&md.nextElementSibling.className==='sltx'?md.nextElementSibling:null;

@@ -347,6 +347,11 @@ main{display:flex;flex-direction:column;gap:18px}
     <div class="notes" id="tlist"></div>
     <form class="add" id="taddf"><input id="tin" placeholder="Escribe una tarea nueva…" aria-label="Nueva tarea" autocomplete="off"><button class="btn g" type="submit">Asignar</button></form>
   </section>
+  <section class="card sec" aria-labelledby="h-cambios" style="grid-column:1/-1">
+    <h3 id="h-cambios">🔒 Cambios en días pasados</h3>
+    <p class="sub">Cada vez que cambia una meta de un día que ya pasó, aquí ves la fecha, la hora y qué cambió.</p>
+    <div class="notes" id="cambios"></div>
+  </section>
   <!-- Quitar una clienta de la lista (su cuenta de la app no se borra) -->
   <div style="grid-column:1/-1;display:flex;justify-content:center;margin-top:8px"><button type="button" id="cdel" style="border:2px solid #E9C4B8;border-radius:999px;background:#FFFFFF;color:#A34A30;font-weight:700;font-size:14px;min-height:44px;padding:0 18px">🗑️ Quitar de mis clientas</button></div>
 </div>
@@ -659,6 +664,11 @@ function render(){const c=cur();
  const NT=notas(c.id);$('notes').innerHTML=NT.length?NT.map(n=>`<div class="nt"><small>${esc(n[0])}</small>${esc(n[1])}</div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">Todavía no tienes notas con ella.</p>';
  $('chips').innerHTML=MSGS.map((m,i)=>`<button type="button" data-m="${i}">${esc(m.slice(0,26))}…</button>`).join('');
  const T=TAREAS.filter(t=>t.user_id===c.id),TE=[['Pendiente','background:#EDE3D5;color:#5E4B3D'],['Hecha · por revisar','background:#C9973B;color:#2E2016'],['Revisada','background:#E3E1CC;color:#4F5330']];
+ { const MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], L=(c.d.editLog||[]).slice().reverse();
+   const fd=k=>{ if(!k) return ''; const p=String(k).split('-'); return (+p[2])+' '+MC[+p[1]-1]; };
+   $('cambios').innerHTML=L.length?L.map(x=>{ const d=new Date(x.at); const h=d.getHours(), m=String(d.getMinutes()).padStart(2,'0');
+     return `<div class="nt"><small>${d.getDate()} ${MC[d.getMonth()]} ${d.getFullYear()} · ${(h%12)||12}:${m} ${h<12?'a. m.':'p. m.'}</small>${esc(x.que)} «${esc(x.meta||'')}» del ${esc(fd(x.dia))}: ${esc(x.de)} → <b>${esc(x.a)}</b></div>`; }).join('')
+     :'<p class="sub" style="margin:0">Todavía no ha cambiado nada de días pasados.</p>'; }
  $('tlist').innerHTML=T.length?T.map(t=>`<div class="task"><span class="tx">${esc(t.texto)}</span><span class="chip" style="${TE[t.estado][1]}">${TE[t.estado][0]}</span>${t.estado===1?`<button type="button" class="btn g" data-rev="${t.id}" style="min-height:40px">Marcar revisada</button>`:''}<button type="button" class="tdel" data-tdel="${t.id}" aria-label="Quitar la tarea: ${esc(t.texto)}">✕</button></div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">Todavía no le has asignado tareas.</p>';
  const off=TOOLS.find(t=>!c.on.includes(t[0]));$('ptile').style.display=off?'':'none';if(off)$('ptile').querySelector('b').textContent=off[1];
  $('ok').textContent='';list();home();}
