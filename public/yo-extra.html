@@ -170,6 +170,12 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .viewer .vcard img{width:100%;max-height:58vh;object-fit:contain;border-radius:18px;background:#E9D8BE}
 .viewer .vcard p{color:var(--ink);font-size:14px;font-weight:700;text-align:left;margin:2px 2px 0}
 .viewer .vdel{color:#A34A30}
+/* Visión: como una foto impresa (polaroid), sin botones; tocar la foto o la frase = Editar */
+.viewer .vcard{background:#FFFFFF!important;padding:12px 12px 16px!important;border-radius:6px!important;transform:rotate(-1.2deg);max-width:360px!important}
+.viewer .vcard img{border-radius:2px!important;background:#F3EBDD!important}
+.viewer .vcard p{font-family:'DM Serif Display',Georgia,serif!important;font-weight:400!important;font-style:italic;font-size:19px!important;text-align:center!important;color:#4A3226!important;margin:8px 4px 0!important;min-height:22px}
+.viewer .vcard .recb{display:none!important}
+
 
 .viewer .btns{width:100%;max-width:360px}.viewer .btns button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
@@ -275,7 +281,7 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
     var g=document.getElementById('v-grid'); g.innerHTML='';
     data.vision.forEach(function(it,i){ var b=document.createElement('button'); b.type='button'; b.className='ph'; b.setAttribute('aria-label','Ver foto'+(it.cap?': '+it.cap:''));
       fotoUrl(it.foto,function(u){ b.style.backgroundImage='url('+u+')'; }); if(it.cap) b.innerHTML='<small>'+esc(it.cap)+'</small>';
-      b.onclick=function(){ vCur=i; fotoUrl(it.foto,function(u){ document.getElementById('vw-img').src=u; }); document.getElementById('vw-cap').textContent=it.cap||''; placeViewer(); viewer.classList.add('on'); }; g.appendChild(b); });
+      b.onclick=function(){ vCur=i; fotoUrl(it.foto,function(u){ document.getElementById('vw-img').src=u; }); var vcp=document.getElementById('vw-cap'); vcp.textContent=it.cap||'✏️ Toca para escribir qué significa'; vcp.style.opacity=it.cap?'1':'.55'; placeViewer(); viewer.classList.add('on'); }; g.appendChild(b); });
     var p=document.createElement('button'); p.type='button'; p.className='ph plus'; p.setAttribute('aria-label','Agregar foto'); p.textContent='＋';
     p.onclick=function(){ p.textContent='…'; pickFoto(function(f){ data.vision.push({id:uid(),foto:f,cap:''}); store(); renderVision(); }); }; g.appendChild(p); }
   document.getElementById('v-quote').onclick=function(){ openSheet('<h3>Mi frase</h3><label>Tu frase para tu vision board<textarea id="f-q" style="min-height:90px">'+esc(data.vq||VQ_DEF())+'</textarea></label>',
@@ -283,11 +289,13 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   function placeViewer(){ if(lift(true)) viewer.classList.add('pop'); }
   function closeViewer(){ viewer.classList.remove('on'); if(!sheet.classList.contains('on')) lift(false); }
   viewer.addEventListener('click',function(e){ if(e.target===viewer) closeViewer(); });
+  // La foto se ve como una fotografía con su frase abajo; al tocar la foto o la frase se abre Editar (sin botones a la vista).
+  ['vw-img','vw-cap'].forEach(function(id){ var el=document.getElementById(id); el.style.cursor='pointer'; el.onclick=function(){ document.getElementById('vw-edit').click(); }; });
   document.getElementById('vw-x').onclick=closeViewer;
   document.getElementById('vw-del').onclick=function(){ if(vCur<0||!confirm('¿Quitar esta foto de tu vision board?')) return; dropFoto(data.vision[vCur].foto); data.vision.splice(vCur,1); store(); closeViewer(); renderVision(); };
   document.getElementById('vw-edit').onclick=function(){ var it=data.vision[vCur]; if(!it) return; viewer.classList.remove('on');
     // Editar: cambiar la foto y la frase en la misma ventanita (antes solo la frase).
-    var vf=null; openSheet('<h3>Mi foto</h3><div class="vprev" id="f-vp"></div><button type="button" class="vchg" id="f-vc">📷 Cambiar foto</button><label>¿Qué significa para ti? (opcional)<input id="f-c" value="'+esc(it.cap)+'" placeholder="Ej: Mi casa propia"></label>', function(){ if(vf) it.foto=vf; it.cap=val('f-c'); store(); renderVision(); });
+    var vf=null; openSheet('<h3>Mi foto</h3><div class="vprev" id="f-vp"></div><button type="button" class="vchg" id="f-vc">📷 Cambiar foto</button><label>¿Qué significa para ti? (opcional)<input id="f-c" value="'+esc(it.cap)+'" placeholder="Ej: Mi casa propia"></label>', function(){ if(vf) it.foto=vf; it.cap=val('f-c'); store(); renderVision(); }, function(){ var i=data.vision.indexOf(it); if(i<0) return; dropFoto(it.foto); data.vision.splice(i,1); store(); renderVision(); });
     var vp=document.getElementById('f-vp'); fotoUrl(it.foto,function(u){ vp.style.backgroundImage='url('+u+')'; });
     var vc=document.getElementById('f-vc'); vc.onclick=function(){ vc.textContent='Guardando la foto…'; pickFoto(function(f){ vf=f; vp.style.backgroundImage='url('+f.th+')'; vc.textContent='📷 Cambiar foto'; }); }; };
 
