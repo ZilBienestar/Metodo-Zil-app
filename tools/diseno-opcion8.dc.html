@@ -2146,7 +2146,8 @@ textarea,input{font-family:inherit}
   <nav aria-label="Menú" style="flex: 0 0 auto; margin: 0 14px 16px; border-radius: 26px; background: #765443; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px">
     <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
       <button type="button" onClick="{{ n.go }}" style="{{ n.style }}">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.path }}"></path></svg>
+        <sc-if value="{{ n.lineOn }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.path }}"></path></svg></sc-if>
+        <sc-if value="{{ n.imgOn }}" hint-placeholder-val="{{ false }}"><img alt="" aria-hidden="true" src="{{ n.img }}" width="24" height="24" style="display: block; width: 24px; height: 24px; opacity: {{ n.op }}"></sc-if>
         <span style="font-size: 10.5px; font-weight: 600; white-space: nowrap; letter-spacing: -0.01em">{{ n.label }}</span>
         <sc-if value="{{ n.czl }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 4px; right: calc(50% - 22px); width: 18px; height: 18px; border-radius: 50%; background: #B29985; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span></sc-if>
       </button>
@@ -3447,7 +3448,17 @@ class Component extends DCLogic {
       ['yo', 'Jardín', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'], // antes 'Yo', luego 'Árbol'
       ['overview', 'Resumen', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2']
     ];
-    const nav = NAV.map((n) => ({ label: n[1], path: n[2], czl: !!CZ[n[0]], go: CZ[n[0]] ? czMsg : () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
+    // Estilo de los íconos de la barra de abajo. 'jardin' = dibujitos rellenos botánicos (prueba de ZIL, 31 dic). 'lineas' = como estaba antes (volver: poner 'lineas').
+    const NAV_ESTILO = 'jardin';
+    const NAV_JARDIN = {
+      inicio: '<circle cx="12" cy="12" r="4.5" fill="#F2C46D"/><g stroke="#F2C46D" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g>',
+      calendario: '<rect x="3.5" y="5.5" width="17" height="15" rx="3" fill="#E9D3DC"/><rect x="3.5" y="5.5" width="17" height="4.5" rx="2" fill="#C98BA0"/><circle cx="12" cy="15" r="2.3" fill="#C98BA0"/>',
+      finanzas: '<path d="M12 21v-8" stroke="#8FB58A" stroke-width="2" stroke-linecap="round"/><path d="M12 14c-4 0-6-2.5-6-6 3.5 0 6 2 6 6zM12 12c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z" fill="#8FB58A"/><circle cx="17.5" cy="17.5" r="3.5" fill="#F2C46D"/>',
+      yo: '<path d="M12 22v-7" stroke="#8FB58A" stroke-width="2" stroke-linecap="round"/><g fill="#F4A9B8"><circle cx="12" cy="6.5" r="3"/><circle cx="8" cy="10" r="3"/><circle cx="16" cy="10" r="3"/><circle cx="10" cy="14" r="3"/><circle cx="14" cy="14" r="3"/></g><circle cx="12" cy="10.8" r="2.4" fill="#F2C46D"/>',
+      overview: '<path d="M15 3.5a8.5 8.5 0 1 0 5.5 13A7 7 0 0 1 15 3.5z" fill="#D7DEEB"/><circle cx="18" cy="6" r="1.2" fill="#F2C46D"/><circle cx="20.5" cy="10" r=".9" fill="#F2C46D"/>'
+    };
+    const navImg = (k) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + (NAV_JARDIN[k] || '') + '</svg>');
+    const nav = NAV.map((n) => ({ label: n[1], path: n[2], lineOn: NAV_ESTILO !== 'jardin', imgOn: NAV_ESTILO === 'jardin', img: navImg(n[0]), op: CZ[n[0]] ? 0.45 : 1, czl: !!CZ[n[0]], go: CZ[n[0]] ? czMsg : () => set(n[0] === 'calendario' ? { tab: n[0], sub: null, calView: 'dia', calDate: null, calForm: null, calJump: true, calFocusSlot: null } : { tab: n[0], sub: null, lockMsg: null }),
       style: 'border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; min-height: 52px; '
         + (s.tab === n[0] ? 'background: #F3C46B; color: #33241B;' : CZ[n[0]] ? 'background: transparent; color: #A08A76; position: relative;' : 'background: transparent; color: #E8D6BF;') }));
 
