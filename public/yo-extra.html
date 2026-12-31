@@ -224,16 +224,18 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
   function wireFoto(){ var b=document.getElementById('f-fp'); if(b) b.onclick=function(){ b.textContent='Guardando la foto…'; pickFoto(function(f){ tmpFoto=f; document.getElementById('f-fm').style.backgroundImage='url('+f.th+')'; b.textContent='Cambiar foto'; }); };
     var r=document.getElementById('f-fr'); if(r) r.onclick=function(){ tmpFoto=null; document.getElementById('f-fm').style.backgroundImage=''; r.remove(); }; }
 
+  // Frase de la Visión por defecto: en español, o en inglés si la app está en inglés.
+  function VQ_DEF(){ return lang()==='en' ? 'What you put into the universe is exactly what you will receive.' : 'Lo que le das al universo es exactamente lo que vas a recibir.'; }
   // ---------- Vision board ----------
   var viewer=document.getElementById('viewer'), vCur=-1;
-  function renderVision(){ document.getElementById('v-qt').textContent=data.vq||'What you put into the universe is exactly what you will receive.';
+  function renderVision(){ document.getElementById('v-qt').textContent=data.vq||VQ_DEF();
     var g=document.getElementById('v-grid'); g.innerHTML='';
     data.vision.forEach(function(it,i){ var b=document.createElement('button'); b.type='button'; b.className='ph'; b.setAttribute('aria-label','Ver foto'+(it.cap?': '+it.cap:''));
       fotoUrl(it.foto,function(u){ b.style.backgroundImage='url('+u+')'; }); if(it.cap) b.innerHTML='<small>'+esc(it.cap)+'</small>';
       b.onclick=function(){ vCur=i; fotoUrl(it.foto,function(u){ document.getElementById('vw-img').src=u; }); document.getElementById('vw-cap').textContent=it.cap||''; viewer.classList.add('on'); }; g.appendChild(b); });
     var p=document.createElement('button'); p.type='button'; p.className='ph plus'; p.setAttribute('aria-label','Agregar foto'); p.textContent='＋';
     p.onclick=function(){ p.textContent='…'; pickFoto(function(f){ data.vision.push({id:uid(),foto:f,cap:''}); store(); renderVision(); }); }; g.appendChild(p); }
-  document.getElementById('v-quote').onclick=function(){ openSheet('<h3>Mi frase</h3><label>Tu frase para tu vision board<textarea id="f-q" style="min-height:90px">'+esc(data.vq||'What you put into the universe is exactly what you will receive.')+'</textarea></label>',
+  document.getElementById('v-quote').onclick=function(){ openSheet('<h3>Mi frase</h3><label>Tu frase para tu vision board<textarea id="f-q" style="min-height:90px">'+esc(data.vq||VQ_DEF())+'</textarea></label>',
     function(){ data.vq=val('f-q'); store(); renderVision(); }); };
   document.getElementById('vw-x').onclick=function(){ viewer.classList.remove('on'); };
   document.getElementById('vw-del').onclick=function(){ if(vCur<0||!confirm('¿Quitar esta foto de tu vision board?')) return; dropFoto(data.vision[vCur].foto); data.vision.splice(vCur,1); store(); viewer.classList.remove('on'); renderVision(); };
