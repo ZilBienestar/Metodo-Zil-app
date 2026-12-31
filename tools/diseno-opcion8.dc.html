@@ -1835,10 +1835,13 @@ textarea,input{font-family:inherit}
             <span style="font-size: 14px; color: #6E5A4B">Aquí vas a ver todos los días que guardes.</span>
           </sc-if>
           <sc-for list="{{ bHist }}" as="h" hint-placeholder-count="0">
-            <button type="button" onClick="{{ h.open }}" aria-label="{{ h.aria }}" style="{{ h.st }}; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; font-family: inherit; width: 100%; cursor: pointer">
+            <div style="position: relative">
+            <button type="button" onClick="{{ h.open }}" aria-label="{{ h.aria }}" style="{{ h.st }}; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; font-family: inherit; width: 100%; cursor: pointer; padding-right: 44px">
               <span style="{{ h.fc }}">{{ h.fecha }}</span>
               <span style="font-size: 14px; color: #33241B; line-height: 1.45">{{ h.t }}</span>
             </button>
+            <button type="button" onClick="{{ h.del }}" aria-label="{{ h.delAria }}" style="position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.7); color: #A34A30; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; font-family: inherit">✕</button>
+            </div>
           </sc-for>
         </div>
         <!-- Tocar un día bendecido guardado: ventanita para editarlo o eliminarlo -->
@@ -3403,7 +3406,7 @@ class Component extends DCLogic {
     const BLOG = s.blessedLog || {};
     // Días bendecidos guardados: cada uno de un color distinto (como Metas de hoy). Antes todos #FFFDF9.
     const BHC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#8A6418'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
-    const bHist = Object.keys(BLOG).sort().reverse().map((k, hi) => ({ open: () => set({ blEd: { k: k, v: ((BLOG[k] || []).concat(['', '', ''])).slice(0, 3) } }), aria: 'Editar o eliminar el día ' + k, st: 'border-radius: 12px; border-left: 4px solid ' + BHC[hi % 5][1] + '; background: ' + BHC[hi % 5][0] + '; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px', fc: 'font-size: 12px; font-weight: 700; color: ' + BHC[hi % 5][1], fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
+    const bHist = Object.keys(BLOG).sort().reverse().map((k, hi) => ({ delAria: 'Eliminar el día ' + k, del: () => { if (!confirm('¿Eliminar este día bendecido?')) return; const L = Object.assign({}, me.state.blessedLog || {}); delete L[k]; const up = { blessedLog: L }; if (k === TODAY) { up.blessed = ['', '', '']; up.blessedDate = null; up.blessedEdit = false; } set(up); }, open: () => set({ blEd: { k: k, v: ((BLOG[k] || []).concat(['', '', ''])).slice(0, 3) } }), aria: 'Editar o eliminar el día ' + k, st: 'border-radius: 12px; border-left: 4px solid ' + BHC[hi % 5][1] + '; background: ' + BHC[hi % 5][0] + '; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px', fc: 'font-size: 12px; font-weight: 700; color: ' + BHC[hi % 5][1], fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
 
     // ---------- tienda / ajustes / nav ----------
     const PLANS = [

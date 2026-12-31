@@ -332,8 +332,9 @@ body.pop .qsum{display:block}
   // Cosas lindas de hoy (las mismas 3 de Mi día bendecido): al guardar, candado hasta mañana
   var LINC=[['#E6E8D3','#6B7043'],['#F8E1CF','#C0632A'],['#F7EBC9','#B08327']];
   function linCol(r,i){ r.style.setProperty('--lb',LINC[i%3][0]); r.style.setProperty('--lc',LINC[i%3][1]); }
+  var LIN_EDIT=false; // ZIL: sin «Editar» aquí; se edita en Jardín › Mi día bendecido. Poner true para que vuelva.
   var linEdit=false; // «Editar»: aunque tenga candadito se puede cambiar
-  function renderLin(){ var box=document.getElementById('lin'); if(!box) return; var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK&&!linEdit;
+  function renderLin(){ var box=document.getElementById('lin'); if(!box) return; box.innerHTML=''; /* antes no se limpiaba: al tocar Editar salían repetidas */ var hh=host(), st=hh?hh.state:{}, locked=st.blessedDate===TK&&!linEdit;
     var cur=(st.blessedDate&&st.blessedDate!==TK)?['','','']:(st.blessed||['','','']).slice(0,3); while(cur.length<3) cur.push('');
     if(locked){ cur.forEach(function(v,i){ if(!String(v||'').trim()) return; var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><span></span><i class="lin-lk" aria-hidden="true">🔒</i>'; r.querySelector('span').textContent=v; box.appendChild(r); });
       var l=document.createElement('div'); l.className='lin-lock'; l.textContent='🔒 Guardado. Qué bonito día. Se abre otra vez mañana.'; box.appendChild(l);
@@ -341,7 +342,7 @@ body.pop .qsum{display:block}
       var go=function(){ var h3=host(); if(h3) h3.setState({tab:'yo', sub:'bendecido', hoyPop:null, backTab:'inicio'}); }; l.style.cursor='pointer'; l.setAttribute('role','button'); l.tabIndex=0; l.onclick=go;
       var g=document.createElement('button'); g.type='button'; g.className='lin-go'; g.textContent='👼 Ver mis cosas lindas'; g.onclick=go;
       var ed=document.createElement('button'); ed.type='button'; ed.className='lin-go'; ed.textContent='✏️ Editar'; ed.onclick=function(){ linEdit=true; renderLin(); };
-      var bw=document.createElement('div'); bw.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap'; bw.appendChild(ed); bw.appendChild(g); box.appendChild(bw); return; }
+      var bw=document.createElement('div'); bw.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap'; if(LIN_EDIT) bw.appendChild(ed); bw.appendChild(g); box.appendChild(bw); return; }
     var ins=cur.map(function(v,i){ var r=document.createElement('div'); r.className='lin-row'; linCol(r,i); r.innerHTML='<b>'+(i+1)+'</b><input placeholder="Algo bueno de hoy…" aria-label="Cosa linda número '+(i+1)+'"><i class="lin-lk" aria-hidden="true"></i>'; var x=r.querySelector('input'), lk=r.querySelector('.lin-lk'); x.value=v||'';
       var mk=function(){ lk.textContent=x.value.trim()?'🔓':''; }; mk(); x.addEventListener('input',mk); box.appendChild(r); return x; });
     var sb=document.createElement('button'); sb.type='button'; sb.className='lin-save'; sb.textContent='Guardar mi día'; box.appendChild(sb);
