@@ -83,6 +83,8 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .nav div.on{background:#F3C46B;color:#4A3226}.nav svg{width:22px;height:22px}
 .trio{border:1.6px solid var(--line);border-radius:16px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.3)}
 .tl{text-align:center;font-size:11px;letter-spacing:.12em;font-family:'Outfit',system-ui,sans-serif!important;font-weight:700} /* misma letra de la app (antes letra de libro) */
+[data-lock]>*:not(.alock-msg){pointer-events:none;opacity:.8}
+.alock-msg{margin:0 0 8px;border-radius:12px;background:#E6E8D3;color:#4F5530;font:700 13px 'Outfit',system-ui,sans-serif;text-align:center;padding:9px 10px}
 .nube{border-radius:14px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:4px;margin:4px 0}
 .trio .moods{justify-content:center;gap:6px}.trio .moods button{flex:0 0 36px;height:28px}
 .trio .drops{display:flex;justify-content:center;gap:5px}
@@ -212,7 +214,7 @@ body.pop .qsum{display:block}
     if(exDirty&&hh){ p.exSt=exSt; exDirty=false; }
     if(tblDirty&&hh){ p.tbl=tbl; tblDirty=false; }
     if(hh){ if(POPQ&&hh.setStateQuiet) hh.setStateQuiet(p); else hh.setState(p); } try{ localStorage.setItem('zil-hoyPlan', JSON.stringify(all)); }catch(e){} }
-  function save(){ clearTimeout(timer); timer=setTimeout(flush,1500); }
+  function save(){ clearTimeout(timer); timer=setTimeout(flush,1500); if(window.__animoChk) setTimeout(window.__animoChk,0); }
   document.addEventListener('visibilitychange',function(){ if(timer) flush(); }); window.addEventListener('pagehide',function(){ if(timer) flush(); });
   document.getElementById('m27').onclick=function(){ if(timer) flush(); var hh=host(); if(hh) hh.setState({tab:'inicio', sub:'orden'}); };
   function tog(L,i){ var k=L.indexOf(i); if(k<0) L.push(i); else L.splice(k,1); }
@@ -347,6 +349,12 @@ body.pop .qsum{display:block}
   renderLin();
   if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   // Cómo me siento compacto: Agua y Meditar en dos tarjetitas lado a lado; al tocar una se abre chiquito con sus opciones.
+  // Cómo me siento: cuando llenas todo (ánimo, sueño, agua y meditar) se cierra con candadito hasta mañana, como Cosas lindas.
+  if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'); if(!tr) return; var ban=null;
+    function full(){ return mood!=null && mood!==undefined && d.sl>0 && d.w>0 && d.med>0; }
+    function lock(){ tr.setAttribute('data-lock','1'); if(!ban){ ban=document.createElement('div'); ban.className='alock-msg'; ban.textContent='🔒 ¡Completaste cómo te sientes hoy! Se abre otra vez mañana.'; tr.insertBefore(ban, tr.firstChild); } var mp=tr.querySelector('.mpan'); if(mp) mp.style.display='none'; tr.querySelectorAll('.mc.on').forEach(function(x){ x.classList.remove('on'); }); }
+    var pend=false; window.__animoChk=function(){ if(pend||!full()||tr.hasAttribute('data-lock')) return; pend=true; setTimeout(function(){ pend=false; if(full()) lock(); },1200); };
+    if(full()) lock(); else { var iv=setInterval(function(){ if(tr.hasAttribute('data-lock')) { clearInterval(iv); return; } window.__animoChk(); },1000); } })(); }
   // Horas de sueño en su nubecita amarilla (Cómo me siento se queda sin nubecita, como estaba).
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'); if(!tr) return; var ts=[].slice.call(tr.querySelectorAll('.tl')).find(function(l){ return /^HORAS DE SUEÑO/.test(l.textContent.trim()); }), el=document.getElementById('sleep'); if(!ts||!el) return;
     var c=document.createElement('div'); c.className='nube'; c.style.background='#F7EBC9'; c.style.borderLeft='4px solid #B08327'; ts.parentNode.insertBefore(c,ts); c.appendChild(ts); c.appendChild(el);
