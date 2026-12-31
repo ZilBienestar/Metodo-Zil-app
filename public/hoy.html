@@ -74,7 +74,7 @@ h1{margin:6px 0 0;text-align:center;font-weight:400;font-size:clamp(20px,6.4vw,2
 .nav div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#F1E4D2;font-size:11px;font-weight:600;border-radius:20px;padding:8px 0}
 .nav div.on{background:#F3C46B;color:#4A3226}.nav svg{width:22px;height:22px}
 .trio{border:1.6px solid var(--line);border-radius:16px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.3)}
-.tl{text-align:center;font-size:11px;letter-spacing:.12em}
+.tl{text-align:center;font-size:11px;letter-spacing:.12em;font-family:'Outfit',system-ui,sans-serif!important;font-weight:700} /* misma letra de la app (antes letra de libro) */
 .nube{border-radius:14px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:4px;margin:4px 0}
 .trio .moods{justify-content:center;gap:6px}.trio .moods button{flex:0 0 36px;height:28px}
 .trio .drops{display:flex;justify-content:center;gap:5px}
@@ -331,7 +331,9 @@ body.pop .qsum{display:block}
   renderLin();
   if(POP) { var _save=save; save=function(){ clearTimeout(timer); timer=setTimeout(flush,350); }; }
   // Cómo me siento compacto: Agua y Meditar en dos tarjetitas lado a lado; al tocar una se abre chiquito con sus opciones.
-  // (Se quitaron las nubecitas de colores de Cómo me siento y Horas de sueño: ella lo quiso como estaba.)
+  // Horas de sueño en su nubecita amarilla (Cómo me siento se queda sin nubecita, como estaba).
+  if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'); if(!tr) return; var ts=[].slice.call(tr.querySelectorAll('.tl')).find(function(l){ return /^HORAS DE SUEÑO/.test(l.textContent.trim()); }), el=document.getElementById('sleep'); if(!ts||!el) return;
+    var c=document.createElement('div'); c.className='nube'; c.style.background='#F7EBC9'; c.style.borderLeft='4px solid #B08327'; ts.parentNode.insertBefore(c,ts); c.appendChild(ts); c.appendChild(el); })(); }
   if(POPA){ (function(){ var tr=document.querySelector('[data-pop="animo"]'), dr=document.getElementById('drops'), md=document.getElementById('med'); if(!tr||!dr||!md) return;
     var labs=[].slice.call(tr.querySelectorAll('.tl')); labs.forEach(function(l){ if(/^(AGUA|MEDITAR)/.test(l.textContent.trim())) l.style.display='none'; });
     var mtx2=md.nextElementSibling&&md.nextElementSibling.className==='sltx'?md.nextElementSibling:null;
