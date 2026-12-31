@@ -734,21 +734,41 @@
       setStatus('Sin conexión: verás tu último progreso guardado.');
     });
   }
+  // Cuentas de ejemplo de una cuenta nueva (nombres de bancos comunes, no los de ZIL).
+  var STARTER_ACCTS = [['Wells Fargo Checking', 'banco'], ['Wells Fargo Savings', 'ahorro'], ['Bank of America', 'banco'], ['Bank of America Credit Card', 'credito']];
   function start(data, isNew, offline) {
     comp = new Comp({});
     // Cuenta nueva: empieza con ejemplos para que vea cómo funciona, y un botón para borrarlos (sale una sola vez).
     // Antes: if (isNew) Object.assign(comp.state, JSON.parse(JSON.stringify(CLEAN)));
     if (isNew) comp.state.ejemplos = true;
     if (data) Object.assign(comp.state, data);
+    // Cuentas que ya no tienen ejemplos (o de antes): no se les ponen los días ni la Visión de ejemplo.
+    if (data && !comp.state.ejemplos) { if (!('blessedLog' in data)) comp.state.blessedLog = {}; if (!('yoExtra' in data)) delete comp.state.yoExtra; }
+    // Cuentas que todavía tienen los ejemplos: se llenan los ejemplos nuevos donde esté vacío.
+    if (comp.state.ejemplos && window.__zilEj) {
+      var EJ = window.__zilEj, st = comp.state, ch = false;
+      if (!st.blessedLog || !Object.keys(st.blessedLog).length) { st.blessedLog = EJ.BLESSED(); ch = true; }
+      var yx = st.yoExtra || {}, dy = EJ.YX();
+      if (!(yx.vision || []).length || !(yx.bucket || []).length || !(yx.recuerdos || []).length || !(yx.viajes || []).length) { st.yoExtra = Object.assign({}, dy, yx, { vision: (yx.vision || []).length ? yx.vision : dy.vision, bucket: (yx.bucket || []).length ? yx.bucket : dy.bucket, recuerdos: (yx.recuerdos || []).length ? yx.recuerdos : dy.recuerdos, viajes: (yx.viajes || []).length ? yx.viajes : dy.viajes }); ch = true; }
+      var NT = (st.lists && st.lists.notas) || [];
+      if (NT.length === 1 && NT[0].t === 'Preguntarle a mi coach cómo planear las comidas de la semana') { st.lists = Object.assign({}, st.lists, { notas: new Comp({}).state.lists.notas }); ch = true; }
+      if (ch && data) setTimeout(function () { save(comp.state, ['blessedLog', 'yoExtra', 'lists']); }, 0);
+    }
     lastView = '';
     render();
     if (isNew && !offline) save(comp.state);
     // Cuentas para empezar (se pueden editar, eliminar o agregar más). Solo si nunca se han puesto.
     if (!Array.isArray(comp.state.finAccts) && !(offline && !data)) {
       var t = new Date(), hoy = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
-      comp.state.finAccts = [['Chime Checking', 'banco'], ['Chime Savings', 'ahorro'], ['Chase', 'banco'], ['Capital One', 'credito']]
+      // Antes: Chime Checking, Chime Savings, Chase, Capital One.
+      comp.state.finAccts = STARTER_ACCTS
         .map(function (a, i) { return { id: 'a0' + i, name: a[0], tipo: a[1], inicial: 0, desde: hoy }; });
       save(comp.state, ['finAccts']); render();
+    } else if (Array.isArray(comp.state.finAccts)) {
+      // Cuentas de ejemplo viejas que nadie ha cambiado: se les pone el nombre nuevo. Si ella las editó, no se tocan.
+      var OLD = ['Chime Checking', 'Chime Savings', 'Chase', 'Capital One'], ch = false;
+      comp.state.finAccts.forEach(function (a) { var i = OLD.indexOf(a && a.name); if (i >= 0 && a.id === 'a0' + i && !a.inicial) { a.name = STARTER_ACCTS[i][0]; ch = true; } });
+      if (ch) { save(comp.state, ['finAccts']); render(); }
     }
     if (pendingOpen) { var po = pendingOpen; pendingOpen = null; window.zilOpenAlert(po.d, po.h, po.m); }
     if (pendingInv) { pendingInv = false; setTimeout(function () { if (window.zilOpenInv) window.zilOpenInv(); }, 0); }
@@ -861,6 +881,26 @@
         return c;
       }
       Object.keys(CLEAN).forEach(function (k) { var v = strip(demo[k], comp.state[k], CLEAN[k]); patch[k] = v === undefined ? JSON.parse(JSON.stringify(CLEAN[k])) : v; });
+      // Notas de ejemplo: llevan fecha, así que se quitan por su texto (si ella las cambió, se quedan).
+      var ejT = ((demo.lists || {}).notas || []).map(function (x) { return x.t; });
+      if (patch.lists && Array.isArray(patch.lists.notas)) patch.lists.notas = patch.lists.notas.filter(function (x) { return !(x && x.ej && ejT.indexOf(x.t) >= 0); });
+      // Días bendecidos, Visión y Lista de sueños de ejemplo: se quitan si siguen iguales.
+      var EJ = window.__zilEj;
+      if (EJ) {
+        var bl = Object.assign({}, comp.state.blessedLog || {}), blT = EJ.BL.map(function (x) { return JSON.stringify(x); });
+        Object.keys(bl).forEach(function (k) { if (blT.indexOf(JSON.stringify(bl[k])) >= 0) delete bl[k]; });
+        patch.blessedLog = bl;
+        var yx = comp.state.yoExtra, dy = EJ.YX();
+        if (yx) {
+          var vT = dy.vision.map(function (x) { return x.foto.src; }), bT = dy.bucket.map(function (x) { return x.t; });
+          patch.yoExtra = Object.assign({}, yx, {
+            vision: (yx.vision || []).filter(function (x) { return !(x && x.ej && x.foto && vT.indexOf(x.foto.src) >= 0); }),
+            bucket: (yx.bucket || []).filter(function (x) { return !(x && x.ej && !x.d && bT.indexOf(x.t) >= 0); }),
+            recuerdos: (yx.recuerdos || []).filter(function (x) { return !(x && x.ej && dy.recuerdos.some(function (y) { return y.t === x.t; })); }),
+            viajes: (yx.viajes || []).filter(function (x) { return !(x && x.ej && dy.viajes.some(function (y) { return y.dest === x.dest; })); })
+          });
+        }
+      }
       comp.setState(patch);
     };
     // Cambiar contraseña: ventanita con la nueva dos veces. Usa la sesión que ya tiene (PUT /auth/v1/user).

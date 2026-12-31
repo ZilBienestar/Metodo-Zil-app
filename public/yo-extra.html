@@ -16,7 +16,7 @@ body{padding:4px 2px 24px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .sec{display:none;flex-direction:column;gap:14px}.sec.on{display:flex}
-.quote{background:#4A3226;color:#F7F0E6;border-radius:20px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;font-family:'DM Serif Display',Georgia,serif;font-size:19px;line-height:1.3;font-style:italic;border:0;text-align:left;width:100%}
+.quote{background:#765443;color:#F7F0E6;border-radius:20px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start;font-family:'DM Serif Display',Georgia,serif;font-size:19px;line-height:1.3;font-style:italic;border:0;text-align:left;width:100%}
 .quote span:first-child{font-style:normal;font-size:20px}
 .card{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 14px rgba(51,36,27,.06)}
 .add{border:2px dashed var(--line);background:#FFFDF9;border-radius:18px;min-height:52px;font-weight:700;color:var(--brown);width:100%}
@@ -79,16 +79,17 @@ h2{margin:4px 2px 0;font-size:13px;letter-spacing:.06em;color:var(--soft);font-w
 .dyr{display:flex;align-items:center;justify-content:space-between}
 .dyr b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:26px}
 .dyr button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:18px;font-weight:800;color:var(--brown);box-shadow:0 2px 6px rgba(51,36,27,.08)}
+/* Calendario del diario en morado (antes café/verde: #F7F0E6, #F2D9CE, #C0632A, #6B7043, #B29985) */
 .dcal{max-width:560px;width:100%;margin:0 auto;background:#fff;border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;box-shadow:0 3px 10px rgba(51,36,27,.06)}
 .dcal i{font-style:normal;text-align:center;font-size:11px;font-weight:800;color:var(--soft);padding:2px 0}
-.dcal button{border:0;aspect-ratio:1;min-height:38px;border-radius:12px;background:#F7F0E6;font-weight:700;font-size:14px;color:var(--ink);position:relative;padding:0}
-.dcal button.has{background:#F2D9CE;color:#8E3F2C}
-.dcal button.has::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C0632A}
-.dcal button.tdy{background:#6B7043;color:#fff}
+.dcal button{border:0;aspect-ratio:1;min-height:38px;border-radius:12px;background:#F4EEF7;font-weight:700;font-size:14px;color:var(--ink);position:relative;padding:0}
+.dcal button.has{background:#E3D5E8;color:#5E4480}
+.dcal button.has::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#8C6BAE}
+.dcal button.tdy{background:#7A5C9E;color:#fff}
 .dcal button.tdy.has::after{background:#fff}
 .dsub{display:none;margin:0 4px;text-align:center;font-size:15px;line-height:1.45;color:var(--soft)}
-.dcal button .lk{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#4A3226;border:1.5px solid #F7F0E6;display:flex;align-items:center;justify-content:center;pointer-events:none}.dcal button .lk svg{width:9px;height:9px}
-.dcal button.past{background:#B29985;color:#fff}
+.dcal button .lk{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#5E4480;border:1.5px solid #F4EEF7;display:flex;align-items:center;justify-content:center;pointer-events:none}.dcal button .lk svg{width:9px;height:9px}
+.dcal button.past{background:#CBB8DA;color:#3F2D55}
 .dback{align-self:flex-start;border:0;background:#fff;border-radius:999px;min-height:42px;padding:0 16px 0 10px;font-weight:700;font-size:14px;color:var(--brown);box-shadow:0 2px 6px rgba(51,36,27,.08)}
 .dpaper{background:#FFFBF3;border-radius:24px;box-shadow:inset 6px 0 0 #E3D5E8,0 6px 18px rgba(51,36,27,.10);padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px}
 .dpaper .ddate{align-self:center;white-space:nowrap;border-radius:999px;background:#E3D5E8;color:#5E4480;font-size:13px;font-weight:800;padding:6px 14px}
