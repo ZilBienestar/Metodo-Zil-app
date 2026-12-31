@@ -230,7 +230,7 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ hoyPlanner }}" hint-placeholder-val="{{ false }}">
       <div style="padding: 66px 8px 0">
-        <iframe src="/hoy.html?v=1798752531" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
+        <iframe src="/hoy.html?v=1798753913" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
       </div>
     </sc-if>
 
@@ -2022,12 +2022,32 @@ button{-webkit-tap-highlight-color:transparent}
             <span style="font-size: 14px; color: #6E5A4B">Aquí vas a ver todos los días que guardes.</span>
           </sc-if>
           <sc-for list="{{ bHist }}" as="h" hint-placeholder-count="0">
-            <div style="{{ h.st }}">
+            <button type="button" onClick="{{ h.open }}" aria-label="{{ h.aria }}" style="{{ h.st }}; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; font-family: inherit; width: 100%; cursor: pointer">
               <span style="{{ h.fc }}">{{ h.fecha }}</span>
               <span style="font-size: 14px; color: #33241B; line-height: 1.45">{{ h.t }}</span>
-            </div>
+            </button>
           </sc-for>
         </div>
+        
+        <sc-if value="{{ blEdOn }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ blEdBg }}" style="position: fixed; inset: 0; z-index: 60; background: rgba(51,36,27,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+            <div role="dialog" aria-modal="true" aria-label="{{ blEdFecha }}" style="width: 100%; max-width: 420px; border-radius: 24px; background: #F7F0E6; padding: 16px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 14px 40px rgba(51,36,27,0.28)">
+              <span style="font-size: 13px; font-weight: 700; color: #7A6656">👼 {{ blEdFecha }}</span>
+              <sc-for list="{{ blEdRows }}" as="r" hint-placeholder-count="3">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%; background: #F3C46B; color: #33241B; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">{{ r.n }}</span>
+                  <input type="text" value="{{ r.v }}" onInput="{{ r.inp }}" aria-label="{{ r.aria }}" placeholder="Algo bueno de ese día…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 12px; background: #FFFFFF; padding: 0 12px; min-height: 42px; font: inherit; font-size: 15px; color: #33241B">
+                </div>
+              </sc-for>
+              <div style="display: flex; gap: 8px; margin-top: 6px; align-items: center">
+                <button type="button" onClick="{{ blEdDel }}" style="border: 0; background: transparent; color: #A34A30; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 6px; font-family: inherit">🗑️ Eliminar</button>
+                <span style="flex: 1 1 auto"></span>
+                <button type="button" onClick="{{ blEdClose }}" style="border: 0; background: transparent; color: #7A6656; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 8px; font-family: inherit">Cerrar</button>
+                <button type="button" onClick="{{ blEdSave }}" style="border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 18px; font-family: inherit">Guardar</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
       </div>
     </sc-if>
 
@@ -4723,7 +4743,7 @@ class Component extends DCLogic {
     const BLOG = s.blessedLog || {};
     // Días bendecidos guardados: cada uno de un color distinto (como Metas de hoy). Antes todos #FFFDF9.
     const BHC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#8A6418'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
-    const bHist = Object.keys(BLOG).sort().reverse().map((k, hi) => ({ st: 'border-radius: 12px; border-left: 4px solid ' + BHC[hi % 5][1] + '; background: ' + BHC[hi % 5][0] + '; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px', fc: 'font-size: 12px; font-weight: 700; color: ' + BHC[hi % 5][1], fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
+    const bHist = Object.keys(BLOG).sort().reverse().map((k, hi) => ({ open: () => set({ blEd: { k: k, v: ((BLOG[k] || []).concat(['', '', ''])).slice(0, 3) } }), aria: 'Editar o eliminar el día ' + k, st: 'border-radius: 12px; border-left: 4px solid ' + BHC[hi % 5][1] + '; background: ' + BHC[hi % 5][0] + '; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px', fc: 'font-size: 12px; font-weight: 700; color: ' + BHC[hi % 5][1], fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
 
     // ---------- tienda / ajustes / nav ----------
     const PLANS = [
@@ -5272,7 +5292,7 @@ class Component extends DCLogic {
       yoTiles: [['📝', 'Notas', 'Ideas y recordatorios', '#D9BFA6', 'notas'], ['🧭', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['👼', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#F6D5C9', 'bendecido'], ['✨', 'Visión ' + NOW.getFullYear(), 'Las fotos de la vida que quieres', '#E9D3DC', 'vision'], ['🌈', 'Lista de sueños', 'Lo que quiero vivir', '#D6E4E1', 'bucket'], ['💭', 'Me doy cuenta', 'Tu pregunta del día', '#EDF0E3', 'doy'], ['🌙', 'Diario', 'Lo que viviste y soñaste', '#E3D5E8', 'diario'], ['🛒', 'Lista de compras', 'Tu lista del súper', '#E8D8CA', 'super'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida'], ['✈️', 'Planificador de viajes', 'Tus viajes y tu maleta', '#D7DEEB', 'viajes'], ['🫙', 'Frasco de recuerdos', 'Los momentos que no quieres olvidar', '#F4DCC8', 'recuerdos']]
         .map(([e, t, sx, bg, k]) => { const zk = { doy: 'conciencia', super: 'notas', recuerdos: 'frasco' }[k] || k; const cl = !!CZ[zk]; return cl ? { e: e, t: t, s: '🔒 Todavía no', go: czMsg, locked: true, lockTx: '', star: false, fav: () => {}, starFill: 'none', favLabel: '', st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #FFFFFF; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: #B29985' } : ({ e: e, t: t, s: YO_LOCK[k] ? '🔒 Completado · se abre mañana' : sx, go: () => set({ sub: k }), locked: !!YO_LOCK[k], lockTx: '🔒 Completado · se abre mañana', star: true, fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#E9C46A' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + t, st: (YO_LOCK[k] ? 'opacity: 0.55; filter: saturate(0.6); ' : '') + 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg }); }),
       yoCards: yoCardsL, yoNoCards: yoCardsL.length === 0,
-      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798752531&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
+      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798753913&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
@@ -5542,6 +5562,12 @@ class Component extends DCLogic {
       blessed, saveBlessed: () => { const b = me.state.blessed; if (!b.some((x) => String(x || '').trim())) return; const L = Object.assign({}, me.state.blessedLog || {}); L[TODAY] = b.slice(); set({ blessedSaved: true, blessedDate: TODAY, blessedLog: L, blessedEdit: false }); }, blessedSaved: s.blessedSaved,
       // Aunque tenga candadito, se puede editar: «Editar» lo abre otra vez y al guardar se vuelve a cerrar.
       bEdit: () => { const L = me.state.blessedLog || {}; set({ blessedEdit: true, blessed: (L[TODAY] || me.state.blessed || ['', '', '']).slice() }); },
+      blEdOn: !!s.blEd, blEdFecha: s.blEd ? (+s.blEd.k.slice(8, 10)) + ' de ' + MESES[+s.blEd.k.slice(5, 7) - 1] + ' ' + s.blEd.k.slice(0, 4) : '',
+      blEdRows: s.blEd ? s.blEd.v.map((v, j) => ({ n: j + 1, v: v, aria: 'Cosa linda ' + (j + 1), inp: (e) => { const b = me.state.blEd; if (!b) return; const V = b.v.slice(); V[j] = e.target.value; me.state.blEd = Object.assign({}, b, { v: V }); } })) : [],
+      blEdClose: () => set({ blEd: null }), blEdBg: (e) => { if (e.target === e.currentTarget) set({ blEd: null }); },
+      blEdSave: () => { const b = me.state.blEd; if (!b) return; const L = Object.assign({}, me.state.blessedLog || {}); const V = b.v.map((x) => String(x || '').trim()); const up = { blEd: null };
+        if (V.some(Boolean)) L[b.k] = V; else delete L[b.k]; up.blessedLog = L; if (b.k === TODAY) { up.blessed = V; if (!V.some(Boolean)) up.blessedDate = null; } set(up); },
+      blEdDel: () => { const b = me.state.blEd; if (!b) return; if (!confirm('¿Eliminar este día bendecido?')) return; const L = Object.assign({}, me.state.blessedLog || {}); delete L[b.k]; const up = { blEd: null, blessedLog: L }; if (b.k === TODAY) { up.blessed = ['', '', '']; up.blessedDate = null; up.blessedEdit = false; } set(up); },
       bLocked: s.blessedDate === TODAY && !s.blessedEdit, bOpen: s.blessedDate !== TODAY || !!s.blessedEdit, bToday: (s.blessed || []).filter((x) => String(x || '').trim()).map((v, i) => ({ n: i + 1, v: v })), bHist: bHist, bHistNone: !bHist.length,
       products, settings, nav
     });
