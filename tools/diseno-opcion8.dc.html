@@ -1791,12 +1791,13 @@ textarea,input{font-family:inherit}
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Día <span style="color: #C9973B">bendecido</span></h1>
         <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Antes de dormir, escribe las 3 mejores cosas de tu día.</p>
-        <div style="border-radius: 22px; background: #765443; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <!-- Antes fondo café #765443 -->
+        <div style="border-radius: 22px; background: #F7EBC9; border-left: 4px solid #C9973B; padding: 14px; display: flex; flex-direction: column; gap: 8px">
           <sc-if value="{{ bOpen }}" hint-placeholder-val="{{ true }}">
           <sc-for list="{{ blessed }}" as="b" hint-placeholder-count="3">
             <div style="display: flex; align-items: center; gap: 12px">
               <span style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; background: #F3C46B; color: #33241B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center">{{ b.n }}</span>
-              <input type="text" aria-label="{{ b.aria }}" value="{{ b.v }}" onChange="{{ b.on }}" placeholder="Algo bueno de hoy…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FBF6EE; padding: 0 12px; min-height: 42px; font-size: 15px; color: #33241B">
+              <input type="text" aria-label="{{ b.aria }}" value="{{ b.v }}" onChange="{{ b.on }}" placeholder="Algo bueno de hoy…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 42px; font-size: 15px; color: #33241B">
             </div>
           </sc-for>
           <button type="button" onClick="{{ saveBlessed }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar mi día</button>
@@ -1805,21 +1806,21 @@ textarea,input{font-family:inherit}
             <sc-for list="{{ bToday }}" as="b" hint-placeholder-count="3">
               <div style="display: flex; align-items: center; gap: 12px">
                 <span style="width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; background: #F3C46B; color: #33241B; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center">{{ b.n }}</span>
-                <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FBF6EE; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
+                <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FFFFFF; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
               </div>
             </sc-for>
-            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F3C46B">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #7A5A14">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
           </sc-if>
         </div>
 
-        <div style="border-radius: 26px; background: #F1E2C8; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="border-radius: 22px; background: #FFFFFF; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(51,36,27,0.06)">
           <span style="font-family: 'DM Serif Display', Georgia, serif; font-size: 22px">👼 Mis días bendecidos</span>
           <sc-if value="{{ bHistNone }}" hint-placeholder-val="{{ false }}">
             <span style="font-size: 14px; color: #6E5A4B">Aquí vas a ver todos los días que guardes.</span>
           </sc-if>
           <sc-for list="{{ bHist }}" as="h" hint-placeholder-count="0">
-            <div style="border-radius: 14px; background: #FFFDF9; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
-              <span style="font-size: 12px; font-weight: 700; color: #9C4A2F">{{ h.fecha }}</span>
+            <div style="{{ h.st }}">
+              <span style="{{ h.fc }}">{{ h.fecha }}</span>
               <span style="font-size: 14px; color: #33241B; line-height: 1.45">{{ h.t }}</span>
             </div>
           </sc-for>
@@ -3360,7 +3361,9 @@ class Component extends DCLogic {
     // En diciembre la Visión ya es del año que viene. Antes: NOW.getFullYear().
     const VYEAR = NOW.getFullYear() + (NOW.getMonth() === 11 ? 1 : 0);
     const BLOG = s.blessedLog || {};
-    const bHist = Object.keys(BLOG).sort().reverse().map((k) => ({ fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
+    // Días bendecidos guardados: cada uno de un color distinto (como Metas de hoy). Antes todos #FFFDF9.
+    const BHC = [['#E6E8D3', '#6B7043'], ['#F8E1CF', '#C0632A'], ['#F7EBC9', '#8A6418'], ['#F4D9D2', '#A34A30'], ['#EADFD3', '#7A5236']];
+    const bHist = Object.keys(BLOG).sort().reverse().map((k, hi) => ({ st: 'border-radius: 12px; border-left: 4px solid ' + BHC[hi % 5][1] + '; background: ' + BHC[hi % 5][0] + '; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px', fc: 'font-size: 12px; font-weight: 700; color: ' + BHC[hi % 5][1], fecha: (+k.slice(8, 10)) + ' de ' + MESES[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), t: (BLOG[k] || []).filter((x) => String(x || '').trim()).map((x, j) => (j + 1) + '. ' + x).join('   ') }));
 
     // ---------- tienda / ajustes / nav ----------
     const PLANS = [
