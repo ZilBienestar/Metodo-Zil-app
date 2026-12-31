@@ -230,7 +230,7 @@ button{-webkit-tap-highlight-color:transparent}
     
     <sc-if value="{{ hoyPlanner }}" hint-placeholder-val="{{ false }}">
       <div style="padding: 66px 8px 0">
-        <iframe src="/hoy.html?v=1798734616" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
+        <iframe src="/hoy.html?v=1798734668" title="Hoy" style="display: block; width: 100%; height: calc(100dvh - 66px - 106px); min-height: 0; border: 0; background: transparent"></iframe>
       </div>
     </sc-if>
 
@@ -1979,7 +1979,7 @@ button{-webkit-tap-highlight-color:transparent}
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Día <span style="color: #C9973B">bendecido</span></h1>
         <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Antes de dormir, escribe las 3 mejores cosas de tu día.</p>
         
-        <div style="border-radius: 22px; background: #F7EBC9; border-left: 4px solid #C9973B; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="border-radius: 22px; background: #E9D9C8; border-left: 4px solid #A07858; padding: 14px; display: flex; flex-direction: column; gap: 8px">
           <sc-if value="{{ bOpen }}" hint-placeholder-val="{{ true }}">
           <sc-for list="{{ blessed }}" as="b" hint-placeholder-count="3">
             <div style="display: flex; align-items: center; gap: 12px">
@@ -1987,7 +1987,7 @@ button{-webkit-tap-highlight-color:transparent}
               <input type="text" aria-label="{{ b.aria }}" value="{{ b.v }}" onChange="{{ b.on }}" placeholder="Algo bueno de hoy…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 42px; font-size: 15px; color: #33241B">
             </div>
           </sc-for>
-          <button type="button" onClick="{{ saveBlessed }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar mi día</button>
+          <button type="button" onClick="{{ saveBlessed }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar mi día</button>
           </sc-if>
           <sc-if value="{{ bLocked }}" hint-placeholder-val="{{ false }}">
             <sc-for list="{{ bToday }}" as="b" hint-placeholder-count="3">
@@ -1996,7 +1996,7 @@ button{-webkit-tap-highlight-color:transparent}
                 <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FFFFFF; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
               </div>
             </sc-for>
-            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #7A5A14">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
           </sc-if>
         </div>
 
@@ -5225,7 +5225,7 @@ class Component extends DCLogic {
       yoTiles: [['📝', 'Notas', 'Ideas y recordatorios', '#D9BFA6', 'notas'], ['🧭', 'Me descubro', 'Tu pregunta del día', '#F1D48E', 'descubro'], ['👼', 'Mi día bendecido', 'Las 3 cosas más lindas de tu día', '#F6D5C9', 'bendecido'], ['✨', 'Visión ' + NOW.getFullYear(), 'Las fotos de la vida que quieres', '#E9D3DC', 'vision'], ['🌈', 'Lista de sueños', 'Lo que quiero vivir', '#D6E4E1', 'bucket'], ['💭', 'Me doy cuenta', 'Tu pregunta del día', '#EDF0E3', 'doy'], ['🌙', 'Diario', 'Lo que viviste y soñaste', '#E3D5E8', 'diario'], ['🛒', 'Lista de compras', 'Tu lista del súper', '#E8D8CA', 'super'], ['💌', 'Querida yo', 'Tu carta sellada', '#F6E7C4', 'querida'], ['✈️', 'Planificador de viajes', 'Tus viajes y tu maleta', '#D7DEEB', 'viajes'], ['🫙', 'Frasco de recuerdos', 'Los momentos que no quieres olvidar', '#F4DCC8', 'recuerdos']]
         .map(([e, t, sx, bg, k]) => { const zk = { doy: 'conciencia', super: 'notas', recuerdos: 'frasco' }[k] || k; const cl = !!CZ[zk]; return cl ? { e: e, t: t, s: '🔒 Todavía no', go: czMsg, locked: true, lockTx: '', star: false, fav: () => {}, starFill: 'none', favLabel: '', st: 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #FFFFFF; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: #B29985' } : ({ e: e, t: t, s: YO_LOCK[k] ? '🔒 Completado · se abre mañana' : sx, go: () => set({ sub: k }), locked: !!YO_LOCK[k], lockTx: '🔒 Completado · se abre mañana', star: true, fav: togFav('win:' + k), starFill: isFav('win:' + k) ? '#E9C46A' : 'none', favLabel: (isFav('win:' + k) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + t, st: (YO_LOCK[k] ? 'opacity: 0.55; filter: saturate(0.6); ' : '') + 'border: 0; border-radius: 22px; padding: 16px 14px; text-align: left; min-height: 130px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit; color: #33241B; box-shadow: 0 4px 14px rgba(51,36,27,0.06); background: ' + bg }); }),
       yoCards: yoCardsL, yoNoCards: yoCardsL.length === 0,
-      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798734616&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
+      onYx: ['vision', 'bucket', 'viajes', 'diario', 'recuerdos'].indexOf(s.sub) >= 0, yxTitle: { vision: '✨ Visión ' + VYEAR, bucket: '🌈 Lista de sueños', viajes: '✈️ Planificador de viajes', diario: '🌙 Diario', recuerdos: '🫙 Frasco de recuerdos' }[s.sub] || '', yxSrc: '/yo-extra.html?v=1798734668&s=' + s.sub, yxShowTitle: s.sub !== 'diario', yxTitleStyle: ['diario', 'viajes', 'recuerdos'].indexOf(s.sub) >= 0 ? "margin: 26px 0 6px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; " + ({ diario: 'background: #E3D5E8; color: #5E4480;', viajes: 'background: #D7DEEB; color: #34507A;', recuerdos: 'background: #F4DCC8; color: #A34A30;' })[s.sub] + " padding: 10px 24px 10px 18px; font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.1; box-shadow: 0 6px 16px rgba(51,36,27,0.12), inset 0 -3px 0 rgba(0,0,0,0.06)" : "margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; font-weight: 400; text-align: center"
     };
     const todoL = evOn(TODAY).slice().sort((a, b) => (a.h * 60 + (a.m || 0)) - (b.h * 60 + (b.m || 0)));
     const toForm = () => setTimeout(() => { const el = document.querySelector('input[aria-label="Qué vas a hacer"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);

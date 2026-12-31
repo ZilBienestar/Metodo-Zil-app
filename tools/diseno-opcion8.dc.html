@@ -1791,8 +1791,8 @@ textarea,input{font-family:inherit}
       <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 24px">
         <h1 style="margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400">Día <span style="color: #C9973B">bendecido</span></h1>
         <p style="margin: 0; font-size: 15px; color: #6E5A4B; line-height: 1.45">Antes de dormir, escribe las 3 mejores cosas de tu día.</p>
-        <!-- Antes fondo café #765443 -->
-        <div style="border-radius: 22px; background: #F7EBC9; border-left: 4px solid #C9973B; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+        <!-- Antes fondo café #765443, luego amarillito #F7EBC9 -->
+        <div style="border-radius: 22px; background: #E9D9C8; border-left: 4px solid #A07858; padding: 14px; display: flex; flex-direction: column; gap: 8px">
           <sc-if value="{{ bOpen }}" hint-placeholder-val="{{ true }}">
           <sc-for list="{{ blessed }}" as="b" hint-placeholder-count="3">
             <div style="display: flex; align-items: center; gap: 12px">
@@ -1800,7 +1800,7 @@ textarea,input{font-family:inherit}
               <input type="text" aria-label="{{ b.aria }}" value="{{ b.v }}" onChange="{{ b.on }}" placeholder="Algo bueno de hoy…" style="flex: 1 1 auto; min-width: 0; border: 0; border-radius: 14px; background: #FFFFFF; padding: 0 12px; min-height: 42px; font-size: 15px; color: #33241B">
             </div>
           </sc-for>
-          <button type="button" onClick="{{ saveBlessed }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #F3C46B; color: #33241B; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar mi día</button>
+          <button type="button" onClick="{{ saveBlessed }}" style="align-self: flex-end; border: 0; border-radius: 999px; background: #7A5236; color: #FFFFFF; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 22px">Guardar mi día</button>
           </sc-if>
           <sc-if value="{{ bLocked }}" hint-placeholder-val="{{ false }}">
             <sc-for list="{{ bToday }}" as="b" hint-placeholder-count="3">
@@ -1809,7 +1809,7 @@ textarea,input{font-family:inherit}
                 <span style="flex: 1 1 auto; min-width: 0; border-radius: 14px; background: #FFFFFF; color: #33241B; padding: 12px; font-size: 15px">{{ b.v }}</span>
               </div>
             </sc-for>
-            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #7A5A14">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #5E3E28">🔒 Guardado. Qué bonito día. Se abre otra vez mañana.</span>
           </sc-if>
         </div>
 
